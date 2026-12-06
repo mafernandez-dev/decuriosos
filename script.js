@@ -94,7 +94,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
       endpoint.searchParams.set('published_at', 'lte.' + new Date().toISOString());
       endpoint.searchParams.set('order', 'published_at.desc');
       var response = await fetch(endpoint.toString(), {
-        headers: { apikey: sb.publishableKey, Authorization: 'Bearer ' + sb.publishableKey }
+        headers: { apikey: sb.publishableKey }
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       var rows = await response.json();
@@ -625,7 +625,6 @@ return !!(a.enabled && a.client && allows('ads'));
     options = options || {};
     options.headers = Object.assign({
       apikey: sb.publishableKey,
-      Authorization: 'Bearer ' + sb.publishableKey,
       'Content-Type': 'application/json'
     }, options.headers || {});
     return fetch(queueApiUrl(path).toString(), options);
