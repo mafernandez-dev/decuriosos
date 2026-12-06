@@ -143,9 +143,20 @@
     </section>
   </main>
 
-  <script src="config.js?v=admin-supabase-20261206"></script>
   <script>
     (function () {
+      function loadConfig() {
+        return new Promise(function (resolve) {
+          var script = document.createElement('script');
+          script.src = 'config.js?admin=' + Date.now();
+          script.onload = resolve;
+          script.onerror = function () {
+            window.supabaseConfigLoadFailed = true;
+            resolve();
+          };
+          document.head.appendChild(script);
+        });
+      }
       function loadSdk(url) {
         return new Promise(function (resolve, reject) {
           var script = document.createElement('script');
@@ -158,7 +169,7 @@
           document.head.appendChild(script);
         });
       }
-      loadSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+      loadConfig().then(function () { return loadSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); })
         .catch(function () { return loadSdk('https://unpkg.com/@supabase/supabase-js@2'); })
         .catch(function () { window.supabaseSdkLoadFailed = true; })
         .then(function () {
