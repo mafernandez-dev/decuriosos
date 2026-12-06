@@ -298,10 +298,6 @@ window.QPS_CONFIG = {
       { id: 'break', title: 'El laboratorio la rompe', text: 'Cruzamos lógica, historia, ciencia y drama telenovelero hasta que la respuesta se vuelve épica.' },
       { id: 'share', title: 'Comparte el veredicto', text: 'Lo mandas a tu grupo, alguien responde “esto no tiene sentido” y entonces funcionó.' }
     ],
-    seedQuestions: [
-      { id: 's1', text: '¿Qué pasaría si los sueños tuvieran anuncios de 5 segundos?', votes: 12 },
-      { id: 's2', text: '¿Y si la gravedad se apagara los martes por mantenimiento?', votes: 7 }
-    ],
     testimonials: [
       { id: 'dani', name: 'Dani R.', initials: 'DR', avatarBg: '#EDE9FE', avatarFg: '#6D28D9', role: 'Lee mientras calienta la sopa', quote: '“Antes leía noticias aburridas; ahora discuto si los gatos necesitarían debates electorales.”' },
       { id: 'mau', name: 'Mau V.', initials: 'MV', avatarBg: '#CFFAFE', avatarFg: '#0E7490', role: 'Colecciona teorías inútiles', quote: '“Es el único lugar donde ‘historia’ y ‘absurdo’ son la misma categoría.”' },

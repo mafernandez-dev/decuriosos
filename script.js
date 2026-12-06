@@ -703,9 +703,25 @@ return !!(a.enabled && a.client && allows('ads'));
     });
   }
   function loadQuestions() {
-    try { var raw = localStorage.getItem(CFG.storage.questions); if (raw) return normalizeQuestions(JSON.parse(raw)); } catch (e) {}
-    var seeds = normalizeQuestions(content().seedQuestions.map(function (s) { return { id: s.id, text: s.text, votes: s.votes || 0 }; }));
-    saveQuestions(seeds); return seeds;
+    var stored = [];
+    try {
+      var raw = localStorage.getItem(CFG.storage.questions);
+      if (raw) stored = normalizeQuestions(JSON.parse(raw));
+    } catch (e) {}
+    if (isCloudQueueEnabled()) {
+      var cutoff = Date.now() - questionWindowMs();
+      legacyRecentQuestionTimes = stored.filter(function (q) { return q.mine; })
+        .map(function (q) { return parseInt(q.id.slice(1), 10); })
+        .filter(function (value) { return Number.isFinite(value) && value >= cutoff; });
+      if (legacyRecentQuestionTimes.length) {
+        var times = loadSubmissionTimes().concat(legacyRecentQuestionTimes)
+          .filter(function (value, index, all) { return value >= cutoff && all.indexOf(value) === index; });
+        try { localStorage.setItem(submissionTimesKey(), JSON.stringify(times)); } catch (e) {}
+      }
+      try { localStorage.removeItem(CFG.storage.questions); } catch (e) {}
+      return [];
+    }
+    return stored;
   }
 function saveQuestions(l) { try { localStorage.setItem(CFG.storage.questions, JSON.stringify(l)); } catch (e) {} }
 function questionWindowMs() { return (CFG.behavior.questionWindowDays || 7) * 86400000; }
@@ -1191,7 +1207,10 @@ closeSpeaking();
   if (isHome) {
     questions = loadQuestions();
     votedIds = loadVotes();
-    legacyRecentQuestionTimes = questions.filter(function (q) { return q.mine; }).map(function (q) { return parseInt(q.id.slice(1), 10); }).filter(Number.isFinite);
+    if (!isCloudQueueEnabled()) {
+      legacyRecentQuestionTimes = questions.filter(function (q) { return q.mine; })
+        .map(function (q) { return parseInt(q.id.slice(1), 10); }).filter(Number.isFinite);
+    }
   }
   renderAll();
   bindEvents();

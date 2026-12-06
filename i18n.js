@@ -206,10 +206,6 @@ copied: 'Link copied. Let the chaos spread.',
         { id: 'break', title: 'The lab breaks it', text: 'We cross logic, history, science and soap-opera drama until the answer becomes epic.' },
         { id: 'share', title: 'Share the verdict', text: 'You send it to your group, someone replies “this makes no sense”, and then it worked.' }
       ],
-      seedQuestions: [
-        { id: 's1', text: 'What if dreams had 5-second ads?' },
-        { id: 's2', text: 'What if gravity turned off on Tuesdays for maintenance?' }
-      ],
       testimonials: [
         { id: 'dani', role: 'Reads while heating up soup', quote: '“I used to read boring news; now I argue about whether cats would need electoral debates.”' },
         { id: 'mau', role: 'Collects useless theories', quote: '“It’s the only place where ‘history’ and ‘absurd’ are the same category.”' },
