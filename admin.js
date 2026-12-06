@@ -11,8 +11,11 @@
   var form = $('article-form');
   var editorEmpty = $('editor-empty');
   var list = $('article-list');
+  var questionList = $('community-question-list');
+  var questionStatus = $('community-question-status');
   var currentArticle = null;
   var allArticles = [];
+  var pendingQuestions = [];
   var client = null;
 
   function status(el, message, type) {
@@ -88,6 +91,69 @@
     allArticles = result.data || [];
     paintList();
     status(saveStatus, '');
+  }
+  function paintPendingQuestions() {
+    if (!questionList) return;
+    questionList.replaceChildren();
+    pendingQuestions.forEach(function (question) {
+      var card = document.createElement('article');
+      card.className = 'admin-question-item';
+      var text = document.createElement('p');
+      text.textContent = question.text;
+      var created = document.createElement('time');
+      created.dateTime = question.created_at;
+      created.textContent = new Date(question.created_at).toLocaleString();
+      var actions = document.createElement('div');
+      actions.className = 'admin-question-actions';
+      var approve = document.createElement('button');
+      approve.type = 'button';
+      approve.className = 'admin-button admin-button-approve';
+      approve.textContent = 'Aprobar';
+      approve.addEventListener('click', function () { moderateQuestion(question.id, 'approved'); });
+      var reject = document.createElement('button');
+      reject.type = 'button';
+      reject.className = 'admin-button admin-button-reject';
+      reject.textContent = 'Rechazar';
+      reject.addEventListener('click', function () { moderateQuestion(question.id, 'rejected'); });
+      actions.append(approve, reject);
+      card.append(text, created, actions);
+      questionList.appendChild(card);
+    });
+    if (!pendingQuestions.length) questionListStatus('No hay preguntas pendientes.');
+  }
+  function questionListStatus(message, type) {
+    status(questionStatus, message, type || '');
+  }
+  async function loadPendingQuestions() {
+    if (!questionList) return;
+    questionListStatus('Cargando preguntas…');
+    try {
+      var result = await client.from('community_questions')
+        .select('id,text,created_at')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true });
+      if (result.error) throw result.error;
+      pendingQuestions = result.data || [];
+      paintPendingQuestions();
+    } catch (error) {
+      questionListStatus(friendlyError(error), 'error');
+    }
+  }
+  async function moderateQuestion(id, nextStatus) {
+    questionListStatus(nextStatus === 'approved' ? 'Aprobando…' : 'Rechazando…');
+    try {
+      var result = await client.from('community_questions')
+        .update({ status: nextStatus })
+        .eq('id', id)
+        .eq('status', 'pending')
+        .select('id')
+        .single();
+      if (result.error) throw result.error;
+      questionListStatus(nextStatus === 'approved' ? 'Pregunta publicada.' : 'Pregunta rechazada.', 'ok');
+      await loadPendingQuestions();
+    } catch (error) {
+      questionListStatus(friendlyError(error), 'error');
+    }
   }
   function localDateTime(value) {
     var date = value ? new Date(value) : new Date();
@@ -217,6 +283,7 @@
       await confirmAdmin();
       showWorkspace();
       await loadArticles();
+      await loadPendingQuestions();
     } catch (error) {
       showLogin(friendlyError(error), true);
     }
@@ -248,6 +315,7 @@
   if (!requireClient()) return;
   $('login-form').addEventListener('submit', signIn);
   $('logout-button').addEventListener('click', signOut);
+  $('reload-community-questions').addEventListener('click', loadPendingQuestions);
   form.addEventListener('submit', saveArticle);
   $('new-article').addEventListener('click', function () { selectArticle(null); });
   $('reload-articles').addEventListener('click', function () { loadArticles().catch(function (error) { status(saveStatus, friendlyError(error), 'error'); }); });
@@ -262,6 +330,7 @@
       await confirmAdmin();
       showWorkspace();
       await loadArticles();
+      await loadPendingQuestions();
     } catch (error) {
       showLogin(friendlyError(error), true);
     }

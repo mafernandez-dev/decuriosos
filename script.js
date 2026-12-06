@@ -603,9 +603,98 @@ return !!(a.enabled && a.client && allows('ads'));
   var questions = null;
   var votedIds = null;
   var queueExpanded = false;
+  var legacyRecentQuestionTimes = [];
   function votesKey() { return (CFG.storage && CFG.storage.votes) || 'qps_votes'; }
   function loadVotes() { try { return JSON.parse(localStorage.getItem(votesKey()) || '[]'); } catch (e) { return []; } }
   function saveVotes(v) { try { localStorage.setItem(votesKey(), JSON.stringify(v)); } catch (e) {} }
+  function isCloudQueueEnabled() {
+    var sb = CFG.supabase || {};
+    return !!(sb.enabled && sb.url && sb.publishableKey && window.fetch);
+  }
+  function queueStatus(message, isError) {
+    var el = $('queue-sync-status');
+    if (!el) return;
+    el.textContent = message || '';
+    el.classList.toggle('is-error', !!isError);
+  }
+  function queueApiUrl(path) {
+    return new URL('/rest/v1/' + path, CFG.supabase.url);
+  }
+  function queueApiRequest(path, options) {
+    var sb = CFG.supabase || {};
+    options = options || {};
+    options.headers = Object.assign({
+      apikey: sb.publishableKey,
+      Authorization: 'Bearer ' + sb.publishableKey,
+      'Content-Type': 'application/json'
+    }, options.headers || {});
+    return fetch(queueApiUrl(path).toString(), options);
+  }
+  function submissionTimesKey() { return (CFG.storage && CFG.storage.questions || 'qps_questions') + '_submitted_at'; }
+  function loadSubmissionTimes() {
+    try {
+      var values = JSON.parse(localStorage.getItem(submissionTimesKey()) || '[]');
+      return Array.isArray(values) ? values.filter(function (value) { return Number.isFinite(value); }) : [];
+    } catch (e) { return []; }
+  }
+  function rememberQuestionSubmission() {
+    try {
+      var now = Date.now(), cutoff = now - questionWindowMs();
+      var values = loadSubmissionTimes().filter(function (value) { return value >= cutoff; });
+      values.push(now);
+      localStorage.setItem(submissionTimesKey(), JSON.stringify(values));
+    } catch (e) {}
+  }
+  function getVoterId() {
+    var key = 'qps_voter_id';
+    try {
+      var saved = localStorage.getItem(key);
+      if (saved) return saved;
+      var value = window.crypto && window.crypto.randomUUID
+        ? window.crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+          var r = Math.random() * 16 | 0;
+          return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+        });
+      localStorage.setItem(key, value);
+      return value;
+    } catch (e) { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+    }); }
+  }
+  async function loadSharedQuestions() {
+    if (!isCloudQueueEnabled()) return;
+    var url = queueApiUrl('community_questions');
+    url.searchParams.set('select', 'id,text,votes,created_at');
+    url.searchParams.set('status', 'eq.approved');
+    url.searchParams.set('order', 'votes.desc,created_at.desc');
+    try {
+      var response = await fetch(url.toString(), {
+        headers: { apikey: CFG.supabase.publishableKey, Authorization: 'Bearer ' + CFG.supabase.publishableKey }
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      var rows = await response.json();
+      questions = normalizeQuestions((rows || []).map(function (row) {
+        return { id: row.id, text: row.text, votes: Number(row.votes) || 0 };
+      }));
+      renderQueue();
+      renderRanking();
+      queueStatus('');
+    } catch (error) {
+      queueStatus(pick('buzon.cloudReadError', 'No se pudo cargar la cola compartida. Intenta recargar la página.', 'The shared queue could not be loaded. Please reload the page.'), true);
+      console.warn('No se pudo cargar el buzón de Supabase; se conserva la cola local.', error);
+    }
+  }
+  async function submitSharedQuestion(text) {
+    var response = await queueApiRequest('community_questions', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ text: text })
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    rememberQuestionSubmission();
+  }
   function normalizeQuestions(list) {
     return list.map(function (q) {
       q.votes = typeof q.votes === 'number' ? q.votes : 0;
@@ -622,12 +711,16 @@ function saveQuestions(l) { try { localStorage.setItem(CFG.storage.questions, JS
 function questionWindowMs() { return (CFG.behavior.questionWindowDays || 7) * 86400000; }
 function myRecentQuestions() {
 var now = Date.now(), win = questionWindowMs();
+if (isCloudQueueEnabled()) {
+  var recent = loadSubmissionTimes().concat(legacyRecentQuestionTimes).filter(function (value) { return now - value < win; });
+  return recent.map(function (value) { return { submittedAt: value }; });
+}
 return questions.filter(function (q) { return q.mine && (now - parseInt(q.id.slice(1), 10)) < win; });
 }
 function nextUnlockMs() {
 var recent = myRecentQuestions();
 if (!recent.length) return 0;
-var oldest = Math.min.apply(null, recent.map(function (q) { return parseInt(q.id.slice(1), 10); }));
+var oldest = Math.min.apply(null, recent.map(function (q) { return q.submittedAt || parseInt(q.id.slice(1), 10); }));
 return Math.max(0, oldest + questionWindowMs() - Date.now());
 }
 function fmtLeft(ms) {
@@ -658,12 +751,38 @@ btn.removeAttribute('title');
 btn.removeAttribute('aria-label');
 }
 }
-  function toggleVote(q) {
+  async function toggleVote(q) {
+    if (q._busy) return;
+    q._busy = true;
+    renderQueue();
     var i = votedIds.indexOf(q.id);
-    if (i === -1) { votedIds.push(q.id); q.votes += 1; }
-    else { votedIds.splice(i, 1); q.votes = Math.max(0, q.votes - 1); }
-    q._pop = true;
-    saveVotes(votedIds); saveQuestions(questions); renderQueue(); renderRanking();
+    try {
+      if (isCloudQueueEnabled()) {
+        var voterId = getVoterId();
+        var path = 'community_question_votes?question_id=eq.' + encodeURIComponent(q.id) + '&voter_id=eq.' + encodeURIComponent(voterId);
+        var response = i === -1
+          ? await queueApiRequest('community_question_votes', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ question_id: q.id, voter_id: voterId }) })
+          : await queueApiRequest(path, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+        if (response.status === 409 && i === -1) {
+          if (votedIds.indexOf(q.id) === -1) votedIds.push(q.id);
+          saveVotes(votedIds);
+          return;
+        }
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+      }
+      if (i === -1) { votedIds.push(q.id); q.votes += 1; }
+      else { votedIds.splice(i, 1); q.votes = Math.max(0, q.votes - 1); }
+      q._pop = true;
+      saveVotes(votedIds);
+      if (!isCloudQueueEnabled()) saveQuestions(questions);
+    } catch (error) {
+      toast(pick('buzon.cloudVoteError', 'No se pudo guardar tu voto. Intenta de nuevo.', 'Your vote could not be saved. Please try again.'));
+      console.warn('No se pudo guardar el voto en Supabase.', error);
+    } finally {
+      q._busy = false;
+      renderQueue();
+      renderRanking();
+    }
   }
   function renderQueue() {
     var list = $('queue-list'); if (!list) return;
@@ -680,6 +799,7 @@ btn.removeAttribute('aria-label');
       vote.type = 'button';
       vote.className = 'queue-vote' + (voted ? ' voted mark-' + (CFG.behavior.voteMark || 'tint') : '') + (q._pop ? ' pop' : '');
       vote.setAttribute('aria-pressed', String(voted));
+      vote.disabled = !!q._busy;
       vote.setAttribute('aria-label', pick('buzon.voteA11y', 'Votar por esta pregunta', 'Vote for this question') + ': ' + q.text + ' (' + q.votes + ')');
       vote.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
       vote.addEventListener('click', function () { toggleVote(q); });
@@ -1004,7 +1124,7 @@ closeSpeaking();
         qCount.textContent = n + ' / ' + CFG.behavior.questionMax;
         qCount.classList.toggle('warn', n > CFG.behavior.questionMax - 20);
       });
-      qForm.addEventListener('submit', function (e) {
+      qForm.addEventListener('submit', async function (e) {
         e.preventDefault();
      var text = qInput.value.trim(); if (!text) { qInput.focus(); return; }
      if (text.indexOf('?') === -1 && text.indexOf('¿') === -1) text = t('buzon.autoPrefix') + text.replace(/[.!?]+$/, '') + '?';
@@ -1015,6 +1135,21 @@ closeSpeaking();
      if (myRecentQuestions().length >= (CFG.behavior.questionLimit || 1)) {
        toast(pick('buzon.limitToast', '📮 Cupo semanal usado: vuelve en {t}.', '📮 Weekly quota used: back in {t}.').replace('{t}', fmtLeft(nextUnlockMs())));
        refreshQuestionLimit(); qInput.focus(); return;
+     }
+     if (isCloudQueueEnabled()) {
+       var submitButton = qForm.querySelector('button[type="submit"]');
+       submitButton.disabled = true;
+       try {
+         await submitSharedQuestion(text);
+         refreshQuestionLimit();
+         e.target.reset();
+         qCount.textContent = '0 / ' + CFG.behavior.questionMax; qCount.classList.remove('warn');
+         toast(pick('buzon.questionPending', 'Pregunta enviada para revisión. Aparecerá en la cola cuando la aprobemos.', 'Question sent for review. It will appear in the queue after approval.'));
+       } catch (error) {
+         toast(pick('buzon.cloudSubmitError', 'No se pudo enviar la pregunta. Intenta de nuevo.', 'Your question could not be sent. Please try again.'));
+         console.warn('No se pudo enviar la pregunta a Supabase.', error);
+       } finally { submitButton.disabled = false; }
+       return;
      }
      questions.unshift({ id: 'q' + Date.now(), text: text, votes: 0, mine: true });
      saveQuestions(questions); renderQueue(); renderRanking(); refreshQuestionLimit(); e.target.reset();
@@ -1053,10 +1188,15 @@ closeSpeaking();
   renderHeader();
   renderFooter();
   initConsent();
-  if (isHome) { questions = loadQuestions(); votedIds = loadVotes(); }
+  if (isHome) {
+    questions = loadQuestions();
+    votedIds = loadVotes();
+    legacyRecentQuestionTimes = questions.filter(function (q) { return q.mine; }).map(function (q) { return parseInt(q.id.slice(1), 10); }).filter(Number.isFinite);
+  }
   renderAll();
   bindEvents();
   loadPublishedArticles();
+  if (isHome) loadSharedQuestions();
   setInterval(refreshQuestionLimit, 60000);
 })();
 
