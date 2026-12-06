@@ -11,9 +11,9 @@ window.QPS_CONFIG = {
       logo: 'img/logo-decuriosos.png',
       domain: 'https://tuproyecto.com',
     social: {
-      instagram: 'https://instagram.com/quepasariasi',
-      tiktok: 'https://tiktok.com/@quepasariasi',
-      x: 'https://x.com/quepasariasi'
+      instagram: 'https://instagram.com/decuriosos',
+      tiktok: 'https://tiktok.com/@decuriosos',
+      x: 'https://x.com/decuriosos'
     }
   },
 
