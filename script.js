@@ -84,6 +84,43 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
     return { slug: a.slug, cat: a.cat, filterTags: a.filterTags, minutes: a.minutes, date: a.date,
       title: loc.title, excerpt: loc.excerpt, hook: loc.hook, tags: loc.tags, body: loc.body };
   }
+  async function loadPublishedArticles() {
+    var sb = CFG.supabase || {};
+    if (!sb.enabled || !sb.url || !sb.publishableKey || !window.fetch) return;
+    try {
+      var endpoint = new URL('/rest/v1/articles', sb.url);
+      endpoint.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,content_es,content_en');
+      endpoint.searchParams.set('status', 'eq.published');
+      endpoint.searchParams.set('published_at', 'lte.' + new Date().toISOString());
+      endpoint.searchParams.set('order', 'published_at.desc');
+      var response = await fetch(endpoint.toString(), {
+        headers: { apikey: sb.publishableKey, Authorization: 'Bearer ' + sb.publishableKey }
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      var rows = await response.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+      var fromCloud = rows.map(function (row) {
+        if (row.content_en && row.content_en.title) EN.articles[row.slug] = row.content_en;
+        else delete EN.articles[row.slug];
+        return {
+          slug: row.slug,
+          cat: row.category,
+          filterTags: row.filter_tags || [],
+          grad: row.gradient || 'g-medieval',
+          e1: row.emoji_start || '',
+          e2: row.emoji_end || '',
+          minutes: row.minutes || 5,
+          date: row.published_at.slice(0, 10),
+          es: row.content_es || {}
+        };
+      });
+      ART.splice.apply(ART, [0, ART.length].concat(fromCloud));
+      CURRENT = isArticle ? findArticle(SLUG) : null;
+      renderAll();
+    } catch (error) {
+      console.warn('No se pudieron cargar los artículos de Supabase; se conserva el contenido local.', error);
+    }
+  }
   function catLabel(k) { return t('categories.' + k); }
   function fmtDate(iso) {
     try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso + 'T12:00:00')); }
@@ -1019,5 +1056,7 @@ closeSpeaking();
   if (isHome) { questions = loadQuestions(); votedIds = loadVotes(); }
   renderAll();
   bindEvents();
+  loadPublishedArticles();
   setInterval(refreshQuestionLimit, 60000);
 })();
+

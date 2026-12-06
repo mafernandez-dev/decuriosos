@@ -400,9 +400,16 @@ window.QPS_CONFIG = {
       client: '',
       slots: { top: '', infeed: '' }
     },
+    /* Clave publicable: puede estar en el navegador. Nunca poner aquí sb_secret_. */
+    supabase: {
+      enabled: true,
+      url: 'https://dgiqjyjzgdwjflcbowlz.supabase.co',
+      publishableKey: 'sb_publishable_kxl6JRZYBKEyYNPHlaJIKA_JZPo5vKK'
+    },
     /* House-ads por slot. Hoy ambos slots ('top' e 'infeed') quedan reservados y
        ocultos para AdSense. Si algún día quieres un anuncio interno temporal,
        añade aquí una entrada con slot:'top' o 'infeed'. */
     ads: []
   }
 };
+
