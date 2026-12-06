@@ -146,16 +146,15 @@
   <script>
     (function () {
       function loadConfig() {
-        return new Promise(function (resolve) {
-          var script = document.createElement('script');
-          script.src = 'config.js?admin=' + Date.now();
-          script.onload = resolve;
-          script.onerror = function () {
-            window.supabaseConfigLoadFailed = true;
-            resolve();
-          };
-          document.head.appendChild(script);
-        });
+        // El panel solo necesita esta configuración pública. Se define aquí
+        // para que el login no dependa de que el archivo global config.js se ejecute.
+        window.QPS_CONFIG = window.QPS_CONFIG || {};
+        window.QPS_CONFIG.supabase = {
+          enabled: true,
+          url: 'https://dgiqjyjzgdwjflcbowlz.supabase.co',
+          publishableKey: 'sb_publishable_kxl6JRZYBKEyYNPHlaJIKA_JZPo5vKK'
+        };
+        return Promise.resolve();
       }
       function loadSdk(url) {
         return new Promise(function (resolve, reject) {
