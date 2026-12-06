@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Artículo — QuéPasaríaSi</title>
+<meta name="description" content="Experimentos mentales absurdos del laboratorio QuéPasaríaSi." />
+<link rel="canonical" id="canonical" href="https://tuproyecto.com/articulo.html" />
+<meta name="robots" content="index, follow" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="QuéPasaríaSi" />
+<meta property="og:title" id="og-title" content="QuéPasaríaSi" />
+<meta property="og:description" id="og-desc" content="Experimentos mentales absurdos." />
+<meta property="og:url" id="og-url" content="https://tuproyecto.com/articulo.html" />
+<meta property="og:image" id="og-image" content="" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#FAFAFA" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%236D28D9'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23FAFAFA'>✳</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="styles.css" />
+</head>
+
+<body data-page="article" data-root=".">
+<a class="skip-link" href="#contenido" data-i18n="a11y.skip">Saltar al contenido</a>
+<div id="header-mount"></div>
+<div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+<main id="contenido">
+  <div id="post-mount"></div>
+
+  <section class="cta-final" id="suscripcion">
+    <div class="cta-glow" aria-hidden="true"></div>
+    <div class="container cta-inner">
+      <p class="cta-badge" data-i18n="cta.badge">Newsletter semanal</p>
+      <h2 data-i18n="cta.title">Recibe una pregunta ridícula cada semana</h2>
+      <p class="sub" data-i18n="cta.sub"></p>
+      <form class="news-form" id="newsletter-form" novalidate>
+        <label class="sr-only" for="newsletter-email" data-i18n="a11y.email">Correo electrónico</label>
+        <input class="news-input" id="newsletter-email" name="email" type="email" required autocomplete="email" data-i18n-placeholder="cta.placeholder" placeholder="tu@correo.com" />
+        <button class="btn btn-primary" type="submit" id="newsletter-btn" data-i18n="cta.btn">Quiero caos</button>
+      </form>
+      <p class="news-status" id="newsletter-status" role="status" aria-live="polite"></p>
+      <p class="news-fine" data-i18n="cta.fine"></p>
+    </div>
+  </section>
+</main>
+
+<div id="footer-mount"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="toast-action" hidden></button></div>
+
+<noscript>
+  <div style="padding:24px;text-align:center;font-family:sans-serif">
+    Este laboratorio necesita JavaScript para funcionar. · This lab needs JavaScript to run.
+  </div>
+</noscript>
+
+<script src="config.js"></script>
+<script src="articles.js"></script>
+<script src="i18n.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

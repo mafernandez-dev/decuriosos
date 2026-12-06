@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DeCuriosos — Donde la curiosidad no tiene límites.</title>
+<meta name="description" content="Experimentos mentales divertidos: ¿qué pasaría si llegas a la era medieval con tu teléfono, si los gatos votaran o si la Luna fuera una bola de espejos?" />
+<link rel="canonical" id="canonical" href="https://tuproyecto.com/" />
+<meta name="robots" content="index, follow" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="DeCuriosos" />
+<meta property="og:title" id="og-title" content="DeCuriosos — Curiosidad sin límites." />
+<meta property="og:description" id="og-desc" content="Un laboratorio digital de escenarios imposibles." />
+<meta property="og:url" id="og-url" content="https://tuproyecto.com/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#FAFAFA" />
+<link rel="icon" type="image/png" href="img/mascota-saluda.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="styles.css" />
+</head>
+
+<body data-page="home">
+<a class="skip-link" href="#contenido" data-i18n="a11y.skip">Saltar al contenido</a>
+
+<div id="header-mount"></div>
+
+<main id="contenido">
+
+  <!-- 1 · HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-glow" data-parallax="0.12" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="badge reveal" data-i18n="hero.badge">Laboratorio de caos</p>
+        <h1 class="reveal" data-i18n-html="hero.titleHtml">¿Qué pasaría si lo imposible tuviera <span class="hl">respuestas épicas</span>?</h1>
+        <p class="hero-sub reveal" data-i18n="hero.sub"></p>
+
+        <div class="hero-ctas reveal">
+          <a class="btn btn-primary" href="#escenarios" data-i18n="hero.ctaExplore">Explorar escenarios</a>
+          <button class="btn btn-ghost" type="button" id="random-hero" data-i18n="hero.ctaRandom">🎲 Sorpréndeme</button>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal">
+        <div class="float-badge b1" data-parallax="0.06" aria-hidden="true" data-i18n="hero.badge1">Modo historia: ON</div>
+        <div class="float-badge b2" data-parallax="0.09" aria-hidden="true" data-i18n="hero.badge2">Caos nivel: épico</div>
+        <div id="featured-mount"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · CONFIANZA -->
+  <section class="trust" aria-label="Cifras y menciones">
+    <div class="container">
+      <div class="stats" id="stats-mount"></div>
+      <div class="trust-logos" id="trust-logos">
+        <p class="lead reveal" data-i18n="trust.lead">Ideal para leer en</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slot AdSense superior (reservado, oculto hasta activar AdSense) -->
+  <div class="container ad-wrap" id="ad-top-wrap">
+    <div id="ad-top"></div>
+  </div>
+
+  <!-- 3 · PROBLEMA -->
+  <section class="section" id="problema">
+    <div class="container problem-grid">
+      <div class="stack-32">
+        <div class="section-head">
+          <h2 class="reveal" data-i18n="problem.title">El internet serio ya no te sorprende</h2>
+          <p class="reveal" data-i18n="problem.sub"></p>
+        </div>
+        <ul class="pain-list" id="pain-mount"></ul>
+      </div>
+
+      <aside class="night-card reveal" aria-label="Escena del lector">
+        <p class="kicker" data-i18n="problem.nightKicker">Tú, probablemente</p>
+        <p class="quote" data-i18n="problem.nightQuote">“Solo cinco minutos más...”</p>
+        <div class="night-list" id="night-mount"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 4 · SOLUCIÓN + ESCENARIOS -->
+  <section class="section tint-violet" id="solucion">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="reveal" data-i18n="solution.title">La solución: preguntas ridículas, respuestas épicas</h2>
+        <p class="reveal" data-i18n="solution.sub"></p>
+      </div>
+
+      <div class="bento" id="bento-mount"></div>
+
+      <div class="scenarios" id="escenarios">
+        <div class="scenarios-head">
+          <div>
+            <h3 class="reveal" data-i18n="scenarios.title">Episodios destacados</h3>
+            <p class="hint reveal" data-i18n="scenarios.hint"></p>
+          </div>
+          <p class="filter-status reveal" id="filter-status" aria-live="polite"></p>
+        </div>
+
+        <div class="scenario-grid" id="scenario-grid"></div>
+
+        <div class="more-row reveal" id="more-row">
+          <a class="btn btn-primary" href="articulos.html" data-i18n="archive.moreCta">Ver más artículos</a>
+          <p class="more-hint" id="more-hint"></p>
+        </div>
+
+        <div id="ad-infeed-wrap" class="ad-infeed-wrap">
+          <div id="ad-infeed"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · CÓMO FUNCIONA + BUZÓN -->
+  <section class="section" id="como-funciona">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="reveal" data-i18n="how.title">Cómo funciona el laboratorio</h2>
+        <p class="reveal" data-i18n="how.sub">Tres pasos. Cero solemnidad.</p>
+      </div>
+
+      <ol class="steps" id="steps-mount"></ol>
+
+      <div class="buzon reveal" id="buzon">
+        <div class="buzon-grid">
+          <form class="buzon-form" id="question-form">
+            <h3 data-i18n="buzon.title">📮 Buzón de caos</h3>
+            <p class="desc" data-i18n="buzon.desc"></p>
+            <label class="sr-only" for="question-input" data-i18n="a11y.question">Tu pregunta imposible</label>
+            <textarea class="buzon-input" id="question-input" rows="3" required data-i18n-placeholder="buzon.placeholder" placeholder="¿Qué pasaría si...?"></textarea>
+            <div class="buzon-foot">
+              <span class="char-count" id="char-count">0 / 140</span>
+              <button class="btn btn-primary" type="submit" data-i18n="buzon.submit">Lanzar al laboratorio</button>
+            </div>
+          </form>
+          <div class="buzon-list">
+            <h4><span data-i18n="buzon.queue">En la cola ahora</span> · <span id="queue-count">0</span></h4>
+            <ul class="queue" id="queue-list"></ul>
+            <p class="queue-empty" id="queue-empty" hidden data-i18n="buzon.empty"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · PRUEBA SOCIAL -->
+  <section class="section tint-shift" id="comunidad">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="reveal" data-i18n="community.title">Lo que dice la comunidad</h2>
+        <p class="reveal" data-i18n="community.sub">Personas reales leyendo cosas irreales.</p>
+      </div>
+      <div class="testi-grid" id="testi-mount"></div>
+    </div>
+  </section>
+
+  <!-- 7 · PRICING -->
+  <section class="section" id="apoya">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="reveal" data-i18n="pricing.title">Elige tu nivel de caos</h2>
+        <p class="reveal" data-i18n="pricing.sub"></p>
+      </div>
+      <div class="plans" id="plans-mount"></div>
+    </div>
+  </section>
+
+  <!-- 8 · FAQ -->
+  <section class="section tint-violet" id="faq">
+    <div class="container container-narrow">
+      <div class="section-head">
+        <h2 class="reveal" data-i18n="faq.title">Preguntas frecuentes</h2>
+        <p class="reveal" data-i18n="faq.sub">Las dudas serias sobre un proyecto poco serio.</p>
+      </div>
+      <div class="faq-list" id="faq-mount"></div>
+    </div>
+  </section>
+
+  <!-- 9 · CTA FINAL -->
+  <section class="cta-final" id="suscripcion">
+    <div class="cta-glow" aria-hidden="true"></div>
+    <div class="container cta-inner">
+      <p class="cta-badge reveal" data-i18n="cta.badge">Newsletter semanal</p>
+      <h2 class="reveal" data-i18n="cta.title">Recibe una pregunta ridícula cada semana</h2>
+      <p class="sub reveal" data-i18n="cta.sub"></p>
+      <form class="news-form reveal" id="newsletter-form" novalidate>
+        <label class="sr-only" for="newsletter-email" data-i18n="a11y.email">Correo electrónico</label>
+        <input class="news-input" id="newsletter-email" name="email" type="email" required autocomplete="email" data-i18n-placeholder="cta.placeholder" placeholder="tu@correo.com" />
+        <button class="btn btn-primary" type="submit" id="newsletter-btn" data-i18n="cta.btn">Quiero caos</button>
+      </form>
+      <p class="news-status" id="newsletter-status" role="status" aria-live="polite"></p>
+      <p class="news-fine" data-i18n="cta.fine"></p>
+    </div>
+  </section>
+</main>
+
+<div id="footer-mount"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toast-msg"></span>
+  <button type="button" id="toast-action" hidden></button>
+</div>
+
+<noscript>
+  <div style="padding:24px;text-align:center;font-family:sans-serif">
+    Este laboratorio necesita JavaScript para funcionar. · This lab needs JavaScript to run.
+  </div>
+</noscript>
+
+<script src="config.js"></script>
+<script src="articles.js"></script>
+<script src="i18n.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
