@@ -1,8 +1,8 @@
-/* =========================================================
-   config.js — CENTRO DE CONTROL EDITABLE
-   Todo lo que se personaliza vive aquí: marca, colores,
-   tipografías, textos (español), datos y comportamiento.
-   Para añadir un post nuevo: articles.js (ES) + i18n.js (EN).
+﻿/* =========================================================
+   config.js â€” CENTRO DE CONTROL EDITABLE
+   Todo lo que se personaliza vive aquÃ­: marca, colores,
+   tipografÃ­as, textos (espaÃ±ol), datos y comportamiento.
+   Para aÃ±adir un post nuevo: articles.js (ES) + i18n.js (EN).
    ========================================================= */
 window.QPS_CONFIG = {
   brand: {
@@ -65,7 +65,7 @@ window.QPS_CONFIG = {
     consent: 'qps_consent'
   },
   /* Google Analytics: pon enabled:true y tu measurementId (G-XXXX).
-     El script SOLO se carga si el usuario aceptó cookies de medición. */
+     El script SOLO se carga si el usuario aceptÃ³ cookies de mediciÃ³n. */
   analytics: {
     enabled: false,
     measurementId: ''
@@ -78,7 +78,7 @@ window.QPS_CONFIG = {
     name: 'Chispa',
     filePattern: 'img/mascota-{pose}.png',
     /* Stickers del podio: img/mascota-podio-1.png (oro), -2 (plata), -3 (bronce).
-       Si un archivo no existe, ese puesto vuelve a su medalla numérica. */
+       Si un archivo no existe, ese puesto vuelve a su medalla numÃ©rica. */
     podiumPattern: 'img/mascota-podio-{rank}.png',
     stickers: [
       { id: 'hero',  pose: 'saluda',   hover: 'fiesta',   target: '.hero-visual', place: 'bl',    bubble: 'hero',  bubblePlace: 'top' },
@@ -87,53 +87,53 @@ window.QPS_CONFIG = {
       { id: 'cta',   pose: 'fiesta',   hover: 'saluda',   target: '.cta-inner',   place: 'br', bubble: 'cta',   bubblePlace: 'top' },
       { id: 'art-hero',    pose: 'lee',    hover: 'sorpresa', target: '.post-hero-inner', place: 'br',   bubble: 'artHero',    flip: true },
       { id: 'art-toc',     pose: 'dato',   hover: 'guino',    target: '.post-aside',      place: 'flow', bubble: 'artToc' },
-      { id: 'art-related', pose: 'senala', hover: 'fiesta',   target: '.post-related',    place: 'tr',   bubble: 'artRelated' }, /* senala ya apunta a la izquierda: NO usar flip aquí */
+      { id: 'art-related', pose: 'senala', hover: 'fiesta',   target: '.post-related',    place: 'tr',   bubble: 'artRelated' }, /* senala ya apunta a la izquierda: NO usar flip aquÃ­ */
       { id: 'archive',     pose: 'estudia', hover: 'guino',   target: '.page-hero-inner', place: 'br',   bubble: 'archive' }
     ]
   },
-  /* ---------- TEXTOS DE INTERFAZ (ESPAÑOL) ---------- */
+  /* ---------- TEXTOS DE INTERFAZ (ESPAÃ‘OL) ---------- */
   texts: {
     meta: {
-      title: 'DeCuriosos — Dónde la curiosidad no tiene límites.',
-      description: 'Experimentos mentales divertidos: ¿qué pasaría si llegas a la era medieval con tu teléfono, si los gatos votaran o si la Luna fuera una bola de espejos? Lectura rápida, absurda y adictiva.'
+      title: 'DeCuriosos â€” DÃ³nde la curiosidad no tiene lÃ­mites.',
+      description: 'Experimentos mentales divertidos: Â¿quÃ© pasarÃ­a si llegas a la era medieval con tu telÃ©fono, si los gatos votaran o si la Luna fuera una bola de espejos? Lectura rÃ¡pida, absurda y adictiva.'
     },
     a11y: {
       skip: 'Saltar al contenido',
-      menuOpen: 'Abrir menú',
-      menuClose: 'Cerrar menú',
+      menuOpen: 'Abrir menÃº',
+      menuClose: 'Cerrar menÃº',
       search: 'Buscar escenarios',
-      email: 'Correo electrónico',
+      email: 'Correo electrÃ³nico',
       question: 'Tu pregunta imposible',
       lang: 'Cambiar idioma',
-      closeArticle: 'Cerrar artículo',
+      closeArticle: 'Cerrar artÃ­culo',
       deleteQuestion: 'Eliminar pregunta',
-      rating: 'Calificación: 5 de 5'
+      rating: 'CalificaciÃ³n: 5 de 5'
     },
     nav: {
       scenarios: 'Escenarios',
-      how: 'Cómo funciona',
+      how: 'CÃ³mo funciona',
       community: 'Comunidad',
       faq: 'FAQ',
       subscribe: 'Suscribirse'
     },
     hero: {
       badge: 'Laboratorio de caos',
-      titleHtml: '¿Qué pasaría si lo imposible tuviera <span class="hl">respuestas épicas</span>?',
-      sub: 'Experimentos mentales absurdamente documentados para millennials con curiosidad, poco tiempo y mucha imaginación.',
+      titleHtml: 'Â¿QuÃ© pasarÃ­a si lo imposible tuviera <span class="hl">respuestas Ã©picas</span>?',
+      sub: 'Experimentos mentales absurdamente documentados para millennials con curiosidad, poco tiempo y mucha imaginaciÃ³n.',
       ctaExplore: 'Explorar escenarios',
-      ctaRandom: '🎲 Sorpréndeme',
+      ctaRandom: 'ðŸŽ² SorprÃ©ndeme',
       searchPlaceholder: 'Busca: medievo, gatos, Wi-Fi...',
       searchBtn: 'Buscar',
-      filterGroup: 'Filtrar escenarios por categoría',
+      filterGroup: 'Filtrar escenarios por categorÃ­a',
       all: 'Todos',
       badge1: 'Modo historia: ON',
-      badge2: 'Caos nivel: épico'
+      badge2: 'Caos nivel: Ã©pico'
     },
     categories: {
       historia: 'Historia',
       animales: 'Animales',
       espacio: 'Espacio',
-      musica: 'Música',
+      musica: 'MÃºsica',
       internet: 'Internet'
     },
     featured: { label: 'Episodio destacado', cta: 'Leer experimento' },
@@ -141,71 +141,71 @@ window.QPS_CONFIG = {
     ads: { label: 'Publicidad' },
     problem: {
       title: 'El internet serio ya no te sorprende',
-      sub: 'Sabemos cómo empieza: abres el navegador para “ver algo rápido” y terminas leyendo otra nota olvidable que no te cuenta nada nuevo.',
-      nightKicker: 'Tú, probablemente',
-      nightQuote: '“Solo cinco minutos más...”'
+      sub: 'Sabemos cÃ³mo empieza: abres el navegador para â€œver algo rÃ¡pidoâ€ y terminas leyendo otra nota olvidable que no te cuenta nada nuevo.',
+      nightKicker: 'TÃº, probablemente',
+      nightQuote: 'â€œSolo cinco minutos mÃ¡s...â€'
     },
     solution: {
-      title: 'La solución: preguntas ridículas, respuestas épicas',
-      sub: 'Convertimos dudas imposibles en relatos rápidos, con lógica, humor y suficientes datos como para ganar una discusión absurda.'
+      title: 'La soluciÃ³n: preguntas ridÃ­culas, respuestas Ã©picas',
+      sub: 'Convertimos dudas imposibles en relatos rÃ¡pidos, con lÃ³gica, humor y suficientes datos como para ganar una discusiÃ³n absurda.'
     },
     scenarios: {
       title: 'Episodios destacados',
-      hint: 'Filtra por categoría o busca tu próxima obsesión. Toca una tarjeta para leer el experimento completo.',
+      hint: 'Filtra por categorÃ­a o busca tu prÃ³xima obsesiÃ³n. Toca una tarjeta para leer el experimento completo.',
       status: 'Mostrando {v} de {t} escenarios',
       minutes: '{n} min de caos',
-      read: 'Leer →',
-      emptyTitle: 'Ningún escenario encontró tu búsqueda.',
-      emptyHint: 'Prueba con “gatos”, “Wi-Fi” o “espacio”, o limpia los filtros.',
+      read: 'Leer â†’',
+      emptyTitle: 'NingÃºn escenario encontrÃ³ tu bÃºsqueda.',
+      emptyHint: 'Prueba con â€œgatosâ€, â€œWi-Fiâ€ o â€œespacioâ€, o limpia los filtros.',
       emptyBtn: 'Limpiar filtros'
     },
-    how: { title: 'Cómo funciona el laboratorio', sub: 'Tres pasos. Cero solemnidad.' },
+    how: { title: 'CÃ³mo funciona el laboratorio', sub: 'Tres pasos. Cero solemnidad.' },
     buzon: {
-      title: '📮 Buzón de caos',
-      desc: 'Envía tu pregunta al laboratorio. La revisaremos y, si la aprobamos, aparecerá en la cola compartida.',
+      title: 'ðŸ“® BuzÃ³n de caos',
+      desc: 'EnvÃ­a tu pregunta al laboratorio. La revisaremos y, si la aprobamos, aparecerÃ¡ en la cola compartida.',
       submit: 'Lanzar al laboratorio',
       queue: 'En la cola ahora',
-      empty: 'La cola está vacía. El multiverso espera tu primera pregunta.',
-      placeholder: '¿Qué pasaría si...?',
-      autoPrefix: '¿Qué pasaría si ',
+      empty: 'La cola estÃ¡ vacÃ­a. El multiverso espera tu primera pregunta.',
+      placeholder: 'Â¿QuÃ© pasarÃ­a si...?',
+      autoPrefix: 'Â¿QuÃ© pasarÃ­a si ',
       voteA11y: 'Votar por esta pregunta',
       mineTag: 'tuya',
-      more: 'Ver las demás preguntas ({n})',
+      more: 'Ver las demÃ¡s preguntas ({n})',
       less: 'Mostrar menos',
-      rank: 'Las más votadas del multiverso',
+      rank: 'Las mÃ¡s votadas del multiverso',
       sayA11y: 'Escuchar a Chispa',
-      say1: '¡Somos el número #1!',
-      say2: '¡Podemos remontar, no te desanimes!',
-      say3: '¡Con tu voto podemos subir!',
-      limitToast: '📮 Cupo semanal usado: vuelve en {t}.',
-      dupToast: '📮 Esa pregunta ya existe en la cola: el multiverso no acepta clones.'
+      say1: 'Â¡Somos el nÃºmero #1!',
+      say2: 'Â¡Podemos remontar, no te desanimes!',
+      say3: 'Â¡Con tu voto podemos subir!',
+      limitToast: 'ðŸ“® Cupo semanal usado: vuelve en {t}.',
+      dupToast: 'ðŸ“® Esa pregunta ya existe en la cola: el multiverso no acepta clones.'
     },
     community: { title: 'Lo que dice la comunidad', sub: 'Personas reales leyendo cosas irreales.' },
     pricing: {
       title: 'Elige tu nivel de caos',
-      sub: 'La lectura principal seguirá siendo gratuita. El apoyo opcional ayuda a mantener el laboratorio vivo.'
+      sub: 'La lectura principal seguirÃ¡ siendo gratuita. El apoyo opcional ayuda a mantener el laboratorio vivo.'
     },
     faq: { title: 'Preguntas frecuentes', sub: 'Las dudas serias sobre un proyecto poco serio.' },
     cta: {
       badge: 'Newsletter semanal',
-      title: 'Recibe una pregunta ridícula cada semana',
-      sub: 'Un experimento mental, cero spam y el tipo de contenido que hace que alguien responda: “¿por qué estoy leyendo esto a esta hora?”',
+      title: 'Recibe una pregunta ridÃ­cula cada semana',
+      sub: 'Un experimento mental, cero spam y el tipo de contenido que hace que alguien responda: â€œÂ¿por quÃ© estoy leyendo esto a esta hora?â€',
       btn: 'Quiero caos',
-      btnDone: '✓ Dentro del caos',
+      btnDone: 'âœ“ Dentro del caos',
       fine: 'Prometo no enviar contenido aburrido. Si eso llega a pasar, puedes culpar al multiverso.',
       placeholder: 'tu@correo.com',
-      statusOk: 'Ya estás en la lista. El multiverso te escribe los viernes.',
-      statusInvalid: 'Escribe un correo válido para recibir el caos.'
+      statusOk: 'Ya estÃ¡s en la lista. El multiverso te escribe los viernes.',
+      statusInvalid: 'Escribe un correo vÃ¡lido para recibir el caos.'
     },
     footer: {
-      tagline: 'Dónde la curiosidad no tiene límites.',
-      privacy: 'Privacidad', cookies: 'Cookies', terms: 'Términos', contact: 'Contacto',
-      rights: '© {y} DeCuriosos. Todos los multiversos reservados.',
-      made: 'Hecho con curiosidad, cafeína y preguntas peligrosas.'
+      tagline: 'DÃ³nde la curiosidad no tiene lÃ­mites.',
+      privacy: 'Privacidad', cookies: 'Cookies', terms: 'TÃ©rminos', contact: 'Contacto',
+      rights: 'Â© {y} DeCuriosos. Todos los multiversos reservados.',
+      made: 'Hecho con curiosidad, cafeÃ­na y preguntas peligrosas.'
     },
     reader: {
       share: 'Compartir',
-      random: '🎲 Otro al azar',
+      random: 'ðŸŽ² Otro al azar',
       back: 'Volver a la portada',
       related: 'Sigue explorando el caos'
     },
@@ -213,63 +213,63 @@ window.QPS_CONFIG = {
       toc: 'En este experimento',
       prev: 'Anterior',
       next: 'Siguiente',
-      all: 'Ver todos los artículos'
+      all: 'Ver todos los artÃ­culos'
     },
     archive: {
-      metaTitle: 'Más artículos — DeCuriosos',
+      metaTitle: 'MÃ¡s artÃ­culos â€” DeCuriosos',
       metaDesc: 'Archivo de experimentos mentales absurdos: todos los episodios del laboratorio que no caben en la portada.',
       badge: 'Archivo del laboratorio',
-      title: 'Más artículos para romper tu tarde',
+      title: 'MÃ¡s artÃ­culos para romper tu tarde',
       sub: 'Todos los episodios que no caben en la portada. Filtra, busca y abre el que te robe la productividad.',
-      back: '← Volver a la portada',
+      back: 'â† Volver a la portada',
       navArchive: 'Archivo',
-      moreCta: 'Ver más artículos',
-      moreHint: '{n} episodios más esperando en el archivo'
+      moreCta: 'Ver mÃ¡s artÃ­culos',
+      moreHint: '{n} episodios mÃ¡s esperando en el archivo'
     },
     mascot: {
-      hero: '¡Pasa, pasa! Hoy rompemos la física.',
-      night: 'Yo también leo a las 2 a.m.…',
+      hero: 'Â¡Pasa, pasa! Hoy rompemos la fÃ­sica.',
+      night: 'Yo tambiÃ©n leo a las 2 a.m.â€¦',
       buzon: 'Escribe tu pregunta, yo la cuido.',
-      cta: '¡Una por semana, lo prometo!',
-      artHero: 'Silencio… que se lee.',
-      artToc: 'El mapa del caos, por aquí.',
-      artRelated: 'Por allá hay más caos.',
+      cta: 'Â¡Una por semana, lo prometo!',
+      artHero: 'Silencioâ€¦ que se lee.',
+      artToc: 'El mapa del caos, por aquÃ­.',
+      artRelated: 'Por allÃ¡ hay mÃ¡s caos.',
       archive: 'El archivista soy yo: busca sin miedo.'
     },
     legal: {
       badge: 'Legal',
-      updated: 'Última actualización: {d}',
-      writeBtn: '✉️ Escribir al laboratorio',
-      consentTitle: '🍪 Cookies para un caos controlado',
+      updated: 'Ãšltima actualizaciÃ³n: {d}',
+      writeBtn: 'âœ‰ï¸ Escribir al laboratorio',
+      consentTitle: 'ðŸª Cookies para un caos controlado',
       consentText: 'Usamos almacenamiento local para idioma y preferencias. Las preguntas y los votos se guardan en Supabase; las preguntas nuevas quedan pendientes hasta que las aprobemos. Google Analytics y AdSense solo se activan con tu permiso.',
       accept: 'Aceptar todo',
       reject: 'Solo necesarias',
       manage: 'Preferencias de cookies',
-      policy: 'Política de cookies',
-      consentSaved: 'Preferencias guardadas. El multiverso respeta tu decisión.'
+      policy: 'PolÃ­tica de cookies',
+      consentSaved: 'Preferencias guardadas. El multiverso respeta tu decisiÃ³n.'
     },
     toasts: {
       copied: 'Enlace copiado. Que el caos se propague.',
       filtersCleared: 'Filtros limpios. El caos vuelve a estar completo.',
-      questionAdded: '📮 Pregunta lanzada al laboratorio. Ya está en la cola.',
+      questionAdded: 'ðŸ“® Pregunta lanzada al laboratorio. Ya estÃ¡ en la cola.',
       questionRemoved: 'Pregunta retirada del laboratorio.',
       undo: 'Deshacer',
-      subscribed: '🎉 Suscripción confirmada. Primera pregunta ridícula: en camino.',
-      already: 'Ese correo ya está dentro del caos. ✓',
-      langChanged: 'Idioma cambiado a español.'
+      subscribed: 'ðŸŽ‰ SuscripciÃ³n confirmada. Primera pregunta ridÃ­cula: en camino.',
+      already: 'Ese correo ya estÃ¡ dentro del caos. âœ“',
+      langChanged: 'Idioma cambiado a espaÃ±ol.'
     }
   },
-  /* ---------- DATOS DE CONTENIDO (ESPAÑOL) ---------- */
+  /* ---------- DATOS DE CONTENIDO (ESPAÃ‘OL) ---------- */
   content: {
     featuredCount: 3,
     /* 'auto' = la tarjeta destacada rota sola cada semana ISO (cambia los lunes);
-       'manual' = fija heroFeatured y desactiva la rotación.
-       El orden de rotación es el orden de articles.js. */
+       'manual' = fija heroFeatured y desactiva la rotaciÃ³n.
+       El orden de rotaciÃ³n es el orden de articles.js. */
     featuredMode: 'auto',
     heroFeatured: 'era-medieval-con-tu-telefono',
-    /* Stats: mode 'real' = conteo vivo de artículos; mode 'weekly' = valor
+    /* Stats: mode 'real' = conteo vivo de artÃ­culos; mode 'weekly' = valor
        simulado de forma determinista por semana ISO (cambia cada lunes,
-       idéntico para todos los visitantes durante esa semana). */
+       idÃ©ntico para todos los visitantes durante esa semana). */
     stats: [
       { id: 'posts', mode: 'real', prefix: '+', label: 'escenarios publicados' },
       { id: 'reads', mode: 'weekly', min: 41, max: 63, suffix: 'K', label: 'lecturas mensuales' },
@@ -278,117 +278,117 @@ window.QPS_CONFIG = {
     ],
     trustBrands: ['El Feed Semanal', 'La Sobremesa', 'Modo Aleatorio', 'Cerebro en Pausa'],
     painPoints: [
-      { id: 'gray', icon: '🥱', title: 'Titulares grises', text: 'Todo parece escrito con la misma plantilla aburrida.' },
-      { id: 'data', icon: '📉', title: 'Datos sin diversión', text: 'La información está bien, pero le falta chispa, drama y caos.' },
-      { id: 'curiosity', icon: '🧠', title: 'Curiosidad sin recompensa', text: 'Tienes preguntas increíbles y el internet solo responde con tibieza.' }
+      { id: 'gray', icon: 'ðŸ¥±', title: 'Titulares grises', text: 'Todo parece escrito con la misma plantilla aburrida.' },
+      { id: 'data', icon: 'ðŸ“‰', title: 'Datos sin diversiÃ³n', text: 'La informaciÃ³n estÃ¡ bien, pero le falta chispa, drama y caos.' },
+      { id: 'curiosity', icon: 'ðŸ§ ', title: 'Curiosidad sin recompensa', text: 'Tienes preguntas increÃ­bles y el internet solo responde con tibieza.' }
     ],
     nightItems: [
-      { id: 'n1', time: '2:00 a.m.', text: '“¿Y si los dinosaurios tuvieran Wi-Fi?”' },
-      { id: 'n2', time: '2:07 a.m.', text: '“¿Y si mi gato supiera votar?”' },
-      { id: 'n3', time: '2:13 a.m.', text: '“¿Y si la Luna fuera una bola de espejos?”' }
+      { id: 'n1', time: '2:00 a.m.', text: 'â€œÂ¿Y si los dinosaurios tuvieran Wi-Fi?â€' },
+      { id: 'n2', time: '2:07 a.m.', text: 'â€œÂ¿Y si mi gato supiera votar?â€' },
+      { id: 'n3', time: '2:13 a.m.', text: 'â€œÂ¿Y si la Luna fuera una bola de espejos?â€' }
     ],
     benefits: [
-      { id: 'premise', icon: '🧠', iconClass: 'ico-violet', span: 'b-wide', title: 'Premisa imposible', text: 'Partimos de una pregunta que nadie hizo en una reunión seria, pero todos hicieron en silencio.' },
-      { id: 'cinema', icon: '🎬', iconClass: 'ico-cyan', span: 'b-wide', title: 'Narrativa cinematográfica', text: 'Nada de respuestas secas: esto se lee como una película con presupuesto dudoso y final glorioso.' },
-      { id: 'science', icon: '🤓', iconClass: 'ico-magenta', span: '', title: 'Ciencia disfrazada', text: 'Datos reales al servicio del absurdo. Aprendes sin darte cuenta.' },
-      { id: 'debate', icon: '🔥', iconClass: 'ico-amber', span: 'b-xwide', title: 'Debate instantáneo', text: 'Cada artículo está pensado para compartirse, discutirse y arruinar maravillosamente cualquier conversación seria.' }
+      { id: 'premise', icon: 'ðŸ§ ', iconClass: 'ico-violet', span: 'b-wide', title: 'Premisa imposible', text: 'Partimos de una pregunta que nadie hizo en una reuniÃ³n seria, pero todos hicieron en silencio.' },
+      { id: 'cinema', icon: 'ðŸŽ¬', iconClass: 'ico-cyan', span: 'b-wide', title: 'Narrativa cinematogrÃ¡fica', text: 'Nada de respuestas secas: esto se lee como una pelÃ­cula con presupuesto dudoso y final glorioso.' },
+      { id: 'science', icon: 'ðŸ¤“', iconClass: 'ico-magenta', span: '', title: 'Ciencia disfrazada', text: 'Datos reales al servicio del absurdo. Aprendes sin darte cuenta.' },
+      { id: 'debate', icon: 'ðŸ”¥', iconClass: 'ico-amber', span: 'b-xwide', title: 'Debate instantÃ¡neo', text: 'Cada artÃ­culo estÃ¡ pensado para compartirse, discutirse y arruinar maravillosamente cualquier conversaciÃ³n seria.' }
     ],
     steps: [
-      { id: 'launch', title: 'Lanza la pregunta', text: 'Escribe la duda más ridícula que se te ocurra en el buzón de abajo. Sí, ese que funciona de verdad.' },
-      { id: 'break', title: 'El laboratorio la rompe', text: 'Cruzamos lógica, historia, ciencia y drama telenovelero hasta que la respuesta se vuelve épica.' },
-      { id: 'share', title: 'Comparte el veredicto', text: 'Lo mandas a tu grupo, alguien responde “esto no tiene sentido” y entonces funcionó.' }
+      { id: 'launch', title: 'Lanza la pregunta', text: 'Escribe la duda mÃ¡s ridÃ­cula que se te ocurra en el buzÃ³n de abajo. SÃ­, ese que funciona de verdad.' },
+      { id: 'break', title: 'El laboratorio la rompe', text: 'Cruzamos lÃ³gica, historia, ciencia y drama telenovelero hasta que la respuesta se vuelve Ã©pica.' },
+      { id: 'share', title: 'Comparte el veredicto', text: 'Lo mandas a tu grupo, alguien responde â€œesto no tiene sentidoâ€ y entonces funcionÃ³.' }
     ],
     testimonials: [
-      { id: 'dani', name: 'Dani R.', initials: 'DR', avatarBg: '#EDE9FE', avatarFg: '#6D28D9', role: 'Lee mientras calienta la sopa', quote: '“Antes leía noticias aburridas; ahora discuto si los gatos necesitarían debates electorales.”' },
-      { id: 'mau', name: 'Mau V.', initials: 'MV', avatarBg: '#CFFAFE', avatarFg: '#0E7490', role: 'Colecciona teorías inútiles', quote: '“Es el único lugar donde ‘historia’ y ‘absurdo’ son la misma categoría.”' },
-      { id: 'sofi', name: 'Sofi C.', initials: 'SC', avatarBg: '#FBCFE8', avatarFg: '#BE185D', role: 'Experta en procrastinar con estilo', quote: '“Perfecto para leer mientras se calienta el café y se cae el Wi-Fi.”' }
+      { id: 'dani', name: 'Dani R.', initials: 'DR', avatarBg: '#EDE9FE', avatarFg: '#6D28D9', role: 'Lee mientras calienta la sopa', quote: 'â€œAntes leÃ­a noticias aburridas; ahora discuto si los gatos necesitarÃ­an debates electorales.â€' },
+      { id: 'mau', name: 'Mau V.', initials: 'MV', avatarBg: '#CFFAFE', avatarFg: '#0E7490', role: 'Colecciona teorÃ­as inÃºtiles', quote: 'â€œEs el Ãºnico lugar donde â€˜historiaâ€™ y â€˜absurdoâ€™ son la misma categorÃ­a.â€' },
+      { id: 'sofi', name: 'Sofi C.', initials: 'SC', avatarBg: '#FBCFE8', avatarFg: '#BE185D', role: 'Experta en procrastinar con estilo', quote: 'â€œPerfecto para leer mientras se calienta el cafÃ© y se cae el Wi-Fi.â€' }
     ],
     plans: [
       {
         id: 'curious', featured: false, badge: '', name: 'Modo Curioso', price: 'Gratis', period: '', note: 'para siempre',
-        features: ['Todos los escenarios públicos', 'Un caos semanal por email', 'Buzón abierto: tu pregunta entra en la cola', 'Publicidad responsable'],
+        features: ['Todos los escenarios pÃºblicos', 'Un caos semanal por email', 'BuzÃ³n abierto: tu pregunta entra en la cola', 'Publicidad responsable'],
         cta: 'Empezar gratis', ctaStyle: 'btn-light', target: '#suscripcion'
       },
       {
         id: 'mecenas', featured: true, badge: 'Recomendado', name: 'Mecenas del Caos', price: '$24.79', period: ' MXN/mes', note: 'apoyo opcional',
         features: ['Todo lo del Modo Curioso', 'Acceso anticipado a episodios', 'Tu pregunta pasa al frente de la cola'],
-        cta: 'Apoyar próximamente', ctaStyle: 'btn-primary', target: '#suscripcion'
+        cta: 'Apoyar prÃ³ximamente', ctaStyle: 'btn-primary', target: '#suscripcion'
       },
       {
         id: 'deity', featured: false, badge: '', name: 'Deidad del Multiverso', price: '$49.79', period: ' MXN/mes', note: 'nivel leyenda',
-        features: ['Todo lo anterior', 'Votas próximas preguntas', 'Stickers digitales ridículamente exclusivos'],
+        features: ['Todo lo anterior', 'Votas prÃ³ximas preguntas', 'Stickers digitales ridÃ­culamente exclusivos'],
         cta: 'Ser deidad', ctaStyle: 'btn-light', target: '#suscripcion'
       }
     ],
     faq: [
-      { id: 'science', q: '¿Esto es ciencia real?', a: 'No exactamente. Usamos lógica, datos y contexto real como ingredientes, pero el objetivo principal es reír, imaginar y compartir.' },
-      { id: 'propose', q: '¿Puedo proponer una pregunta?', a: 'Sí: el Buzón de caos está abierto. Escribe tu “¿qué pasaría si…?” y entra directo en la cola del laboratorio.' },
-      { id: 'funding', q: '¿Cómo se financia el proyecto?', a: 'Con Google AdSense y futuros apoyos opcionales. La prioridad es que la experiencia no se vuelva invasiva ni arruine la lectura.' },
-      { id: 'cadence', q: '¿Cada cuánto publican?', a: 'La meta saludable es publicar al menos un escenario por semana. Más caos puede ser mejor, pero también necesitamos dormir.' },
-      { id: 'share', q: '¿Puedo compartir los artículos?', a: 'Por favor. Cada artículo tiene un botón de compartir con enlace directo. La única regla: si ganas una discusión absurda, menciona la fuente.' }
+      { id: 'science', q: 'Â¿Esto es ciencia real?', a: 'No exactamente. Usamos lÃ³gica, datos y contexto real como ingredientes, pero el objetivo principal es reÃ­r, imaginar y compartir.' },
+      { id: 'propose', q: 'Â¿Puedo proponer una pregunta?', a: 'SÃ­: el BuzÃ³n de caos estÃ¡ abierto. Escribe tu â€œÂ¿quÃ© pasarÃ­a siâ€¦?â€ y entra directo en la cola del laboratorio.' },
+      { id: 'funding', q: 'Â¿CÃ³mo se financia el proyecto?', a: 'Con Google AdSense y futuros apoyos opcionales. La prioridad es que la experiencia no se vuelva invasiva ni arruine la lectura.' },
+      { id: 'cadence', q: 'Â¿Cada cuÃ¡nto publican?', a: 'La meta saludable es publicar al menos un escenario por semana. MÃ¡s caos puede ser mejor, pero tambiÃ©n necesitamos dormir.' },
+      { id: 'share', q: 'Â¿Puedo compartir los artÃ­culos?', a: 'Por favor. Cada artÃ­culo tiene un botÃ³n de compartir con enlace directo. La Ãºnica regla: si ganas una discusiÃ³n absurda, menciona la fuente.' }
     ],
     legal: {
       updated: '2026-12-05',
       email: 'hola@decuriosos.com',
       pages: {
         privacidad: {
-          title: 'Política de privacidad',
-          desc: 'Qué datos trata el laboratorio, con quién los comparte y cómo ejercer tus derechos.',
+          title: 'PolÃ­tica de privacidad',
+          desc: 'QuÃ© datos trata el laboratorio, con quiÃ©n los comparte y cÃ³mo ejercer tus derechos.',
           blocks: [
-            { h: 'Responsable', p: ['DeCuriosos ("el laboratorio") es un proyecto editorial independiente. Para cualquier asunto de datos personales usa el correo publicado en la página de Contacto; respondemos en un máximo de 30 días.'] },
-            { h: 'Datos que tratamos', ul: ['Datos técnicos mínimos que Google Analytics y Google AdSense procesan con tu consentimiento: identificadores de cookie, páginas vistas y país aproximado.', 'Las preguntas que envías al Buzón y los votos se guardan en Supabase. Las preguntas nuevas quedan pendientes de revisión y solo se muestran al aprobarlas. En tu navegador guardamos una clave aleatoria para recordar tus votos y el límite de envío semanal.', 'Tu correo si te suscribes al newsletter: hoy queda en tu dispositivo; con Supabase pasará a nuestra lista de envío.'] },
-            { h: 'Finalidades y base legal', ul: ['Medición de audiencia y mejora del contenido: tu consentimiento (Analytics).', 'Publicidad que financia el laboratorio: tu consentimiento (AdSense).', 'Funciones del laboratorio (cola, votos, idioma, suscripción): ejecución de la relación de uso o consentimiento según el caso.', 'Nunca vendemos tus datos ni elaboramos perfiles con lo que escribes en el buzón.'] },
-            { h: 'Terceros: Google y Supabase', p: ['Google Ireland Ltd. (Analytics y AdSense) y Supabase Inc. (base de datos y autenticación) actúan como proveedores encargados del tratamiento. Google puede transferir datos fuera del EEE amparándose en cláusulas contractuales tipo; Supabase alojará en la región que configuremos (por defecto, UE). Sus políticas detallan cookies y transferencias.'] },
-            { h: 'Conservación', p: ['Las cookies de medición y publicidad duran lo indicado en la Política de cookies. Los datos del buzón y tus votos en el dispositivo permanecen hasta que los borres; en Supabase se conservarán mientras exista el proyecto o tu cuenta y se eliminan a petición.'] },
-            { h: 'Tus derechos', p: ['Puedes acceder, rectificar, suprimir, oponerte, limitar y portar tus datos, y retirar el consentimiento cuando quieras desde "Preferencias de cookies" o escribiéndonos. En UE/Reino Unido puedes reclamar ante tu autoridad de control; en California, ejercer derechos CCPA/CPRA sin discriminación.'] },
-            { h: 'Menores', p: ['El laboratorio no dirige contenido a menores de 13 años ni recopila conscientemente sus datos. Si detectamos un envío o cuenta de un menor, lo eliminamos.'] },
-            { h: 'Cambios', p: ['Actualizaremos esta política cuando cambien los servicios (por ejemplo al activar Supabase o AdSense). La fecha de versión aparece arriba; los cambios sustanciales se avisarán en la portada.'] }
+            { h: 'Responsable', p: ['DeCuriosos ("el laboratorio") es un proyecto editorial independiente. Para cualquier asunto de datos personales usa el correo publicado en la pÃ¡gina de Contacto; respondemos en un mÃ¡ximo de 30 dÃ­as.'] },
+            { h: 'Datos que tratamos', ul: ['Datos tÃ©cnicos mÃ­nimos que Google Analytics y Google AdSense procesan con tu consentimiento: identificadores de cookie, pÃ¡ginas vistas y paÃ­s aproximado.', 'Las preguntas que envÃ­as al BuzÃ³n y los votos se guardan en Supabase. Las preguntas nuevas quedan pendientes de revisiÃ³n y solo se muestran al aprobarlas. En tu navegador guardamos una clave aleatoria para recordar tus votos y el lÃ­mite de envÃ­o semanal.', 'Tu correo si te suscribes al newsletter: hoy queda en tu dispositivo; con Supabase pasarÃ¡ a nuestra lista de envÃ­o.'] },
+            { h: 'Finalidades y base legal', ul: ['MediciÃ³n de audiencia y mejora del contenido: tu consentimiento (Analytics).', 'Publicidad que financia el laboratorio: tu consentimiento (AdSense).', 'Funciones del laboratorio (cola, votos, idioma, suscripciÃ³n): ejecuciÃ³n de la relaciÃ³n de uso o consentimiento segÃºn el caso.', 'Nunca vendemos tus datos ni elaboramos perfiles con lo que escribes en el buzÃ³n.'] },
+            { h: 'Terceros: Google y Supabase', p: ['Google Ireland Ltd. (Analytics y AdSense) y Supabase Inc. (base de datos y autenticaciÃ³n) actÃºan como proveedores encargados del tratamiento. Google puede transferir datos fuera del EEE amparÃ¡ndose en clÃ¡usulas contractuales tipo; Supabase alojarÃ¡ en la regiÃ³n que configuremos (por defecto, UE). Sus polÃ­ticas detallan cookies y transferencias.'] },
+            { h: 'ConservaciÃ³n', p: ['Las cookies de mediciÃ³n y publicidad duran lo indicado en la PolÃ­tica de cookies. Los datos del buzÃ³n y tus votos en el dispositivo permanecen hasta que los borres; en Supabase se conservarÃ¡n mientras exista el proyecto o tu cuenta y se eliminan a peticiÃ³n.'] },
+            { h: 'Tus derechos', p: ['Puedes acceder, rectificar, suprimir, oponerte, limitar y portar tus datos, y retirar el consentimiento cuando quieras desde "Preferencias de cookies" o escribiÃ©ndonos. En UE/Reino Unido puedes reclamar ante tu autoridad de control; en California, ejercer derechos CCPA/CPRA sin discriminaciÃ³n.'] },
+            { h: 'Menores', p: ['El laboratorio no dirige contenido a menores de 13 aÃ±os ni recopila conscientemente sus datos. Si detectamos un envÃ­o o cuenta de un menor, lo eliminamos.'] },
+            { h: 'Cambios', p: ['Actualizaremos esta polÃ­tica cuando cambien los servicios (por ejemplo al activar Supabase o AdSense). La fecha de versiÃ³n aparece arriba; los cambios sustanciales se avisarÃ¡n en la portada.'] }
           ]
         },
         cookies: {
-          title: 'Política de cookies',
-          desc: 'Qué cookies y almacenamiento usa el laboratorio, para qué y cómo controlarlos.',
+          title: 'PolÃ­tica de cookies',
+          desc: 'QuÃ© cookies y almacenamiento usa el laboratorio, para quÃ© y cÃ³mo controlarlos.',
           blocks: [
-            { h: 'Qué usamos y por qué', p: ['Usamos almacenamiento local propio para idioma, preferencias y el marcador de tus votos. Las preguntas y los votos se guardan en Supabase. Solo usamos cookies de terceros de Google Analytics y Google AdSense si das tu permiso.'] },
-            { h: 'Inventario', table: { head: ['Nombre', 'Proveedor', 'Finalidad', 'Duración'], rows: [
-              ['qps_lang, qps_votes, qps_questions_submitted_at, qps_voter_id, qps_consent', 'DeCuriosos (localStorage)', 'Idioma, marcador de voto, límite de envío y consentimiento', 'Hasta que los borres'],
-              ['_ga, _ga_<ID>', 'Google Analytics', 'Distinguir visitantes y medir audiencia', '2 años'],
-              ['__gads, __gpi, __eoi', 'Google AdSense', 'Frecuencia de anuncios, medición y antifraude', '13 / 13 / 6 meses'],
-              ['IDE, DSID, test_cookie', 'Google (DoubleClick)', 'Publicidad personalizada y comprobación de cookies', '13 meses / sesión / sesión'],
-              ['sb-<ref>-auth-token', 'Supabase', 'Sesión técnica cuando el laboratorio en la nube esté activo', 'Sesión / 1 semana']
+            { h: 'QuÃ© usamos y por quÃ©', p: ['Usamos almacenamiento local propio para idioma, preferencias y el marcador de tus votos. Las preguntas y los votos se guardan en Supabase. Solo usamos cookies de terceros de Google Analytics y Google AdSense si das tu permiso.'] },
+            { h: 'Inventario', table: { head: ['Nombre', 'Proveedor', 'Finalidad', 'DuraciÃ³n'], rows: [
+              ['qps_lang, qps_votes, qps_questions_submitted_at, qps_voter_id, qps_consent', 'DeCuriosos (localStorage)', 'Idioma, marcador de voto, lÃ­mite de envÃ­o y consentimiento', 'Hasta que los borres'],
+              ['_ga, _ga_<ID>', 'Google Analytics', 'Distinguir visitantes y medir audiencia', '2 aÃ±os'],
+              ['__gads, __gpi, __eoi', 'Google AdSense', 'Frecuencia de anuncios, mediciÃ³n y antifraude', '13 / 13 / 6 meses'],
+              ['IDE, DSID, test_cookie', 'Google (DoubleClick)', 'Publicidad personalizada y comprobaciÃ³n de cookies', '13 meses / sesiÃ³n / sesiÃ³n'],
+              ['sb-<ref>-auth-token', 'Supabase', 'SesiÃ³n tÃ©cnica cuando el laboratorio en la nube estÃ© activo', 'SesiÃ³n / 1 semana']
             ] } },
-            { h: 'Gestión del consentimiento', p: ['Al entrar por primera vez verás el banner: "Aceptar todo" habilita medición y publicidad; "Solo necesarias" deja el laboratorio funcionando sin ellas. Puedes cambiarlo cuando quieras desde "Preferencias de cookies" en el footer; el cambio se aplica al instante y se guarda en qps_consent.'] },
-            { h: 'Cómo desactivar además', ul: ['Desde tu navegador: bloquea o borra cookies y datos de sitio (Chrome, Safari, Firefox, Edge).', 'Publicidad personalizada de Google: adssettings.google.com.', 'Medición de Google Analytics: tools.google.com/dlpage/gaoptout.', 'Sin cookies necesarias, el buzón y el idioma no podrán recordarse entre visitas.'] },
-            { h: 'Más información', p: ['Para el detalle de datos, derechos y transferencias consulta la Política de privacidad y la página de Contacto.'] }
+            { h: 'GestiÃ³n del consentimiento', p: ['Al entrar por primera vez verÃ¡s el banner: "Aceptar todo" habilita mediciÃ³n y publicidad; "Solo necesarias" deja el laboratorio funcionando sin ellas. Puedes cambiarlo cuando quieras desde "Preferencias de cookies" en el footer; el cambio se aplica al instante y se guarda en qps_consent.'] },
+            { h: 'CÃ³mo desactivar ademÃ¡s', ul: ['Desde tu navegador: bloquea o borra cookies y datos de sitio (Chrome, Safari, Firefox, Edge).', 'Publicidad personalizada de Google: adssettings.google.com.', 'MediciÃ³n de Google Analytics: tools.google.com/dlpage/gaoptout.', 'Sin cookies necesarias, el buzÃ³n y el idioma no podrÃ¡n recordarse entre visitas.'] },
+            { h: 'MÃ¡s informaciÃ³n', p: ['Para el detalle de datos, derechos y transferencias consulta la PolÃ­tica de privacidad y la pÃ¡gina de Contacto.'] }
           ]
         },
         terminos: {
-          title: 'Términos y condiciones',
-          desc: 'Las reglas de uso del laboratorio: qué puedes hacer, qué no y de quién es qué.',
+          title: 'TÃ©rminos y condiciones',
+          desc: 'Las reglas de uso del laboratorio: quÃ© puedes hacer, quÃ© no y de quiÃ©n es quÃ©.',
           blocks: [
-            { h: 'Objeto', p: ['Estos términos regulan el uso de DeCuriosos, un laboratorio editorial de experimentos mentales humorísticos. Al navegar aceptas estos términos y la Política de privacidad.'] },
-            { h: 'Uso permitido', ul: ['Leer, compartir y citar los artículos mencionando la fuente y enlazando al original.', 'Proponer preguntas en el buzón y votar las de otros, con respeto y sin spam.', 'No usar el sitio para actividades ilícitas, scraping masivo, suplantación o daño a la infraestructura.'] },
-            { h: 'Propiedad intelectual', p: ['Los textos, la mascota Chispa y el diseño son obra del laboratorio, salvo recursos de terceros con su licencia. Puedes compartir extractos breves con atribución; la reproducción íntegra o comercial requiere permiso escrito.'] },
-            { h: 'Contenido editorial', p: ['Los artículos son entretenimiento con base real: no constituyen asesoría científica, legal, médica ni financiera. Los "veredictos" son humor documentado, no recomendaciones.'] },
-            { h: 'Enlaces y terceros', p: ['Enlazamos servicios de Google y Supabase y redes sociales; no controlamos sus contenidos ni políticas. La publicidad se identifica como tal y se rige por tu consentimiento de cookies.'] },
-            { h: 'Responsabilidad', p: ['El sitio se ofrece "tal cual": no garantizamos disponibilidad continua ni ausencia de errores. En la medida que permita la ley, no respondemos por daños indirectos derivados del uso o de la imposibilidad de uso.'] },
-            { h: 'Ley aplicable', p: ['Estos términos se rigen por las leyes de los Estados Unidos Mexicanos; para usuarios en la UE o California se aplican además las normas imperativas de protección de datos y consumo de su jurisdicción. Cualquier disputa se intentará resolver primero por contacto directo.'] }
+            { h: 'Objeto', p: ['Estos tÃ©rminos regulan el uso de DeCuriosos, un laboratorio editorial de experimentos mentales humorÃ­sticos. Al navegar aceptas estos tÃ©rminos y la PolÃ­tica de privacidad.'] },
+            { h: 'Uso permitido', ul: ['Leer, compartir y citar los artÃ­culos mencionando la fuente y enlazando al original.', 'Proponer preguntas en el buzÃ³n y votar las de otros, con respeto y sin spam.', 'No usar el sitio para actividades ilÃ­citas, scraping masivo, suplantaciÃ³n o daÃ±o a la infraestructura.'] },
+            { h: 'Propiedad intelectual', p: ['Los textos, la mascota Chispa y el diseÃ±o son obra del laboratorio, salvo recursos de terceros con su licencia. Puedes compartir extractos breves con atribuciÃ³n; la reproducciÃ³n Ã­ntegra o comercial requiere permiso escrito.'] },
+            { h: 'Contenido editorial', p: ['Los artÃ­culos son entretenimiento con base real: no constituyen asesorÃ­a cientÃ­fica, legal, mÃ©dica ni financiera. Los "veredictos" son humor documentado, no recomendaciones.'] },
+            { h: 'Enlaces y terceros', p: ['Enlazamos servicios de Google y Supabase y redes sociales; no controlamos sus contenidos ni polÃ­ticas. La publicidad se identifica como tal y se rige por tu consentimiento de cookies.'] },
+            { h: 'Responsabilidad', p: ['El sitio se ofrece "tal cual": no garantizamos disponibilidad continua ni ausencia de errores. En la medida que permita la ley, no respondemos por daÃ±os indirectos derivados del uso o de la imposibilidad de uso.'] },
+            { h: 'Ley aplicable', p: ['Estos tÃ©rminos se rigen por las leyes de los Estados Unidos Mexicanos; para usuarios en la UE o California se aplican ademÃ¡s las normas imperativas de protecciÃ³n de datos y consumo de su jurisdicciÃ³n. Cualquier disputa se intentarÃ¡ resolver primero por contacto directo.'] }
           ]
         },
         contacto: {
           title: 'Contacto',
           desc: 'El canal oficial para dudas, prensa, correcciones y derechos de datos.',
           blocks: [
-            { h: 'Escríbenos', p: ['Para dudas, prensa, correcciones, derechos de datos o colaboraciones usa el correo del botón de abajo. Todavía no hay formulario con backend: el correo directo es el canal oficial.'] },
-            { h: 'Qué incluir', ul: ['Asunto claro: "Datos personales", "Corrección", "Prensa" o "Colaboración".', 'Si ejerces derechos: el dato concreto y qué quieres que hagamos (acceso, rectificación, supresión…).', 'Si reportas un error: el artículo o sección y qué viste.'] },
-            { h: 'Plazos', p: ['Respondemos en un máximo de 30 días naturales; los derechos de datos se atienden en el plazo legal aplicable (1 mes en UE, 45 días en California).'] },
-            { h: 'Privacidad de tu mensaje', p: ['Tu correo y mensaje se usan solo para atenderte y se conservan el tiempo necesario para cerrar la solicitud; no se añaden al newsletter sin tu alta explícita.'] }
+            { h: 'EscrÃ­benos', p: ['Para dudas, prensa, correcciones, derechos de datos o colaboraciones usa el correo del botÃ³n de abajo. TodavÃ­a no hay formulario con backend: el correo directo es el canal oficial.'] },
+            { h: 'QuÃ© incluir', ul: ['Asunto claro: "Datos personales", "CorrecciÃ³n", "Prensa" o "ColaboraciÃ³n".', 'Si ejerces derechos: el dato concreto y quÃ© quieres que hagamos (acceso, rectificaciÃ³n, supresiÃ³nâ€¦).', 'Si reportas un error: el artÃ­culo o secciÃ³n y quÃ© viste.'] },
+            { h: 'Plazos', p: ['Respondemos en un mÃ¡ximo de 30 dÃ­as naturales; los derechos de datos se atienden en el plazo legal aplicable (1 mes en UE, 45 dÃ­as en California).'] },
+            { h: 'Privacidad de tu mensaje', p: ['Tu correo y mensaje se usan solo para atenderte y se conservan el tiempo necesario para cerrar la solicitud; no se aÃ±aden al newsletter sin tu alta explÃ­cita.'] }
           ]
         }
       }
     },
     /* AdSense real. Con enabled:true y tu client, los slots sirven unidades de Google
-       y los house-ads se retiran solos. Mientras esté en false, cada slot muestra su
+       y los house-ads se retiran solos. Mientras estÃ© en false, cada slot muestra su
        house-ad si existe; si un slot no tiene house-ad (como 'top'), queda oculto y
        reservado hasta que actives AdSense. */
     adsense: {
@@ -396,15 +396,15 @@ window.QPS_CONFIG = {
       client: '',
       slots: { top: '', infeed: '' }
     },
-    /* Clave publicable: puede estar en el navegador. Nunca poner aquí sb_secret_. */
+    /* Clave publicable: puede estar en el navegador. Nunca poner aquÃ­ sb_secret_. */
     supabase: {
       enabled: true,
       url: 'https://dgiqjyjzgdwjflcbowlz.supabase.co',
       publishableKey: 'sb_publishable_kxl6JRZYBKEyYNPHlaJIKA_JZPo5vKK'
     },
     /* House-ads por slot. Hoy ambos slots ('top' e 'infeed') quedan reservados y
-       ocultos para AdSense. Si algún día quieres un anuncio interno temporal,
-       añade aquí una entrada con slot:'top' o 'infeed'. */
+       ocultos para AdSense. Si algÃºn dÃ­a quieres un anuncio interno temporal,
+       aÃ±ade aquÃ­ una entrada con slot:'top' o 'infeed'. */
     ads: []
   }
 };
