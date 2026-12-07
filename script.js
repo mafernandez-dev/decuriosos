@@ -607,8 +607,11 @@ return !!(a.enabled && a.client && allows('ads'));
   function votesKey() { return (CFG.storage && CFG.storage.votes) || 'qps_votes'; }
   function loadVotes() { try { return JSON.parse(localStorage.getItem(votesKey()) || '[]'); } catch (e) { return []; } }
   function saveVotes(v) { try { localStorage.setItem(votesKey(), JSON.stringify(v)); } catch (e) {} }
+  function queueSupabaseConfig() {
+    return (CFG.content && CFG.content.supabase) || CFG.supabase || {};
+  }
   function isCloudQueueEnabled() {
-    var sb = CFG.supabase || {};
+    var sb = queueSupabaseConfig();
     return !!(sb.enabled && sb.url && sb.publishableKey && window.fetch);
   }
   function isCloudQueueRequired() {
@@ -627,10 +630,10 @@ return !!(a.enabled && a.client && allows('ads'));
     el.classList.toggle('is-error', !!isError);
   }
   function queueApiUrl(path) {
-    return new URL('/rest/v1/' + path, CFG.supabase.url);
+    return new URL('/rest/v1/' + path, queueSupabaseConfig().url);
   }
   function queueApiRequest(path, options) {
-    var sb = CFG.supabase || {};
+    var sb = queueSupabaseConfig();
     options = options || {};
     options.headers = Object.assign({
       apikey: sb.publishableKey,
@@ -684,7 +687,7 @@ return !!(a.enabled && a.client && allows('ads'));
     url.searchParams.set('order', 'votes.desc,created_at.desc');
     try {
       var response = await fetch(url.toString(), {
-        headers: { apikey: CFG.supabase.publishableKey, Authorization: 'Bearer ' + CFG.supabase.publishableKey }
+        headers: { apikey: queueSupabaseConfig().publishableKey }
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       var rows = await response.json();
