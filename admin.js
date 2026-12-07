@@ -15,7 +15,8 @@
   var questionStatus = $('community-question-status');
   var currentArticle = null;
   var allArticles = [];
-  var pendingQuestions = [];
+  var communityQuestions = [];
+  var activeQuestionFilter = 'pending';
   var client = null;
 
   function status(el, message, type) {
@@ -90,70 +91,98 @@
     if (result.error) throw result.error;
     allArticles = result.data || [];
     paintList();
+    updateDashboardCounts();
     status(saveStatus, '');
   }
-  function paintPendingQuestions() {
+  function updateDashboardCounts() {
+    var counts = { pending: 0, approved: 0, rejected: 0 };
+    communityQuestions.forEach(function (q) { if (counts[q.status] !== undefined) counts[q.status] += 1; });
+    $('dashboard-articles').textContent = allArticles.length;
+    $('dashboard-published').textContent = allArticles.filter(function (a) { return a.status === 'published'; }).length;
+    Object.keys(counts).forEach(function (key) { $('dashboard-' + key).textContent = counts[key]; $('question-count-' + key).textContent = counts[key]; });
+  }
+  function setQuestionFilter(filter) {
+    activeQuestionFilter = filter;
+    document.querySelectorAll('[data-question-filter]').forEach(function (tab) {
+      var selected = tab.getAttribute('data-question-filter') === filter;
+      tab.classList.toggle('is-active', selected);
+      tab.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    paintCommunityQuestions();
+  }
+  function questionAction(label, style, callback) {
+    var button = document.createElement('button');
+    button.type = 'button'; button.className = 'admin-button ' + style; button.textContent = label;
+    button.addEventListener('click', callback); return button;
+  }
+  function paintCommunityQuestions() {
     if (!questionList) return;
     questionList.replaceChildren();
-    pendingQuestions.forEach(function (question) {
-      var card = document.createElement('article');
-      card.className = 'admin-question-item';
-      var text = document.createElement('p');
-      text.textContent = question.text;
-      var created = document.createElement('time');
-      created.dateTime = question.created_at;
-      created.textContent = new Date(question.created_at).toLocaleString();
-      var actions = document.createElement('div');
-      actions.className = 'admin-question-actions';
-      var approve = document.createElement('button');
-      approve.type = 'button';
-      approve.className = 'admin-button admin-button-approve';
-      approve.textContent = 'Aprobar';
-      approve.addEventListener('click', function () { moderateQuestion(question.id, 'approved'); });
-      var reject = document.createElement('button');
-      reject.type = 'button';
-      reject.className = 'admin-button admin-button-reject';
-      reject.textContent = 'Rechazar';
-      reject.addEventListener('click', function () { moderateQuestion(question.id, 'rejected'); });
-      actions.append(approve, reject);
-      card.append(text, created, actions);
-      questionList.appendChild(card);
+    var query = ($('community-question-search').value || '').trim().toLocaleLowerCase();
+    var questions = communityQuestions.filter(function (q) { return q.status === activeQuestionFilter && (!query || q.text.toLocaleLowerCase().includes(query)); });
+    questions.forEach(function (q) {
+      var card = document.createElement('article'); card.className = 'admin-question-item';
+      var body = document.createElement('div'); body.className = 'admin-question-body';
+      var text = document.createElement('p'); text.textContent = q.text;
+      var meta = document.createElement('div'); meta.className = 'admin-question-meta';
+      var badge = document.createElement('span'); badge.className = 'admin-question-badge is-' + q.status;
+      badge.textContent = q.status === 'pending' ? 'Pendiente' : q.status === 'approved' ? 'Aprobada' : 'Rechazada';
+      var time = document.createElement('time'); time.dateTime = q.created_at; time.textContent = new Date(q.created_at).toLocaleString();
+      var votes = document.createElement('span'); votes.textContent = (q.votes || 0) + ((q.votes || 0) === 1 ? ' voto' : ' votos');
+      meta.append(badge, time, votes); body.append(text, meta);
+      var actions = document.createElement('div'); actions.className = 'admin-question-actions';
+      if (q.status === 'pending') actions.append(
+        questionAction('Aprobar', 'admin-button-approve', function () { moderateQuestion(q.id, 'approved'); }),
+        questionAction('Rechazar', 'admin-button-reject', function () { moderateQuestion(q.id, 'rejected'); })
+      );
+      else if (q.status === 'approved') actions.append(
+        questionAction('Volver a pendientes', 'admin-button-light', function () { moderateQuestion(q.id, 'pending'); }),
+        questionAction('Rechazar', 'admin-button-reject', function () { moderateQuestion(q.id, 'rejected'); })
+      );
+      else actions.append(questionAction('Reabrir', 'admin-button-light', function () { moderateQuestion(q.id, 'pending'); }));
+      actions.append(questionAction('Eliminar', 'admin-button-delete', function () { deleteQuestion(q); }));
+      card.append(body, actions); questionList.appendChild(card);
     });
-    if (!pendingQuestions.length) questionListStatus('No hay preguntas pendientes.');
+    if (!questions.length) {
+      var empty = document.createElement('p'); empty.className = 'admin-question-empty';
+      empty.textContent = query ? 'No hay preguntas que coincidan con la búsqueda.' : ({ pending: 'No hay preguntas pendientes.', approved: 'Aún no hay preguntas aprobadas.', rejected: 'Aún no hay preguntas rechazadas.' }[activeQuestionFilter]);
+      questionList.appendChild(empty);
+    }
+    updateDashboardCounts();
   }
-  function questionListStatus(message, type) {
-    status(questionStatus, message, type || '');
-  }
-  async function loadPendingQuestions() {
+  function questionListStatus(message, type) { status(questionStatus, message, type || ''); }
+  async function loadCommunityQuestions() {
     if (!questionList) return;
     questionListStatus('Cargando preguntas…');
     try {
-      var result = await client.from('community_questions')
-        .select('id,text,created_at')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: true });
+      var result = await client.from('community_questions').select('id,text,status,votes,created_at')
+        .in('status', ['pending', 'approved', 'rejected']).order('created_at', { ascending: false }).limit(500);
       if (result.error) throw result.error;
-      pendingQuestions = result.data || [];
-      paintPendingQuestions();
-    } catch (error) {
-      questionListStatus(friendlyError(error), 'error');
-    }
+      communityQuestions = result.data || []; paintCommunityQuestions();
+      questionListStatus(communityQuestions.length >= 500 ? 'Se muestran las 500 preguntas más recientes.' : '');
+      return true;
+    } catch (error) { questionListStatus(friendlyError(error), 'error'); return false; }
   }
   async function moderateQuestion(id, nextStatus) {
-    questionListStatus(nextStatus === 'approved' ? 'Aprobando…' : 'Rechazando…');
+    var labels = { pending: 'pendientes', approved: 'aprobadas', rejected: 'rechazadas' };
+    questionListStatus('Actualizando pregunta…');
     try {
-      var result = await client.from('community_questions')
-        .update({ status: nextStatus })
-        .eq('id', id)
-        .eq('status', 'pending')
-        .select('id')
-        .single();
+      var result = await client.from('community_questions').update({ status: nextStatus }).eq('id', id).select('id').single();
       if (result.error) throw result.error;
-      questionListStatus(nextStatus === 'approved' ? 'Pregunta publicada.' : 'Pregunta rechazada.', 'ok');
-      await loadPendingQuestions();
-    } catch (error) {
-      questionListStatus(friendlyError(error), 'error');
-    }
+      if (!(await loadCommunityQuestions())) return;
+      setQuestionFilter(nextStatus);
+      questionListStatus('Pregunta movida a ' + labels[nextStatus] + '.', 'ok');
+    } catch (error) { questionListStatus(friendlyError(error), 'error'); }
+  }
+  async function deleteQuestion(q) {
+    if (!window.confirm('¿Eliminar permanentemente esta pregunta? Se borrará de Supabase y ya no aparecerá en el sitio ni en el historial.')) return;
+    questionListStatus('Eliminando pregunta…');
+    try {
+      var result = await client.from('community_questions').delete().eq('id', q.id).select('id').single();
+      if (result.error) throw result.error;
+      communityQuestions = communityQuestions.filter(function (item) { return item.id !== q.id; });
+      paintCommunityQuestions(); questionListStatus('Pregunta eliminada de Supabase.', 'ok');
+    } catch (error) { questionListStatus(friendlyError(error), 'error'); }
   }
   function localDateTime(value) {
     var date = value ? new Date(value) : new Date();
@@ -283,7 +312,7 @@
       await confirmAdmin();
       showWorkspace();
       await loadArticles();
-      await loadPendingQuestions();
+      await loadCommunityQuestions();
     } catch (error) {
       showLogin(friendlyError(error), true);
     }
@@ -315,7 +344,15 @@
   if (!requireClient()) return;
   $('login-form').addEventListener('submit', signIn);
   $('logout-button').addEventListener('click', signOut);
-  $('reload-community-questions').addEventListener('click', loadPendingQuestions);
+  $('reload-community-questions').addEventListener('click', loadCommunityQuestions);
+  document.querySelectorAll('[data-question-filter]').forEach(function (tab) {
+    tab.addEventListener('click', function () { setQuestionFilter(tab.getAttribute('data-question-filter')); });
+  });
+  $('community-question-search').addEventListener('input', paintCommunityQuestions);
+  $('dashboard-review-pending').addEventListener('click', function () {
+    setQuestionFilter('pending');
+    $('community-inbox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   form.addEventListener('submit', saveArticle);
   $('new-article').addEventListener('click', function () { selectArticle(null); });
   $('reload-articles').addEventListener('click', function () { loadArticles().catch(function (error) { status(saveStatus, friendlyError(error), 'error'); }); });
@@ -330,7 +367,7 @@
       await confirmAdmin();
       showWorkspace();
       await loadArticles();
-      await loadPendingQuestions();
+      await loadCommunityQuestions();
     } catch (error) {
       showLogin(friendlyError(error), true);
     }

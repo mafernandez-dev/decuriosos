@@ -33,7 +33,21 @@
       <p id="login-status" class="admin-status" role="status" aria-live="polite"></p>
     </section>
 
-    <section id="admin-workspace" class="admin-workspace" hidden>
+    <section id="admin-workspace" class="admin-dashboard" hidden>
+      <section class="admin-overview" aria-label="Resumen del sitio">
+        <div class="admin-overview-heading">
+          <div><p class="admin-eyebrow">Resumen</p><h1>Dashboard</h1><p class="admin-muted">Estado del contenido y la comunidad en un solo lugar.</p></div>
+          <button id="dashboard-review-pending" class="admin-button admin-button-primary" type="button">Revisar pendientes</button>
+        </div>
+        <div class="admin-stat-grid">
+          <article class="admin-stat-card"><span>Artículos</span><strong id="dashboard-articles">—</strong><small>Total en el sitio</small></article>
+          <article class="admin-stat-card"><span>Publicados</span><strong id="dashboard-published">—</strong><small>Visibles al público</small></article>
+          <article class="admin-stat-card is-pending"><span>Pendientes</span><strong id="dashboard-pending">—</strong><small>Esperan revisión</small></article>
+          <article class="admin-stat-card is-approved"><span>Aprobadas</span><strong id="dashboard-approved">—</strong><small>En el historial</small></article>
+          <article class="admin-stat-card is-rejected"><span>Rechazadas</span><strong id="dashboard-rejected">—</strong><small>Se pueden reabrir</small></article>
+        </div>
+      </section>
+      <div class="admin-workspace">
       <aside class="admin-list-panel">
         <div class="admin-list-heading">
           <div><p class="admin-eyebrow">Contenido</p><h2>Artículos</h2></div>
@@ -41,14 +55,6 @@
         </div>
         <p id="article-list-status" class="admin-muted" role="status"></p>
         <div id="article-list" class="admin-article-list"></div>
-        <section class="admin-moderation-panel" aria-labelledby="community-questions-title">
-          <div class="admin-moderation-heading">
-            <div><p class="admin-eyebrow">Comunidad</p><h3 id="community-questions-title">Preguntas pendientes</h3></div>
-            <button id="reload-community-questions" class="admin-button admin-button-light" type="button">Actualizar</button>
-          </div>
-          <p id="community-question-status" class="admin-muted" role="status" aria-live="polite"></p>
-          <div id="community-question-list" class="admin-question-list"></div>
-        </section>
       </aside>
 
       <section class="admin-editor-panel">
@@ -147,6 +153,23 @@
           </div>
         </form>
         <div id="editor-empty" class="admin-empty-state">Elige un artículo o crea uno nuevo.</div>
+      </section>
+      </div>
+      <section id="community-inbox" class="admin-inbox-panel" aria-labelledby="community-questions-title">
+        <div class="admin-inbox-heading">
+          <div><p class="admin-eyebrow">Comunidad</p><h2 id="community-questions-title">Buzón de preguntas</h2><p class="admin-muted">Las preguntas aprobadas y rechazadas permanecen aquí para que puedas consultarlas o cambiar su estado.</p></div>
+          <button id="reload-community-questions" class="admin-button admin-button-light" type="button">Actualizar buzón</button>
+        </div>
+        <div class="admin-inbox-tools">
+          <div class="admin-question-tabs" role="group" aria-label="Filtrar preguntas">
+            <button class="admin-question-tab is-active" type="button" aria-pressed="true" data-question-filter="pending">Pendientes <span id="question-count-pending">0</span></button>
+            <button class="admin-question-tab" type="button" aria-pressed="false" data-question-filter="approved">Aprobadas <span id="question-count-approved">0</span></button>
+            <button class="admin-question-tab" type="button" role="tab" aria-selected="false" data-question-filter="rejected">Rechazadas <span id="question-count-rejected">0</span></button>
+          </div>
+          <label class="admin-question-search"><span class="sr-only">Buscar preguntas</span><input id="community-question-search" type="search" placeholder="Buscar en las preguntas…" /></label>
+        </div>
+        <p id="community-question-status" class="admin-muted" role="status" aria-live="polite"></p>
+        <div id="community-question-list" class="admin-question-list"></div>
       </section>
     </section>
   </main>
