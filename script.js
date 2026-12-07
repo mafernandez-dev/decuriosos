@@ -611,6 +611,15 @@ return !!(a.enabled && a.client && allows('ads'));
     var sb = CFG.supabase || {};
     return !!(sb.enabled && sb.url && sb.publishableKey && window.fetch);
   }
+  function isCloudQueueRequired() {
+    var host = location.hostname.toLowerCase();
+    return host === 'decuriosos.com' || host === 'www.decuriosos.com';
+  }
+  function cloudConfigError() {
+    return pick('buzon.cloudConfigError',
+      'El buzón no pudo conectarse con Supabase. Recarga la página e inténtalo de nuevo.',
+      'The inbox could not connect to Supabase. Reload the page and try again.');
+  }
   function queueStatus(message, isError) {
     var el = $('queue-sync-status');
     if (!el) return;
@@ -665,7 +674,10 @@ return !!(a.enabled && a.client && allows('ads'));
     }); }
   }
   async function loadSharedQuestions() {
-    if (!isCloudQueueEnabled()) return;
+    if (!isCloudQueueEnabled()) {
+      if (isCloudQueueRequired()) queueStatus(cloudConfigError(), true);
+      return;
+    }
     var url = queueApiUrl('community_questions');
     url.searchParams.set('select', 'id,text,votes,created_at');
     url.searchParams.set('status', 'eq.approved');
@@ -709,8 +721,8 @@ return !!(a.enabled && a.client && allows('ads'));
       var raw = localStorage.getItem(CFG.storage.questions);
       if (raw) stored = normalizeQuestions(JSON.parse(raw));
     } catch (e) {}
-    if (isCloudQueueEnabled()) {
-      // Old local-only questions are not cloud submissions and must not consume quota.
+    if (isCloudQueueEnabled() || isCloudQueueRequired()) {
+      // Production must never present browser-only questions as shared cloud entries.
       legacyRecentQuestionTimes = [];
       try { localStorage.removeItem(CFG.storage.questions); } catch (e) {}
       return [];
@@ -1138,6 +1150,11 @@ closeSpeaking();
         e.preventDefault();
      var text = qInput.value.trim(); if (!text) { qInput.focus(); return; }
      if (text.indexOf('?') === -1 && text.indexOf('¿') === -1) text = t('buzon.autoPrefix') + text.replace(/[.!?]+$/, '') + '?';
+     if (isCloudQueueRequired() && !isCloudQueueEnabled()) {
+       queueStatus(cloudConfigError(), true);
+       toast(cloudConfigError());
+       return;
+     }
      if (questions.some(function (q) { return normalize(q.text) === normalize(text); })) {
        toast(pick('buzon.dupToast', 'Esa pregunta ya está en la cola del laboratorio.', 'That question is already in the lab queue.'));
        qInput.focus(); return;
