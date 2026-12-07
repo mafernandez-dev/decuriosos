@@ -43,7 +43,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
   var CURRENT = isArticle ? findArticle(SLUG) : null;
 
   var postUrl = function (slug) { return ROOT + '/' + POST_PAGE + '?slug=' + encodeURIComponent(slug); };
-  var imgUrl = function (slug) { return ROOT + '/' + IMG_BASE + '/' + slug + '.' + IMG_EXT; };
+  var imgUrl = function (slug) { var article = findArticle(slug); var url = article && article.coverImageUrl ? article.coverImageUrl : ROOT + '/' + IMG_BASE + '/' + slug + '.' + IMG_EXT; return esc(url); };
   var homeUrl = function (hash) { return ROOT + '/index.html' + (hash || ''); };
   var archiveUrl = function () { return ROOT + '/articulos.html'; };
   var legalUrl = function (p) { return ROOT + '/legal.html?page=' + p; };
@@ -89,7 +89,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
     if (!sb.enabled || !sb.url || !sb.publishableKey || !window.fetch) return;
     try {
       var endpoint = new URL('/rest/v1/articles', sb.url);
-      endpoint.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,content_es,content_en');
+      endpoint.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,content_es,content_en,cover_image_url');
       endpoint.searchParams.set('status', 'eq.published');
       endpoint.searchParams.set('published_at', 'lte.' + new Date().toISOString());
       endpoint.searchParams.set('order', 'published_at.desc');
@@ -98,7 +98,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       var rows = await response.json();
-      if (!Array.isArray(rows) || !rows.length) return;
+      if (!Array.isArray(rows)) return;
       var fromCloud = rows.map(function (row) {
         if (row.content_en && row.content_en.title) EN.articles[row.slug] = row.content_en;
         else delete EN.articles[row.slug];
@@ -111,6 +111,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
           e2: row.emoji_end || '',
           minutes: row.minutes || 5,
           date: row.published_at.slice(0, 10),
+          coverImageUrl: row.cover_image_url || '',
           es: row.content_es || {}
         };
       });
