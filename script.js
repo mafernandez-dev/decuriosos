@@ -85,7 +85,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
       title: loc.title, excerpt: loc.excerpt, hook: loc.hook, tags: loc.tags, body: loc.body };
   }
   async function loadPublishedArticles() {
-    var sb = CFG.supabase || {};
+    var sb = queueSupabaseConfig();
     if (!sb.enabled || !sb.url || !sb.publishableKey || !window.fetch) return;
     try {
       var endpoint = new URL('/rest/v1/articles', sb.url);
