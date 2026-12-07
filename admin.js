@@ -106,7 +106,7 @@
     document.querySelectorAll('[data-question-filter]').forEach(function (tab) {
       var selected = tab.getAttribute('data-question-filter') === filter;
       tab.classList.toggle('is-active', selected);
-      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+      tab.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
     paintCommunityQuestions();
   }
@@ -160,7 +160,8 @@
       if (result.error) throw result.error;
       communityQuestions = result.data || []; paintCommunityQuestions();
       questionListStatus(communityQuestions.length >= 500 ? 'Se muestran las 500 preguntas más recientes.' : '');
-    } catch (error) { questionListStatus(friendlyError(error), 'error'); }
+      return true;
+    } catch (error) { questionListStatus(friendlyError(error), 'error'); return false; }
   }
   async function moderateQuestion(id, nextStatus) {
     var labels = { pending: 'pendientes', approved: 'aprobadas', rejected: 'rechazadas' };
@@ -168,7 +169,8 @@
     try {
       var result = await client.from('community_questions').update({ status: nextStatus }).eq('id', id).select('id').single();
       if (result.error) throw result.error;
-      await loadCommunityQuestions(); setQuestionFilter(nextStatus);
+      if (!(await loadCommunityQuestions())) return;
+      setQuestionFilter(nextStatus);
       questionListStatus('Pregunta movida a ' + labels[nextStatus] + '.', 'ok');
     } catch (error) { questionListStatus(friendlyError(error), 'error'); }
   }
