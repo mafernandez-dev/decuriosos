@@ -78,7 +78,7 @@ window.QPS_I18N = {
       how: { title: 'How the lab works', sub: 'Three steps. Zero solemnity.' },
       buzon: {
         title: '📮 Chaos mailbox',
-        desc: 'Send your question to the lab. We’ll review it, and if approved, it will appear in the shared queue.',
+        desc: 'Your question joins the lab queue and goes through review before being published. We guard it with the seriousness it doesn’t deserve.',
         submit: 'Launch into the lab',
         queue: 'In the queue now',
         empty: 'The queue is empty. The multiverse awaits your first question.',
@@ -114,12 +114,10 @@ window.QPS_I18N = {
         statusInvalid: 'Enter a valid email to receive the chaos.'
       },
       footer: {
-        tagline: 'A digital lab of impossible scenarios for people who think too much and laugh even more.',
-        explore: 'Explore', legal: 'Legal', follow: 'Follow us',
-        privacy: 'Privacy', cookies: 'Cookies', terms: 'Terms', contact: 'Contact',
-        tagline: 'Where curiosity has no limits.',
-        rights: '© {y} DeCuriosos. All multiverses reserved.',
-        made: 'Made with curiosity, caffeine and dangerous questions.'
+       privacy: 'Privacy', cookies: 'Cookies', terms: 'Terms', contact: 'Contact',
+       tagline: 'Where curiosity has no limits.',
+       rights: '© {y} DeCuriosos. All multiverses reserved.',
+       made: 'Made with curiosity, caffeine and dangerous questions.'
       },
       reader: {
         share: 'Share',
@@ -159,7 +157,7 @@ badge: 'Legal',
 updated: 'Last updated: {d}',
 writeBtn: '✉️ Write to the lab',
 consentTitle: '🍪 Cookies for controlled chaos',
-consentText: 'We use local storage for language and preferences. Questions and votes are stored in Supabase; new questions stay pending until approved. Google Analytics and AdSense run only with your permission.',
+consentText: 'We use our own storage for language, votes and preferences. With your permission we add Google Analytics (measurement) and Google AdSense (ads); Supabase stores the community mailbox queue for review and publication.',
 accept: 'Accept all',
 reject: 'Essential only',
 manage: 'Cookie preferences',
@@ -225,17 +223,17 @@ copied: 'Link copied. Let the chaos spread.',
          ],
    legal: {
      updated: '2026-12-05',
-     email: 'hola@tuproyecto.com',
+     email: 'hola@decuriosos.com',
      pages: {
        privacidad: {
          title: 'Privacy policy',
          desc: 'What data the lab processes, who it shares it with and how to exercise your rights.',
          blocks: [
-           { h: 'Controller', p: ['QuéPasaríaSi ("the lab") is an independent editorial project. For any personal-data matter use the email published on the Contact page; we reply within 30 days.'] },
-           { h: 'Data we process', ul: ['Minimal technical data Google Analytics and Google AdSense process with your consent: cookie identifiers, pages viewed and approximate country.', 'Questions you send to the Chaos mailbox and votes are stored in Supabase. New questions stay pending and are shown only after approval. Your browser stores a random key to remember your votes and weekly submission limit.', 'Your email if you subscribe to the newsletter: today on your device; with Supabase it moves to our mailing list.'] },
+           { h: 'Controller', p: ['DeCuriosos ("the lab") is an independent editorial project. For any personal-data matter use the email published on the Contact page; we reply within 30 days.'] },
+           { h: 'Data we process', ul: ['Minimal technical data Google Analytics and Google AdSense process with your consent: cookie identifiers, pages viewed and approximate country.', 'What you write in the Chaos mailbox is sent to our database (Supabase) for review and publication in the community queue; language, consent and your vote markers stay on your device.'] },
            { h: 'Purposes and legal basis', ul: ['Audience measurement and content improvement: your consent (Analytics).', 'Advertising that funds the lab: your consent (AdSense).', 'Lab features (queue, votes, language, subscription): performance of the usage relationship or consent as applicable.', 'We never sell your data nor profile what you write in the mailbox.'] },
            { h: 'Third parties: Google and Supabase', p: ['Google Ireland Ltd. (Analytics and AdSense) and Supabase Inc. (database and auth) act as processors. Google may transfer data outside the EEA under standard contractual clauses; Supabase will host in the region we configure (EU by default). Their policies detail cookies and transfers.'] },
-           { h: 'Retention', p: ['Measurement and ad cookies last as stated in the Cookie policy. Mailbox data and votes on your device remain until you delete them; in Supabase they are kept while the project or your account exists and deleted on request.'] },
+           { h: 'Retention', p: ['Measurement and ad cookies last as stated in the Cookie policy. Mailbox questions are kept in Supabase while the project exists or until you request deletion; language, consent and your vote markers remain on your device until you delete them.'] },
            { h: 'Your rights', p: ['You may access, rectify, erase, object, restrict and port your data, and withdraw consent anytime via "Cookie preferences" or by writing to us. In the UK/EU you may complain to your supervisory authority; in California, exercise CCPA/CPRA rights without discrimination.'] },
            { h: 'Minors', p: ['The lab does not target children under 13 nor knowingly collect their data. If we detect a minor’s submission or account, we delete it.'] },
            { h: 'Changes', p: ['We will update this policy when services change (for example when enabling Supabase or AdSense). The version date appears above; material changes will be announced on the front page.'] }
@@ -245,13 +243,13 @@ copied: 'Link copied. Let the chaos spread.',
          title: 'Cookie policy',
          desc: 'Which cookies and storage the lab uses, what for and how to control them.',
          blocks: [
-           { h: 'What we use and why', p: ['We use local storage for language, preferences and your vote marker. Questions and votes are stored in Supabase. Third-party Google Analytics and AdSense cookies are used only with your permission.'] },
+           { h: 'What we use and why', p: ['We use our own local storage so the lab works (language, queue, votes, preferences) and, only with your permission, third-party cookies from Google Analytics (measurement) and Google AdSense (ads). Supabase uses technical session cookies for the community mailbox queue.'] },
            { h: 'Inventory', table: { head: ['Name', 'Provider', 'Purpose', 'Duration'], rows: [
-             ['qps_lang, qps_votes, qps_questions_submitted_at, qps_voter_id, qps_consent', 'DeCuriosos (localStorage)', 'Language, vote marker, submission limit and consent', 'Until you delete them'],
+             ['qps_lang, qps_questions, qps_votes, qps_emails, qps_consent', 'DeCuriosos (localStorage)', 'Preferences, mailbox queue, votes and consent', 'Until you delete them'],
              ['_ga, _ga_<ID>', 'Google Analytics', 'Distinguish visitors and measure audience', '2 years'],
              ['__gads, __gpi, __eoi', 'Google AdSense', 'Ad frequency, measurement and anti-fraud', '13 / 13 / 6 months'],
              ['IDE, DSID, test_cookie', 'Google (DoubleClick)', 'Personalised ads and cookie check', '13 months / session / session'],
-             ['sb-<ref>-auth-token', 'Supabase', 'Technical session once the cloud lab is active', 'Session / 1 week']
+             ['sb-<ref>-auth-token', 'Supabase', 'Technical session for the community mailbox (queue)', 'Session / 1 week']
            ] } },
            { h: 'Managing consent', p: ['On first visit you see the banner: "Accept all" enables measurement and ads; "Essential only" keeps the lab working without them. Change it anytime from "Cookie preferences" in the footer; the change applies instantly and is stored in qps_consent.'] },
            { h: 'How to disable further', ul: ['From your browser: block or delete cookies and site data (Chrome, Safari, Firefox, Edge).', 'Google personalised ads: adssettings.google.com.', 'Google Analytics measurement: tools.google.com/dlpage/gaoptout.', 'Without essential cookies, the mailbox and language cannot be remembered between visits.'] },
@@ -262,7 +260,7 @@ copied: 'Link copied. Let the chaos spread.',
          title: 'Terms and conditions',
          desc: 'The lab’s rules of use: what you may do, what you may not and who owns what.',
          blocks: [
-           { h: 'Purpose', p: ['These terms govern the use of QuéPasaríaSi, an editorial lab of humorous thought experiments. By browsing you accept these terms and the Privacy policy.'] },
+           { h: 'Purpose', p: ['These terms govern the use of DeCuriosos, an editorial lab of humorous thought experiments. By browsing you accept these terms and the Privacy policy.'] },
            { h: 'Permitted use', ul: ['Read, share and cite articles mentioning the source and linking to the original.', 'Propose questions in the mailbox and vote on others’, respectfully and without spam.', 'Do not use the site for unlawful activity, mass scraping, impersonation or infrastructure harm.'] },
            { h: 'Intellectual property', p: ['Texts, the mascot Chispa and the design are the lab’s work, except third-party resources under their licences. You may share short excerpts with attribution; full or commercial reproduction requires written permission.'] },
            { h: 'Editorial content', p: ['Articles are entertainment with a real basis: they are not scientific, legal, medical or financial advice. "Verdicts" are documented humour, not recommendations.'] },

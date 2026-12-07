@@ -162,7 +162,7 @@ window.QPS_CONFIG = {
     how: { title: 'Cómo funciona el laboratorio', sub: 'Tres pasos. Cero solemnidad.' },
     buzon: {
       title: '📮 Buzón de caos',
-      desc: 'Envía tu pregunta al laboratorio. La revisaremos y, si la aprobamos, aparecerá en la cola compartida.',
+      desc: 'Tu pregunta entra en la cola del laboratorio y pasa a revisión antes de publicarse. La cuidamos con la seriedad que no merece.',
       submit: 'Lanzar al laboratorio',
       queue: 'En la cola ahora',
       empty: 'La cola está vacía. El multiverso espera tu primera pregunta.',
@@ -241,7 +241,7 @@ window.QPS_CONFIG = {
       updated: 'Última actualización: {d}',
       writeBtn: '✉️ Escribir al laboratorio',
       consentTitle: '🍪 Cookies para un caos controlado',
-      consentText: 'Usamos almacenamiento local para idioma y preferencias. Las preguntas y los votos se guardan en Supabase; las preguntas nuevas quedan pendientes hasta que las aprobemos. Google Analytics y AdSense solo se activan con tu permiso.',
+      consentText: 'Usamos almacenamiento propio para idioma, votos y preferencias. Con tu permiso añadimos Google Analytics (medición) y Google AdSense (publicidad); Supabase almacena la cola comunitaria del buzón para revisarla y publicarla.',
       accept: 'Aceptar todo',
       reject: 'Solo necesarias',
       manage: 'Preferencias de cookies',
@@ -336,10 +336,10 @@ window.QPS_CONFIG = {
           desc: 'Qué datos trata el laboratorio, con quién los comparte y cómo ejercer tus derechos.',
           blocks: [
             { h: 'Responsable', p: ['DeCuriosos ("el laboratorio") es un proyecto editorial independiente. Para cualquier asunto de datos personales usa el correo publicado en la página de Contacto; respondemos en un máximo de 30 días.'] },
-            { h: 'Datos que tratamos', ul: ['Datos técnicos mínimos que Google Analytics y Google AdSense procesan con tu consentimiento: identificadores de cookie, páginas vistas y país aproximado.', 'Las preguntas que envías al Buzón y los votos se guardan en Supabase. Las preguntas nuevas quedan pendientes de revisión y solo se muestran al aprobarlas. En tu navegador guardamos una clave aleatoria para recordar tus votos y el límite de envío semanal.', 'Tu correo si te suscribes al newsletter: hoy queda en tu dispositivo; con Supabase pasará a nuestra lista de envío.'] },
+            { h: 'Datos que tratamos', ul: ['Datos técnicos mínimos que Google Analytics y Google AdSense procesan con tu consentimiento: identificadores de cookie, páginas vistas y país aproximado.', 'Lo que escribes en el Buzón de caos se envía a nuestra base de datos (Supabase) para revisión y publicación en la cola comunitaria; el idioma, el consentimiento y tus marcas de voto se guardan en tu dispositivo.'] },
             { h: 'Finalidades y base legal', ul: ['Medición de audiencia y mejora del contenido: tu consentimiento (Analytics).', 'Publicidad que financia el laboratorio: tu consentimiento (AdSense).', 'Funciones del laboratorio (cola, votos, idioma, suscripción): ejecución de la relación de uso o consentimiento según el caso.', 'Nunca vendemos tus datos ni elaboramos perfiles con lo que escribes en el buzón.'] },
             { h: 'Terceros: Google y Supabase', p: ['Google Ireland Ltd. (Analytics y AdSense) y Supabase Inc. (base de datos y autenticación) actúan como proveedores encargados del tratamiento. Google puede transferir datos fuera del EEE amparándose en cláusulas contractuales tipo; Supabase alojará en la región que configuremos (por defecto, UE). Sus políticas detallan cookies y transferencias.'] },
-            { h: 'Conservación', p: ['Las cookies de medición y publicidad duran lo indicado en la Política de cookies. Los datos del buzón y tus votos en el dispositivo permanecen hasta que los borres; en Supabase se conservarán mientras exista el proyecto o tu cuenta y se eliminan a petición.'] },
+            { h: 'Conservación', p: ['Las cookies de medición y publicidad duran lo indicado en la Política de cookies. Las preguntas del buzón se conservan en Supabase mientras exista el proyecto o hasta que solicites su eliminación; el idioma, el consentimiento y tus marcas de voto permanecen en tu dispositivo hasta que los borres.'] },
             { h: 'Tus derechos', p: ['Puedes acceder, rectificar, suprimir, oponerte, limitar y portar tus datos, y retirar el consentimiento cuando quieras desde "Preferencias de cookies" o escribiéndonos. En UE/Reino Unido puedes reclamar ante tu autoridad de control; en California, ejercer derechos CCPA/CPRA sin discriminación.'] },
             { h: 'Menores', p: ['El laboratorio no dirige contenido a menores de 13 años ni recopila conscientemente sus datos. Si detectamos un envío o cuenta de un menor, lo eliminamos.'] },
             { h: 'Cambios', p: ['Actualizaremos esta política cuando cambien los servicios (por ejemplo al activar Supabase o AdSense). La fecha de versión aparece arriba; los cambios sustanciales se avisarán en la portada.'] }
@@ -349,13 +349,13 @@ window.QPS_CONFIG = {
           title: 'Política de cookies',
           desc: 'Qué cookies y almacenamiento usa el laboratorio, para qué y cómo controlarlos.',
           blocks: [
-            { h: 'Qué usamos y por qué', p: ['Usamos almacenamiento local propio para idioma, preferencias y el marcador de tus votos. Las preguntas y los votos se guardan en Supabase. Solo usamos cookies de terceros de Google Analytics y Google AdSense si das tu permiso.'] },
+            { h: 'Qué usamos y por qué', p: ['Usamos almacenamiento local propio para que el laboratorio funcione (idioma, cola, votos, preferencias) y, solo con tu permiso, cookies de terceros de Google Analytics (medición) y Google AdSense (publicidad). Supabase usa cookies técnicas de sesión para la cola comunitaria del buzón.'] },
             { h: 'Inventario', table: { head: ['Nombre', 'Proveedor', 'Finalidad', 'Duración'], rows: [
-              ['qps_lang, qps_votes, qps_questions_submitted_at, qps_voter_id, qps_consent', 'DeCuriosos (localStorage)', 'Idioma, marcador de voto, límite de envío y consentimiento', 'Hasta que los borres'],
+              ['qps_lang, qps_questions, qps_votes, qps_emails, qps_consent', 'DeCuriosos (localStorage)', 'Preferencias, cola del buzón, votos y consentimiento', 'Hasta que los borres'],
               ['_ga, _ga_<ID>', 'Google Analytics', 'Distinguir visitantes y medir audiencia', '2 años'],
               ['__gads, __gpi, __eoi', 'Google AdSense', 'Frecuencia de anuncios, medición y antifraude', '13 / 13 / 6 meses'],
               ['IDE, DSID, test_cookie', 'Google (DoubleClick)', 'Publicidad personalizada y comprobación de cookies', '13 meses / sesión / sesión'],
-              ['sb-<ref>-auth-token', 'Supabase', 'Sesión técnica cuando el laboratorio en la nube esté activo', 'Sesión / 1 semana']
+              ['sb-<ref>-auth-token', 'Supabase', 'Sesión técnica de la cola comunitaria (buzón)', 'Sesión / 1 semana']
             ] } },
             { h: 'Gestión del consentimiento', p: ['Al entrar por primera vez verás el banner: "Aceptar todo" habilita medición y publicidad; "Solo necesarias" deja el laboratorio funcionando sin ellas. Puedes cambiarlo cuando quieras desde "Preferencias de cookies" en el footer; el cambio se aplica al instante y se guarda en qps_consent.'] },
             { h: 'Cómo desactivar además', ul: ['Desde tu navegador: bloquea o borra cookies y datos de sitio (Chrome, Safari, Firefox, Edge).', 'Publicidad personalizada de Google: adssettings.google.com.', 'Medición de Google Analytics: tools.google.com/dlpage/gaoptout.', 'Sin cookies necesarias, el buzón y el idioma no podrán recordarse entre visitas.'] },
@@ -408,4 +408,3 @@ window.QPS_CONFIG = {
     ads: []
   }
 };
-
