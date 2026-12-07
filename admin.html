@@ -161,9 +161,9 @@
           <button id="reload-community-questions" class="admin-button admin-button-light" type="button">Actualizar buzón</button>
         </div>
         <div class="admin-inbox-tools">
-          <div class="admin-question-tabs" role="tablist" aria-label="Filtrar preguntas">
-            <button class="admin-question-tab is-active" type="button" role="tab" aria-selected="true" data-question-filter="pending">Pendientes <span id="question-count-pending">0</span></button>
-            <button class="admin-question-tab" type="button" role="tab" aria-selected="false" data-question-filter="approved">Aprobadas <span id="question-count-approved">0</span></button>
+          <div class="admin-question-tabs" role="group" aria-label="Filtrar preguntas">
+            <button class="admin-question-tab is-active" type="button" aria-pressed="true" data-question-filter="pending">Pendientes <span id="question-count-pending">0</span></button>
+            <button class="admin-question-tab" type="button" aria-pressed="false" data-question-filter="approved">Aprobadas <span id="question-count-approved">0</span></button>
             <button class="admin-question-tab" type="button" role="tab" aria-selected="false" data-question-filter="rejected">Rechazadas <span id="question-count-rejected">0</span></button>
           </div>
           <label class="admin-question-search"><span class="sr-only">Buscar preguntas</span><input id="community-question-search" type="search" placeholder="Buscar en las preguntas…" /></label>
