@@ -31,10 +31,22 @@
     $('logout-button').hidden = true;
     status(loginStatus, message || '', isError ? 'error' : '');
   }
+  function activateAdminSection(name) {
+    document.querySelectorAll('[data-admin-panel]').forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-admin-panel') !== name;
+    });
+    document.querySelectorAll('[data-admin-section]').forEach(function (button) {
+      var active = button.getAttribute('data-admin-section') === name;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+  }
   function showWorkspace() {
     loginPanel.hidden = true;
     workspace.hidden = false;
     $('logout-button').hidden = false;
+    activateAdminSection('overview');
   }
   function requireClient() {
     if (!SB.url || !SB.publishableKey) {
@@ -421,10 +433,22 @@
     document.querySelectorAll('.admin-toolbar').forEach(function (toolbar) {
       toolbar.addEventListener('mousedown', function (event) { event.preventDefault(); });
       toolbar.addEventListener('click', function (event) {
-        var button = event.target.closest('button[data-command]');
+        var button = event.target.closest('button[data-command],button[data-insert-callout]');
         if (!button) return;
         var editor = $(toolbar.getAttribute('data-toolbar'));
         editor.focus();
+        var callout = button.getAttribute('data-insert-callout');
+        if (callout) {
+          var isEnglish = editor.id === 'body-en';
+          var label = callout === 'fact-box'
+            ? (isEnglish ? 'Uncomfortable fact' : 'Dato incómodo')
+            : (isEnglish ? 'Lab verdict' : 'Veredicto del laboratorio');
+          var prompt = callout === 'fact-box'
+            ? (isEnglish ? 'Write the surprising fact here.' : 'Escribe aquí el dato sorprendente.')
+            : (isEnglish ? 'Write the laboratory verdict here.' : 'Escribe aquí el veredicto del laboratorio.');
+          document.execCommand('insertHTML', false, '<div class="' + callout + '"><span class="label">' + label + '</span><p>' + prompt + '</p></div><p><br></p>');
+          return;
+        }
         var command = button.getAttribute('data-command');
         if (command === 'createLink') {
           var url = window.prompt('Pega la dirección del enlace (https://…).');
@@ -459,12 +483,17 @@
     tab.addEventListener('click', function () { setQuestionFilter(tab.getAttribute('data-question-filter')); });
   });
   $('community-question-search').addEventListener('input', paintCommunityQuestions);
+  document.querySelectorAll('[data-admin-section]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      activateAdminSection(button.getAttribute('data-admin-section'));
+    });
+  });
   $('dashboard-review-pending').addEventListener('click', function () {
     setQuestionFilter('pending');
-    $('community-inbox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    activateAdminSection('community');
   });
   form.addEventListener('submit', saveArticle);
-  $('new-article').addEventListener('click', function () { selectArticle(null); });
+  $('new-article').addEventListener('click', function () { activateAdminSection('articles'); selectArticle(null); });
   $('reload-articles').addEventListener('click', function () { loadArticles().catch(function (error) { status(saveStatus, friendlyError(error), 'error'); }); });
   $('title-es').addEventListener('input', function () {
     if (!currentArticle && !$('article-slug').value) $('article-slug').value = slugify(this.value);
