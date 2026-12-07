@@ -393,7 +393,7 @@
     }
     uploadButton.disabled = true;
     uploadButton.setAttribute('aria-busy', 'true');
-    status($('cover-image-status'), 'Subiendo y verificando la imagen…');
+    status($('cover-image-status'), 'Subiendo imagen…');
     try {
       var unique = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
       var path = slug + '/' + unique + '.' + imageType.extension;
