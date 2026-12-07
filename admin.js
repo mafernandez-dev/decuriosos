@@ -71,7 +71,14 @@
   }
   function paintList() {
     list.replaceChildren();
-    allArticles.forEach(function (article) {
+    var query = ($('article-search').value || '').trim().toLocaleLowerCase();
+    var filter = $('article-filter').value || 'all';
+    var visibleArticles = allArticles.filter(function (article) {
+      var matchesStatus = filter === 'all' || article.status === filter;
+      var matchesText = !query || (articleTitle(article) + ' ' + article.slug).toLocaleLowerCase().includes(query);
+      return matchesStatus && matchesText;
+    });
+    visibleArticles.forEach(function (article) {
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'admin-article-item' + (currentArticle && currentArticle.id === article.id ? ' is-active' : '');
@@ -79,11 +86,25 @@
       title.textContent = articleTitle(article);
       var meta = document.createElement('span');
       meta.textContent = (article.status === 'published' ? 'Publicado' : 'Borrador') + ' · ' + article.slug;
-      button.append(title, meta);
+      if (article.cover_image_url) {
+        var cover = document.createElement('img');
+        cover.className = 'admin-article-thumb';
+        cover.src = article.cover_image_url;
+        cover.alt = '';
+        cover.loading = 'lazy';
+        button.appendChild(cover);
+      }
+      var copy = document.createElement('span');
+      copy.className = 'admin-article-copy';
+      copy.append(title, meta);
+      button.appendChild(copy);
       button.addEventListener('click', function () { selectArticle(article); });
       list.appendChild(button);
     });
-    $('article-list-status').textContent = allArticles.length ? allArticles.length + ' artículos' : 'Todavía no hay artículos.';
+    $('article-list-status').textContent = visibleArticles.length
+      ? (visibleArticles.length === allArticles.length ? allArticles.length + ' artículos' : visibleArticles.length + ' de ' + allArticles.length + ' artículos')
+      : (allArticles.length ? 'No hay artículos con esos filtros.' : 'Todavía no hay artículos.');
+    updateDashboardCounts();
   }
   async function loadArticles() {
     status(saveStatus, 'Cargando artículos…');
@@ -215,6 +236,10 @@
     $('article-gradient').value = article ? article.gradient : 'g-medieval';
     $('article-emoji-start').value = article ? article.emoji_start : '';
     $('article-emoji-end').value = article ? article.emoji_end : '';
+    $('article-cover-url').value = article ? (article.cover_image_url || '') : '';
+    $('article-cover-file').value = '';
+    $('delete-article').hidden = !article;
+    previewCoverImage();
     fillContent('es', article && article.content_es);
     fillContent('en', article && article.content_en);
     paintList();
@@ -278,6 +303,7 @@
       gradient: $('article-gradient').value,
       emoji_start: $('article-emoji-start').value.trim(),
       emoji_end: $('article-emoji-end').value.trim(),
+      cover_image_url: $('article-cover-url').value.trim() || null,
       minutes: minutes,
       status: $('article-status').value,
       published_at: date.toISOString(),
@@ -290,18 +316,87 @@
     event.preventDefault();
     status(saveStatus, 'Guardando…');
     try {
+      var intent = event.submitter && event.submitter.getAttribute('data-save-intent');
+      if (intent === 'draft') $('article-status').value = 'draft';
+      if (intent === 'published') $('article-status').value = 'published';
+      var oldCoverUrl = currentArticle && currentArticle.cover_image_url;
       var row = updateFromForm();
       var result = currentArticle
         ? await client.from('articles').update(row).eq('id', currentArticle.id).select().single()
         : await client.from('articles').insert(row).select().single();
       if (result.error) throw result.error;
       currentArticle = result.data;
+      if (oldCoverUrl && oldCoverUrl !== currentArticle.cover_image_url) {
+        try { await removeStoredCover(oldCoverUrl); } catch (cleanupError) { console.warn('No se pudo limpiar la portada anterior.', cleanupError); }
+      }
       status(saveStatus, 'Artículo guardado.', 'ok');
       await loadArticles();
       selectArticle(currentArticle);
     } catch (error) {
       status(saveStatus, friendlyError(error), 'error');
     }
+  }
+  function previewCoverImage() {
+    var preview = $('article-cover-preview');
+    var url = $('article-cover-url').value.trim();
+    if (!url) { preview.removeAttribute('src'); preview.hidden = true; return; }
+    preview.src = url;
+    preview.hidden = false;
+  }
+  async function uploadCoverImage() {
+    var file = $('article-cover-file').files && $('article-cover-file').files[0];
+    if (!file) { status($('cover-image-status'), 'Elige primero una imagen.', 'error'); return; }
+    if (file.size > 5 * 1024 * 1024) { status($('cover-image-status'), 'La imagen supera el límite de 5 MB.', 'error'); return; }
+    var types = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif', 'image/gif': 'gif' };
+    var extension = types[file.type];
+    if (!extension) { status($('cover-image-status'), 'Formato no compatible. Usa JPG, PNG, WebP, AVIF o GIF.', 'error'); return; }
+    var slug = $('article-slug').value.trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      status($('cover-image-status'), 'Escribe primero un identificador válido para el artículo.', 'error'); return;
+    }
+    status($('cover-image-status'), 'Subiendo imagen…');
+    try {
+      var unique = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+      var path = slug + '/' + unique + '.' + extension;
+      var result = await client.storage.from('article-covers').upload(path, file, {
+        cacheControl: '31536000', upsert: false, contentType: file.type
+      });
+      if (result.error) throw result.error;
+      var publicResult = client.storage.from('article-covers').getPublicUrl(result.data.path);
+      $('article-cover-url').value = publicResult.data.publicUrl;
+      previewCoverImage();
+      status($('cover-image-status'), 'Imagen subida. Guarda el artículo para vincularla a la portada.', 'ok');
+    } catch (error) { status($('cover-image-status'), friendlyError(error), 'error'); }
+  }
+  function storedCoverPath(publicUrl) {
+    var base = SB.url.replace(/\/$/, '') + '/storage/v1/object/public/article-covers/';
+    if (!publicUrl || publicUrl.indexOf(base) !== 0) return '';
+    try { return decodeURIComponent(publicUrl.slice(base.length).split('?')[0]); } catch (_) { return ''; }
+  }
+  async function removeStoredCover(publicUrl) {
+    var path = storedCoverPath(publicUrl);
+    if (!path) return;
+    var result = await client.storage.from('article-covers').remove([path]);
+    if (result.error) throw result.error;
+  }
+  async function deleteArticle() {
+    if (!currentArticle) return;
+    var title = articleTitle(currentArticle);
+    var coverUrl = currentArticle.cover_image_url;
+    if (!window.confirm('¿Eliminar permanentemente “' + title + '”? Esta acción borra el artículo de Supabase y no se puede deshacer.')) return;
+    status(saveStatus, 'Eliminando artículo…');
+    try {
+      var result = await client.from('articles').delete().eq('id', currentArticle.id).select('id').single();
+      if (result.error) throw result.error;
+      if (coverUrl) {
+        try { await removeStoredCover(coverUrl); } catch (cleanupError) { console.warn('El artículo se borró; no se pudo limpiar su imagen.', cleanupError); }
+      }
+      allArticles = allArticles.filter(function (article) { return article.id !== currentArticle.id; });
+      currentArticle = null;
+      await loadArticles();
+      selectArticle(null);
+      status(saveStatus, 'Artículo eliminado de Supabase.', 'ok');
+    } catch (error) { status(saveStatus, friendlyError(error), 'error'); }
   }
   async function signIn(event) {
     event.preventDefault();
@@ -345,6 +440,21 @@
   $('login-form').addEventListener('submit', signIn);
   $('logout-button').addEventListener('click', signOut);
   $('reload-community-questions').addEventListener('click', loadCommunityQuestions);
+  $('article-search').addEventListener('input', paintList);
+  $('article-filter').addEventListener('change', paintList);
+  $('article-cover-url').addEventListener('input', previewCoverImage);
+  $('article-cover-preview').addEventListener('error', function () {
+    this.hidden = true;
+    status($('cover-image-status'), 'No se pudo cargar la vista previa de esta URL.', 'error');
+  });
+  $('upload-cover-image').addEventListener('click', uploadCoverImage);
+  $('clear-cover-image').addEventListener('click', function () {
+    $('article-cover-url').value = '';
+    $('article-cover-file').value = '';
+    previewCoverImage();
+    status($('cover-image-status'), 'La portada se quitará al guardar el artículo.', 'ok');
+  });
+  $('delete-article').addEventListener('click', deleteArticle);
   document.querySelectorAll('[data-question-filter]').forEach(function (tab) {
     tab.addEventListener('click', function () { setQuestionFilter(tab.getAttribute('data-question-filter')); });
   });
