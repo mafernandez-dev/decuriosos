@@ -34,7 +34,12 @@
     </section>
 
     <section id="admin-workspace" class="admin-dashboard" hidden>
-      <section class="admin-overview" aria-label="Resumen del sitio">
+      <nav class="admin-section-nav" aria-label="Secciones del dashboard">
+        <a href="#admin-overview">Resumen</a>
+        <a href="#content-management">Artículos</a>
+        <a href="#community-inbox">Buzón de preguntas</a>
+      </nav>
+      <section id="admin-overview" class="admin-overview" aria-label="Resumen del sitio">
         <div class="admin-overview-heading">
           <div><p class="admin-eyebrow">Resumen</p><h1>Dashboard</h1><p class="admin-muted">Estado del contenido y la comunidad en un solo lugar.</p></div>
           <button id="dashboard-review-pending" class="admin-button admin-button-primary" type="button">Revisar pendientes</button>
@@ -47,6 +52,8 @@
           <article class="admin-stat-card is-rejected"><span>Rechazadas</span><strong id="dashboard-rejected">—</strong><small>Se pueden reabrir</small></article>
         </div>
       </section>
+      <section id="content-management" class="admin-content-group" aria-label="Gestión de artículos">
+        <div class="admin-section-heading"><div><p class="admin-eyebrow">Contenido</p><h2>Gestión de artículos</h2><p class="admin-muted">Busca, edita, publica o guarda borradores desde esta sección.</p></div></div>
       <div class="admin-workspace">
       <aside class="admin-list-panel">
         <div class="admin-list-heading">
@@ -175,6 +182,7 @@
         <div id="editor-empty" class="admin-empty-state">Elige un artículo o crea uno nuevo.</div>
       </section>
       </div>
+      </section>
       <section id="community-inbox" class="admin-inbox-panel" aria-labelledby="community-questions-title">
         <div class="admin-inbox-heading">
           <div><p class="admin-eyebrow">Comunidad</p><h2 id="community-questions-title">Buzón de preguntas</h2><p class="admin-muted">Las preguntas aprobadas y rechazadas permanecen aquí para que puedas consultarlas o cambiar su estado.</p></div>

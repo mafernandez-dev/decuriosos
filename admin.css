@@ -138,3 +138,18 @@
 .admin-article-actions{align-items:center}
 @media(max-width:700px){.admin-cover-panel{grid-template-columns:1fr}.admin-cover-controls{justify-content:flex-start}.admin-action-buttons{display:grid;grid-template-columns:1fr 1fr;width:100%}.admin-action-buttons button{width:100%}.admin-action-buttons #delete-article{grid-column:1/-1}}
 @media(max-width:560px){.admin-action-buttons{grid-template-columns:1fr}.admin-action-buttons button{grid-column:auto}}
+
+/* Navegación y agrupación visual del dashboard */
+.admin-section-nav{position:sticky;top:10px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:9px;border:1px solid #e4e4e7;border-radius:14px;background:#fffffff0;box-shadow:0 8px 28px #18181b0a;backdrop-filter:blur(14px)}
+.admin-section-nav a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:9px;color:#52525b;font-size:13px;font-weight:750;transition:background .15s ease,color .15s ease}
+.admin-section-nav a:hover,.admin-section-nav a:focus-visible{background:#f5f3ff;color:#5b21b6;outline:none}
+.admin-overview,.admin-content-group,.admin-inbox-panel{scroll-margin-top:74px}
+.admin-content-group{overflow:hidden;border:1px solid #e4e4e7;border-radius:20px;background:linear-gradient(145deg,#fff,#faf9ff);box-shadow:0 14px 42px #18181b0a}
+.admin-section-heading{padding:clamp(18px,2.5vw,28px) clamp(18px,2.5vw,30px) 0}
+.admin-section-heading h2{font:750 clamp(21px,2.5vw,28px)/1.2 var(--font-display);color:#18181b}
+.admin-section-heading .admin-muted{margin:6px 0 0;font-size:13px}
+.admin-content-group .admin-workspace{padding:18px clamp(14px,2vw,24px) clamp(14px,2vw,24px)}
+.admin-content-group .admin-list-panel{top:74px;background:#fff}
+.admin-overview{background:radial-gradient(ellipse at 100% 0,#f5f0ff 0,transparent 42%),#fff}
+.admin-inbox-panel{background:radial-gradient(ellipse at 100% 0,#f5f0ff 0,transparent 42%),#fff}
+@media(max-width:600px){.admin-section-nav{top:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px}.admin-section-nav a{justify-content:center;min-height:36px;padding:4px;font-size:11px;text-align:center}.admin-content-group .admin-workspace{padding:14px}}
