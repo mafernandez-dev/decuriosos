@@ -281,7 +281,7 @@ copied: 'Link copied. Let the chaos spread.',
            { h: 'Write to us', p: ['For questions, press, corrections, data rights or collaborations use the email in the button below. There is no backend form yet: direct email is the official channel.'] },
            { h: 'What to include', ul: ['A clear subject: "Personal data", "Correction", "Press" or "Collaboration".', 'If exercising rights: the specific data and what you want done (access, rectification, erasure…).', 'If reporting a bug: the article or section and what you saw.'] },
            { h: 'Timeframes', p: ['We reply within 30 calendar days; data rights are handled within the applicable legal deadline (1 month in the EU, 45 days in California).'] },
-           { h: 'Privacy of your message', p: ['Your email and message are used only to assist you and kept as long as needed to close the request; they are not added to the newsletter without your explicit signup.'] }
+           { h: 'Privacy of your message', p: ['Your email if you subscribe to the newsletter is stored on your device and in our database (Supabase) as the lab mailing list.'] }
          ]
        }
      }

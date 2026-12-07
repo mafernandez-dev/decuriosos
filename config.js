@@ -387,7 +387,7 @@ window.QPS_CONFIG = {
             { h: 'Escríbenos', p: ['Para dudas, prensa, correcciones, derechos de datos o colaboraciones usa el correo del botón de abajo. Todavía no hay formulario con backend: el correo directo es el canal oficial.'] },
             { h: 'Qué incluir', ul: ['Asunto claro: "Datos personales", "Corrección", "Prensa" o "Colaboración".', 'Si ejerces derechos: el dato concreto y qué quieres que hagamos (acceso, rectificación, supresión…).', 'Si reportas un error: el artículo o sección y qué viste.'] },
             { h: 'Plazos', p: ['Respondemos en un máximo de 30 días naturales; los derechos de datos se atienden en el plazo legal aplicable (1 mes en UE, 45 días en California).'] },
-            { h: 'Privacidad de tu mensaje', p: ['Tu correo y mensaje se usan solo para atenderte y se conservan el tiempo necesario para cerrar la solicitud; no se añaden al newsletter sin tu alta explícita.'] }
+            { h: 'Privacidad de tu mensaje', p: ['Tu correo si te suscribes al newsletter se guarda en tu dispositivo y en nuestra base de datos (Supabase) como lista de envío del laboratorio.'] }
           ]
         }
       }

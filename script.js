@@ -1173,18 +1173,32 @@ closeSpeaking();
       });
     }
 
-    var nForm = $('newsletter-form');
-    if (nForm) nForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var input = $('newsletter-email'), st = $('newsletter-status');
-      var email = input.value.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.textContent = t('cta.statusInvalid'); st.classList.remove('ok'); input.focus(); return; }
-      var list = loadEmails();
-      if (list.indexOf(email) !== -1) { toast(t('toasts.already')); markSubscribed(); return; }
-      list.push(email);
-      try { localStorage.setItem(CFG.storage.emails, JSON.stringify(list)); } catch (err) {}
-      markSubscribed(); toast(t('toasts.subscribed'));
-    });
+   var nForm = $('newsletter-form');
+   if (nForm) nForm.addEventListener('submit', async function (e) {
+   e.preventDefault();
+   var input = $('newsletter-email'), st = $('newsletter-status');
+   var email = input.value.trim().toLowerCase();
+   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.textContent = t('cta.statusInvalid'); st.classList.remove('ok'); input.focus(); return; }
+   var list = loadEmails();
+   if (list.indexOf(email) !== -1) { toast(t('toasts.already')); markSubscribed(); return; }
+   if (isCloudQueueEnabled()) {
+     var btn = $('newsletter-btn');
+     if (btn) btn.disabled = true;
+     try {
+       var res = await queueApiRequest('newsletter_subscribers', {
+         method: 'POST',
+         headers: { Prefer: 'return=minimal' },
+         body: JSON.stringify({ email: email })
+       });
+       if (!res.ok && res.status !== 409) throw new Error('HTTP ' + res.status);
+     } catch (err) {
+       console.warn('No se pudo guardar la suscripción en Supabase; se conserva en local.', err);
+     } finally { if (btn) btn.disabled = false; }
+   }
+   list.push(email);
+   try { localStorage.setItem(CFG.storage.emails, JSON.stringify(list)); } catch (err) {}
+   markSubscribed(); toast(t('toasts.subscribed'));
+ });
 
     var lb = $('lang-btn');
     if (lb) lb.addEventListener('click', function () {
