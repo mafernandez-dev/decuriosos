@@ -355,30 +355,64 @@
     preview.src = url;
     preview.hidden = false;
   }
+  function coverImageType(file) {
+    var mime = (file.type || '').toLowerCase();
+    if (mime === 'image/jpg') mime = 'image/jpeg';
+    var byMime = {
+      'image/jpeg': { extension: 'jpg', mime: 'image/jpeg' },
+      'image/png': { extension: 'png', mime: 'image/png' },
+      'image/webp': { extension: 'webp', mime: 'image/webp' },
+      'image/avif': { extension: 'avif', mime: 'image/avif' },
+      'image/gif': { extension: 'gif', mime: 'image/gif' }
+    };
+    var byExtension = { jpg: byMime['image/jpeg'], jpeg: byMime['image/jpeg'], png: byMime['image/png'], webp: byMime['image/webp'], avif: byMime['image/avif'], gif: byMime['image/gif'] };
+    return byMime[mime] || ((!mime || mime === 'application/octet-stream') ? byExtension[(file.name.split('.').pop() || '').toLowerCase()] : null);
+  }
   async function uploadCoverImage() {
-    var file = $('article-cover-file').files && $('article-cover-file').files[0];
+    var input = $('article-cover-file');
+    var file = input.files && input.files[0];
+    var uploadButton = $('upload-cover-image');
+    if (uploadButton.disabled) return;
     if (!file) { status($('cover-image-status'), 'Elige primero una imagen.', 'error'); return; }
+    if (!file.size) { status($('cover-image-status'), 'El archivo está vacío. Elige otra imagen.', 'error'); return; }
     if (file.size > 5 * 1024 * 1024) { status($('cover-image-status'), 'La imagen supera el límite de 5 MB.', 'error'); return; }
-    var types = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif', 'image/gif': 'gif' };
-    var extension = types[file.type];
-    if (!extension) { status($('cover-image-status'), 'Formato no compatible. Usa JPG, PNG, WebP, AVIF o GIF.', 'error'); return; }
+    var imageType = coverImageType(file);
+    if (!imageType) { status($('cover-image-status'), 'Formato no compatible. Usa JPG, PNG, WebP, AVIF o GIF.', 'error'); return; }
+    if (window.createImageBitmap) {
+      try {
+        var bitmap = await window.createImageBitmap(file);
+        bitmap.close();
+      } catch (_) {
+        status($('cover-image-status'), 'El archivo no parece ser una imagen válida o está dañado.', 'error');
+        return;
+      }
+    }
     var slug = $('article-slug').value.trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       status($('cover-image-status'), 'Escribe primero un identificador válido para el artículo.', 'error'); return;
     }
+    uploadButton.disabled = true;
+    uploadButton.setAttribute('aria-busy', 'true');
     status($('cover-image-status'), 'Subiendo imagen…');
     try {
       var unique = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
-      var path = slug + '/' + unique + '.' + extension;
+      var path = slug + '/' + unique + '.' + imageType.extension;
       var result = await client.storage.from('article-covers').upload(path, file, {
-        cacheControl: '31536000', upsert: false, contentType: file.type
+        cacheControl: '31536000', upsert: false, contentType: imageType.mime
       });
       if (result.error) throw result.error;
       var publicResult = client.storage.from('article-covers').getPublicUrl(result.data.path);
-      $('article-cover-url').value = publicResult.data.publicUrl;
+      var publicUrl = publicResult && publicResult.data && publicResult.data.publicUrl;
+      if (!publicUrl) throw new Error('Supabase no devolvió la URL pública de la imagen.');
+      $('article-cover-url').value = publicUrl;
       previewCoverImage();
       status($('cover-image-status'), 'Imagen subida. Guarda el artículo para vincularla a la portada.', 'ok');
-    } catch (error) { status($('cover-image-status'), friendlyError(error), 'error'); }
+    } catch (error) {
+      status($('cover-image-status'), friendlyError(error), 'error');
+    } finally {
+      uploadButton.disabled = false;
+      uploadButton.removeAttribute('aria-busy');
+    }
   }
   function storedCoverPath(publicUrl) {
     var base = SB.url.replace(/\/$/, '') + '/storage/v1/object/public/article-covers/';
