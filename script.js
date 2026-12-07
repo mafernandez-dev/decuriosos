@@ -629,7 +629,9 @@ return !!(a.enabled && a.client && allows('ads'));
     }, options.headers || {});
     return fetch(queueApiUrl(path).toString(), options);
   }
-  function submissionTimesKey() { return (CFG.storage && CFG.storage.questions || 'qps_questions') + '_submitted_at'; }
+  // Only confirmed cloud submissions count toward the cloud weekly limit.
+  // The legacy key also included local-only questions and could lock submissions incorrectly.
+  function submissionTimesKey() { return (CFG.storage && CFG.storage.questions || 'qps_questions') + '_cloud_submitted_at_v2'; }
   function loadSubmissionTimes() {
     try {
       var values = JSON.parse(localStorage.getItem(submissionTimesKey()) || '[]');
@@ -708,15 +710,8 @@ return !!(a.enabled && a.client && allows('ads'));
       if (raw) stored = normalizeQuestions(JSON.parse(raw));
     } catch (e) {}
     if (isCloudQueueEnabled()) {
-      var cutoff = Date.now() - questionWindowMs();
-      legacyRecentQuestionTimes = stored.filter(function (q) { return q.mine; })
-        .map(function (q) { return parseInt(q.id.slice(1), 10); })
-        .filter(function (value) { return Number.isFinite(value) && value >= cutoff; });
-      if (legacyRecentQuestionTimes.length) {
-        var times = loadSubmissionTimes().concat(legacyRecentQuestionTimes)
-          .filter(function (value, index, all) { return value >= cutoff && all.indexOf(value) === index; });
-        try { localStorage.setItem(submissionTimesKey(), JSON.stringify(times)); } catch (e) {}
-      }
+      // Old local-only questions are not cloud submissions and must not consume quota.
+      legacyRecentQuestionTimes = [];
       try { localStorage.removeItem(CFG.storage.questions); } catch (e) {}
       return [];
     }
@@ -727,7 +722,7 @@ function questionWindowMs() { return (CFG.behavior.questionWindowDays || 7) * 86
 function myRecentQuestions() {
 var now = Date.now(), win = questionWindowMs();
 if (isCloudQueueEnabled()) {
-  var recent = loadSubmissionTimes().concat(legacyRecentQuestionTimes).filter(function (value) { return now - value < win; });
+  var recent = loadSubmissionTimes().filter(function (value) { return now - value < win; });
   return recent.map(function (value) { return { submittedAt: value }; });
 }
 return questions.filter(function (q) { return q.mine && (now - parseInt(q.id.slice(1), 10)) < win; });
