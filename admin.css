@@ -115,3 +115,26 @@
 @media(max-width:1050px){.admin-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-question-list{grid-template-columns:1fr}}
 @media(max-width:900px){.admin-workspace{grid-template-columns:1fr}}
 @media(max-width:600px){.admin-overview-heading,.admin-inbox-heading{align-items:stretch;flex-direction:column}.admin-overview-heading>.admin-button,.admin-inbox-heading>.admin-button{width:100%}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stat-card{min-height:116px;padding:13px}.admin-inbox-tools{align-items:stretch;flex-direction:column}.admin-question-search input{width:100%}.admin-question-tabs{display:grid;grid-template-columns:1fr}.admin-question-tab{justify-content:space-between}}
+
+/* Article list tools, cover upload, and publish workflow */
+.admin-article-tools{display:grid;gap:8px;margin:10px 0}
+.admin-article-tools input,.admin-article-tools select{width:100%;min-height:40px;padding:8px 10px;border:1px solid #e4e4e7;border-radius:9px;background:#fff;color:#27272a;font-size:12px}
+.admin-article-list{max-height:min(56vh,680px);overflow:auto;padding-right:3px}
+.admin-article-item{display:flex;align-items:center;gap:10px}
+.admin-article-copy{display:block;min-width:0;flex:1}
+.admin-article-item .admin-article-copy strong,.admin-article-item .admin-article-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-article-thumb{width:48px;height:48px;flex:none;border-radius:8px;object-fit:cover;background:#f4f4f5}
+.admin-cover-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:center;margin:0 0 22px;padding:18px;border:1px solid #e4e4e7;border-radius:14px;background:#fcfcfd}
+.admin-cover-panel h2{font:700 17px/1.25 var(--font-display)}
+.admin-cover-panel .admin-muted{margin:5px 0 0}
+.admin-cover-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.admin-file-picker{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 13px;overflow:hidden;border:1px solid #e4e4e7;border-radius:9px;background:#fff;color:#3f3f46;font-size:12px;font-weight:750;cursor:pointer}
+.admin-file-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.admin-cover-url-label{grid-column:1/-1;margin-bottom:-8px;font-size:12px;font-weight:700}
+.admin-cover-panel>input[type=url]{grid-column:1/-1;width:100%;min-height:42px;padding:9px 11px;border:1px solid #d4d4d8;border-radius:9px;background:#fff}
+.admin-cover-panel .admin-status{grid-column:1/-1;margin:0}
+.admin-cover-preview{grid-column:1/-1;width:min(100%,520px);max-height:290px;justify-self:center;border:1px solid #e4e4e7;border-radius:12px;object-fit:contain;background:#f4f4f5}
+.admin-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.admin-article-actions{align-items:center}
+@media(max-width:700px){.admin-cover-panel{grid-template-columns:1fr}.admin-cover-controls{justify-content:flex-start}.admin-action-buttons{display:grid;grid-template-columns:1fr 1fr;width:100%}.admin-action-buttons button{width:100%}.admin-action-buttons #delete-article{grid-column:1/-1}}
+@media(max-width:560px){.admin-action-buttons{grid-template-columns:1fr}.admin-action-buttons button{grid-column:auto}}
