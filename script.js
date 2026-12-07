@@ -43,7 +43,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
   var CURRENT = isArticle ? findArticle(SLUG) : null;
 
   var postUrl = function (slug) { return ROOT + '/' + POST_PAGE + '?slug=' + encodeURIComponent(slug); };
-  var imgUrl = function (slug) { var article = findArticle(slug); var url = article && article.coverImageUrl ? article.coverImageUrl : ROOT + '/' + IMG_BASE + '/' + slug + '.' + IMG_EXT; return esc(url); };
+  var imgUrl = function (slug) { return ROOT + '/' + IMG_BASE + '/' + slug + '.' + IMG_EXT; };
   var homeUrl = function (hash) { return ROOT + '/index.html' + (hash || ''); };
   var archiveUrl = function () { return ROOT + '/articulos.html'; };
   var legalUrl = function (p) { return ROOT + '/legal.html?page=' + p; };
@@ -85,11 +85,11 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
       title: loc.title, excerpt: loc.excerpt, hook: loc.hook, tags: loc.tags, body: loc.body };
   }
   async function loadPublishedArticles() {
-    var sb = queueSupabaseConfig();
+    var sb = CFG.supabase || {};
     if (!sb.enabled || !sb.url || !sb.publishableKey || !window.fetch) return;
     try {
       var endpoint = new URL('/rest/v1/articles', sb.url);
-      endpoint.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,content_es,content_en,cover_image_url');
+      endpoint.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,content_es,content_en');
       endpoint.searchParams.set('status', 'eq.published');
       endpoint.searchParams.set('published_at', 'lte.' + new Date().toISOString());
       endpoint.searchParams.set('order', 'published_at.desc');
@@ -98,7 +98,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       var rows = await response.json();
-      if (!Array.isArray(rows)) return;
+      if (!Array.isArray(rows) || !rows.length) return;
       var fromCloud = rows.map(function (row) {
         if (row.content_en && row.content_en.title) EN.articles[row.slug] = row.content_en;
         else delete EN.articles[row.slug];
@@ -111,7 +111,6 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
           e2: row.emoji_end || '',
           minutes: row.minutes || 5,
           date: row.published_at.slice(0, 10),
-          coverImageUrl: row.cover_image_url || '',
           es: row.content_es || {}
         };
       });
@@ -608,21 +607,9 @@ return !!(a.enabled && a.client && allows('ads'));
   function votesKey() { return (CFG.storage && CFG.storage.votes) || 'qps_votes'; }
   function loadVotes() { try { return JSON.parse(localStorage.getItem(votesKey()) || '[]'); } catch (e) { return []; } }
   function saveVotes(v) { try { localStorage.setItem(votesKey(), JSON.stringify(v)); } catch (e) {} }
-  function queueSupabaseConfig() {
-    return (CFG.content && CFG.content.supabase) || CFG.supabase || {};
-  }
   function isCloudQueueEnabled() {
-    var sb = queueSupabaseConfig();
+    var sb = CFG.supabase || {};
     return !!(sb.enabled && sb.url && sb.publishableKey && window.fetch);
-  }
-  function isCloudQueueRequired() {
-    var host = location.hostname.toLowerCase();
-    return host === 'decuriosos.com' || host === 'www.decuriosos.com';
-  }
-  function cloudConfigError() {
-    return pick('buzon.cloudConfigError',
-      'El buzón no pudo conectarse con Supabase. Recarga la página e inténtalo de nuevo.',
-      'The inbox could not connect to Supabase. Reload the page and try again.');
   }
   function queueStatus(message, isError) {
     var el = $('queue-sync-status');
@@ -631,10 +618,10 @@ return !!(a.enabled && a.client && allows('ads'));
     el.classList.toggle('is-error', !!isError);
   }
   function queueApiUrl(path) {
-    return new URL('/rest/v1/' + path, queueSupabaseConfig().url);
+    return new URL('/rest/v1/' + path, CFG.supabase.url);
   }
   function queueApiRequest(path, options) {
-    var sb = queueSupabaseConfig();
+    var sb = CFG.supabase || {};
     options = options || {};
     options.headers = Object.assign({
       apikey: sb.publishableKey,
@@ -642,9 +629,7 @@ return !!(a.enabled && a.client && allows('ads'));
     }, options.headers || {});
     return fetch(queueApiUrl(path).toString(), options);
   }
-  // Only confirmed cloud submissions count toward the cloud weekly limit.
-  // The legacy key also included local-only questions and could lock submissions incorrectly.
-  function submissionTimesKey() { return (CFG.storage && CFG.storage.questions || 'qps_questions') + '_cloud_submitted_at_v2'; }
+  function submissionTimesKey() { return (CFG.storage && CFG.storage.questions || 'qps_questions') + '_submitted_at'; }
   function loadSubmissionTimes() {
     try {
       var values = JSON.parse(localStorage.getItem(submissionTimesKey()) || '[]');
@@ -678,17 +663,14 @@ return !!(a.enabled && a.client && allows('ads'));
     }); }
   }
   async function loadSharedQuestions() {
-    if (!isCloudQueueEnabled()) {
-      if (isCloudQueueRequired()) queueStatus(cloudConfigError(), true);
-      return;
-    }
+    if (!isCloudQueueEnabled()) return;
     var url = queueApiUrl('community_questions');
     url.searchParams.set('select', 'id,text,votes,created_at');
     url.searchParams.set('status', 'eq.approved');
     url.searchParams.set('order', 'votes.desc,created_at.desc');
     try {
       var response = await fetch(url.toString(), {
-        headers: { apikey: queueSupabaseConfig().publishableKey }
+        headers: { apikey: CFG.supabase.publishableKey, Authorization: 'Bearer ' + CFG.supabase.publishableKey }
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       var rows = await response.json();
@@ -725,9 +707,16 @@ return !!(a.enabled && a.client && allows('ads'));
       var raw = localStorage.getItem(CFG.storage.questions);
       if (raw) stored = normalizeQuestions(JSON.parse(raw));
     } catch (e) {}
-    if (isCloudQueueEnabled() || isCloudQueueRequired()) {
-      // Production must never present browser-only questions as shared cloud entries.
-      legacyRecentQuestionTimes = [];
+    if (isCloudQueueEnabled()) {
+      var cutoff = Date.now() - questionWindowMs();
+      legacyRecentQuestionTimes = stored.filter(function (q) { return q.mine; })
+        .map(function (q) { return parseInt(q.id.slice(1), 10); })
+        .filter(function (value) { return Number.isFinite(value) && value >= cutoff; });
+      if (legacyRecentQuestionTimes.length) {
+        var times = loadSubmissionTimes().concat(legacyRecentQuestionTimes)
+          .filter(function (value, index, all) { return value >= cutoff && all.indexOf(value) === index; });
+        try { localStorage.setItem(submissionTimesKey(), JSON.stringify(times)); } catch (e) {}
+      }
       try { localStorage.removeItem(CFG.storage.questions); } catch (e) {}
       return [];
     }
@@ -738,7 +727,7 @@ function questionWindowMs() { return (CFG.behavior.questionWindowDays || 7) * 86
 function myRecentQuestions() {
 var now = Date.now(), win = questionWindowMs();
 if (isCloudQueueEnabled()) {
-  var recent = loadSubmissionTimes().filter(function (value) { return now - value < win; });
+  var recent = loadSubmissionTimes().concat(legacyRecentQuestionTimes).filter(function (value) { return now - value < win; });
   return recent.map(function (value) { return { submittedAt: value }; });
 }
 return questions.filter(function (q) { return q.mine && (now - parseInt(q.id.slice(1), 10)) < win; });
@@ -1154,11 +1143,6 @@ closeSpeaking();
         e.preventDefault();
      var text = qInput.value.trim(); if (!text) { qInput.focus(); return; }
      if (text.indexOf('?') === -1 && text.indexOf('¿') === -1) text = t('buzon.autoPrefix') + text.replace(/[.!?]+$/, '') + '?';
-     if (isCloudQueueRequired() && !isCloudQueueEnabled()) {
-       queueStatus(cloudConfigError(), true);
-       toast(cloudConfigError());
-       return;
-     }
      if (questions.some(function (q) { return normalize(q.text) === normalize(text); })) {
        toast(pick('buzon.dupToast', 'Esa pregunta ya está en la cola del laboratorio.', 'That question is already in the lab queue.'));
        qInput.focus(); return;
@@ -1233,4 +1217,3 @@ closeSpeaking();
   if (isHome) loadSharedQuestions();
   setInterval(refreshQuestionLimit, 60000);
 })();
-

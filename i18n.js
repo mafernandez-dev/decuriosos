@@ -78,7 +78,7 @@ window.QPS_I18N = {
       how: { title: 'How the lab works', sub: 'Three steps. Zero solemnity.' },
       buzon: {
         title: '📮 Chaos mailbox',
-        desc: 'Your question joins the lab queue and goes through review before being published. We guard it with the seriousness it doesn’t deserve.',
+        desc: 'Your question is sent to the lab and goes through review before being published. If it passes, it appears in the public queue. We guard it with the seriousness it doesn’t deserve.',
         submit: 'Launch into the lab',
         queue: 'In the queue now',
         empty: 'The queue is empty. The multiverse awaits your first question.',
@@ -94,7 +94,11 @@ window.QPS_I18N = {
         say2: 'We can bounce back, don’t give up!',
         say3: 'With your vote we can climb!',
         limitToast: '📮 Weekly quota used: back in {t}.',
-        dupToast: '📮 That question already exists in the queue: the multiverse doesn’t accept clones.'
+        dupToast: '📮 That question already exists in the queue: the multiverse doesn’t accept clones.',
+        questionPending: '📮 Question sent to the lab. It will appear in the public queue after approval.',
+        cloudSubmitError: 'Your question could not be sent. Please try again.',
+        cloudReadError: 'The shared queue could not be loaded. Please reload the page.',
+        cloudVoteError: 'Your vote could not be saved. Please try again.'
        },
       community: { title: 'What the community says', sub: 'Real people reading unreal things.' },
       pricing: {
@@ -210,13 +214,13 @@ copied: 'Link copied. Let the chaos spread.',
         { id: 'sofi', role: 'Expert at stylish procrastination', quote: '“Perfect for reading while the coffee heats up and the Wi-Fi goes down.”' }
       ],
       plans: [
-             { id: 'curious', name: 'Curious Mode', note: 'forever', price: 'Free', period: '', features: ['All public scenarios', 'One weekly chaos by email', 'Open mailbox: your question joins the queue', 'Responsible advertising'], cta: 'Start free' },
+             { id: 'curious', name: 'Curious Mode', note: 'forever', price: 'Free', period: '', features: ['All public scenarios', 'One weekly chaos by email', 'Open mailbox: your question is sent for review', 'Responsible advertising'], cta: 'Start free' },
              { id: 'mecenas', badge: 'Recommended', name: 'Patron of Chaos', note: 'optional support', price: '$1.24', period: ' USD/mo', features: ['Everything in Curious Mode', 'Early access to episodes', 'Your question jumps to the front of the queue'], cta: 'Support coming soon' },
         { id: 'deity', name: 'Deity of the Multiverse', note: 'legend tier', price: '$2.49', period: ' USD/mo', features: ['Everything above', 'Vote on upcoming questions', 'Ridiculously exclusive digital stickers'], cta: 'Become a deity' }
       ],
       faq: [
         { id: 'science', q: 'Is this real science?', a: 'Not exactly. We use logic, data and real context as ingredients, but the main goal is to laugh, imagine and share.' },
-        { id: 'propose', q: 'Can I propose a question?', a: 'Yes: the Chaos mailbox is open. Write your “what if…?” and it goes straight into the lab queue.' },
+        { id: 'propose', q: 'Can I propose a question?', a: 'Yes: the Chaos mailbox is open. Write your “what if…?” and it will be sent to the lab for review. If approved, it will appear in the public queue.' },
         { id: 'funding', q: 'How is the project funded?', a: 'With Google AdSense and future optional support. The priority is that the experience never becomes invasive or ruins the reading.' },
         { id: 'cadence', q: 'How often do you publish?', a: 'The healthy goal is at least one scenario per week. More chaos might be better, but we also need to sleep.' },
         { id: 'share', q: 'Can I share the articles?', a: 'Please do. Every article has a share button with a direct link. The only rule: if you win an absurd argument, mention the source.' }
@@ -230,7 +234,7 @@ copied: 'Link copied. Let the chaos spread.',
          desc: 'What data the lab processes, who it shares it with and how to exercise your rights.',
          blocks: [
            { h: 'Controller', p: ['DeCuriosos ("the lab") is an independent editorial project. For any personal-data matter use the email published on the Contact page; we reply within 30 days.'] },
-           { h: 'Data we process', ul: ['Minimal technical data Google Analytics and Google AdSense process with your consent: cookie identifiers, pages viewed and approximate country.', 'What you write in the Chaos mailbox is sent to our database (Supabase) for review and publication in the community queue; language, consent and your vote markers stay on your device.'] },
+           { h: 'Data we process', ul: ['Minimal technical data Google Analytics and Google AdSense process with your consent: cookie identifiers, pages viewed and approximate country.', 'What you write in the Chaos mailbox is sent to our database (Supabase) for review and possible publication in the community queue; language, consent, your vote markers, your anonymous vote identifier and the submission-limit control stay on your device.'] },
            { h: 'Purposes and legal basis', ul: ['Audience measurement and content improvement: your consent (Analytics).', 'Advertising that funds the lab: your consent (AdSense).', 'Lab features (queue, votes, language, subscription): performance of the usage relationship or consent as applicable.', 'We never sell your data nor profile what you write in the mailbox.'] },
            { h: 'Third parties: Google and Supabase', p: ['Google Ireland Ltd. (Analytics and AdSense) and Supabase Inc. (database and auth) act as processors. Google may transfer data outside the EEA under standard contractual clauses; Supabase will host in the region we configure (EU by default). Their policies detail cookies and transfers.'] },
            { h: 'Retention', p: ['Measurement and ad cookies last as stated in the Cookie policy. Mailbox questions are kept in Supabase while the project exists or until you request deletion; language, consent and your vote markers remain on your device until you delete them.'] },
@@ -243,9 +247,10 @@ copied: 'Link copied. Let the chaos spread.',
          title: 'Cookie policy',
          desc: 'Which cookies and storage the lab uses, what for and how to control them.',
          blocks: [
-           { h: 'What we use and why', p: ['We use our own local storage so the lab works (language, queue, votes, preferences) and, only with your permission, third-party cookies from Google Analytics (measurement) and Google AdSense (ads). Supabase uses technical session cookies for the community mailbox queue.'] },
+           { h: 'What we use and why', p: ['We use our own local storage so the lab works (language, votes, mailbox submission limits, preferences and consent) and, only with your permission, third-party cookies from Google Analytics (measurement) and Google AdSense (ads). Supabase uses technical session cookies for the community mailbox queue and admin access.'] },
            { h: 'Inventory', table: { head: ['Name', 'Provider', 'Purpose', 'Duration'], rows: [
-             ['qps_lang, qps_questions, qps_votes, qps_emails, qps_consent', 'DeCuriosos (localStorage)', 'Preferences, mailbox queue, votes and consent', 'Until you delete them'],
+             ['qps_lang, qps_votes, qps_emails, qps_consent, qps_voter_id, qps_questions_submitted_at','DeCuriosos (localStorage)','Preferences, votes, consent, mailbox submission limits and anonymous vote identifier','Until you delete them'],
+             ['qps_questions','DeCuriosos (localStorage)','Local mailbox queue only if Supabase is disabled or unavailable','Until you delete them'],
              ['_ga, _ga_<ID>', 'Google Analytics', 'Distinguish visitors and measure audience', '2 years'],
              ['__gads, __gpi, __eoi', 'Google AdSense', 'Ad frequency, measurement and anti-fraud', '13 / 13 / 6 months'],
              ['IDE, DSID, test_cookie', 'Google (DoubleClick)', 'Personalised ads and cookie check', '13 months / session / session'],

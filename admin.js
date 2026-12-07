@@ -15,8 +15,7 @@
   var questionStatus = $('community-question-status');
   var currentArticle = null;
   var allArticles = [];
-  var communityQuestions = [];
-  var activeQuestionFilter = 'pending';
+  var pendingQuestions = [];
   var client = null;
 
   function status(el, message, type) {
@@ -31,22 +30,10 @@
     $('logout-button').hidden = true;
     status(loginStatus, message || '', isError ? 'error' : '');
   }
-  function activateAdminSection(name) {
-    document.querySelectorAll('[data-admin-panel]').forEach(function (panel) {
-      panel.hidden = panel.getAttribute('data-admin-panel') !== name;
-    });
-    document.querySelectorAll('[data-admin-section]').forEach(function (button) {
-      var active = button.getAttribute('data-admin-section') === name;
-      button.classList.toggle('is-active', active);
-      if (active) button.setAttribute('aria-current', 'page');
-      else button.removeAttribute('aria-current');
-    });
-  }
   function showWorkspace() {
     loginPanel.hidden = true;
     workspace.hidden = false;
     $('logout-button').hidden = false;
-    activateAdminSection('overview');
   }
   function requireClient() {
     if (!SB.url || !SB.publishableKey) {
@@ -83,14 +70,7 @@
   }
   function paintList() {
     list.replaceChildren();
-    var query = ($('article-search').value || '').trim().toLocaleLowerCase();
-    var filter = $('article-filter').value || 'all';
-    var visibleArticles = allArticles.filter(function (article) {
-      var matchesStatus = filter === 'all' || article.status === filter;
-      var matchesText = !query || (articleTitle(article) + ' ' + article.slug).toLocaleLowerCase().includes(query);
-      return matchesStatus && matchesText;
-    });
-    visibleArticles.forEach(function (article) {
+    allArticles.forEach(function (article) {
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'admin-article-item' + (currentArticle && currentArticle.id === article.id ? ' is-active' : '');
@@ -98,25 +78,11 @@
       title.textContent = articleTitle(article);
       var meta = document.createElement('span');
       meta.textContent = (article.status === 'published' ? 'Publicado' : 'Borrador') + ' · ' + article.slug;
-      if (article.cover_image_url) {
-        var cover = document.createElement('img');
-        cover.className = 'admin-article-thumb';
-        cover.src = article.cover_image_url;
-        cover.alt = '';
-        cover.loading = 'lazy';
-        button.appendChild(cover);
-      }
-      var copy = document.createElement('span');
-      copy.className = 'admin-article-copy';
-      copy.append(title, meta);
-      button.appendChild(copy);
+      button.append(title, meta);
       button.addEventListener('click', function () { selectArticle(article); });
       list.appendChild(button);
     });
-    $('article-list-status').textContent = visibleArticles.length
-      ? (visibleArticles.length === allArticles.length ? allArticles.length + ' artículos' : visibleArticles.length + ' de ' + allArticles.length + ' artículos')
-      : (allArticles.length ? 'No hay artículos con esos filtros.' : 'Todavía no hay artículos.');
-    updateDashboardCounts();
+    $('article-list-status').textContent = allArticles.length ? allArticles.length + ' artículos' : 'Todavía no hay artículos.';
   }
   async function loadArticles() {
     status(saveStatus, 'Cargando artículos…');
@@ -124,98 +90,70 @@
     if (result.error) throw result.error;
     allArticles = result.data || [];
     paintList();
-    updateDashboardCounts();
     status(saveStatus, '');
   }
-  function updateDashboardCounts() {
-    var counts = { pending: 0, approved: 0, rejected: 0 };
-    communityQuestions.forEach(function (q) { if (counts[q.status] !== undefined) counts[q.status] += 1; });
-    $('dashboard-articles').textContent = allArticles.length;
-    $('dashboard-published').textContent = allArticles.filter(function (a) { return a.status === 'published'; }).length;
-    Object.keys(counts).forEach(function (key) { $('dashboard-' + key).textContent = counts[key]; $('question-count-' + key).textContent = counts[key]; });
-  }
-  function setQuestionFilter(filter) {
-    activeQuestionFilter = filter;
-    document.querySelectorAll('[data-question-filter]').forEach(function (tab) {
-      var selected = tab.getAttribute('data-question-filter') === filter;
-      tab.classList.toggle('is-active', selected);
-      tab.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    });
-    paintCommunityQuestions();
-  }
-  function questionAction(label, style, callback) {
-    var button = document.createElement('button');
-    button.type = 'button'; button.className = 'admin-button ' + style; button.textContent = label;
-    button.addEventListener('click', callback); return button;
-  }
-  function paintCommunityQuestions() {
+  function paintPendingQuestions() {
     if (!questionList) return;
     questionList.replaceChildren();
-    var query = ($('community-question-search').value || '').trim().toLocaleLowerCase();
-    var questions = communityQuestions.filter(function (q) { return q.status === activeQuestionFilter && (!query || q.text.toLocaleLowerCase().includes(query)); });
-    questions.forEach(function (q) {
-      var card = document.createElement('article'); card.className = 'admin-question-item';
-      var body = document.createElement('div'); body.className = 'admin-question-body';
-      var text = document.createElement('p'); text.textContent = q.text;
-      var meta = document.createElement('div'); meta.className = 'admin-question-meta';
-      var badge = document.createElement('span'); badge.className = 'admin-question-badge is-' + q.status;
-      badge.textContent = q.status === 'pending' ? 'Pendiente' : q.status === 'approved' ? 'Aprobada' : 'Rechazada';
-      var time = document.createElement('time'); time.dateTime = q.created_at; time.textContent = new Date(q.created_at).toLocaleString();
-      var votes = document.createElement('span'); votes.textContent = (q.votes || 0) + ((q.votes || 0) === 1 ? ' voto' : ' votos');
-      meta.append(badge, time, votes); body.append(text, meta);
-      var actions = document.createElement('div'); actions.className = 'admin-question-actions';
-      if (q.status === 'pending') actions.append(
-        questionAction('Aprobar', 'admin-button-approve', function () { moderateQuestion(q.id, 'approved'); }),
-        questionAction('Rechazar', 'admin-button-reject', function () { moderateQuestion(q.id, 'rejected'); })
-      );
-      else if (q.status === 'approved') actions.append(
-        questionAction('Volver a pendientes', 'admin-button-light', function () { moderateQuestion(q.id, 'pending'); }),
-        questionAction('Rechazar', 'admin-button-reject', function () { moderateQuestion(q.id, 'rejected'); })
-      );
-      else actions.append(questionAction('Reabrir', 'admin-button-light', function () { moderateQuestion(q.id, 'pending'); }));
-      actions.append(questionAction('Eliminar', 'admin-button-delete', function () { deleteQuestion(q); }));
-      card.append(body, actions); questionList.appendChild(card);
+    pendingQuestions.forEach(function (question) {
+      var card = document.createElement('article');
+      card.className = 'admin-question-item';
+      var text = document.createElement('p');
+      text.textContent = question.text;
+      var created = document.createElement('time');
+      created.dateTime = question.created_at;
+      created.textContent = new Date(question.created_at).toLocaleString();
+      var actions = document.createElement('div');
+      actions.className = 'admin-question-actions';
+      var approve = document.createElement('button');
+      approve.type = 'button';
+      approve.className = 'admin-button admin-button-approve';
+      approve.textContent = 'Aprobar';
+      approve.addEventListener('click', function () { moderateQuestion(question.id, 'approved'); });
+      var reject = document.createElement('button');
+      reject.type = 'button';
+      reject.className = 'admin-button admin-button-reject';
+      reject.textContent = 'Rechazar';
+      reject.addEventListener('click', function () { moderateQuestion(question.id, 'rejected'); });
+      actions.append(approve, reject);
+      card.append(text, created, actions);
+      questionList.appendChild(card);
     });
-    if (!questions.length) {
-      var empty = document.createElement('p'); empty.className = 'admin-question-empty';
-      empty.textContent = query ? 'No hay preguntas que coincidan con la búsqueda.' : ({ pending: 'No hay preguntas pendientes.', approved: 'Aún no hay preguntas aprobadas.', rejected: 'Aún no hay preguntas rechazadas.' }[activeQuestionFilter]);
-      questionList.appendChild(empty);
-    }
-    updateDashboardCounts();
+    if (!pendingQuestions.length) questionListStatus('No hay preguntas pendientes.');
   }
-  function questionListStatus(message, type) { status(questionStatus, message, type || ''); }
-  async function loadCommunityQuestions() {
+  function questionListStatus(message, type) {
+    status(questionStatus, message, type || '');
+  }
+  async function loadPendingQuestions() {
     if (!questionList) return;
     questionListStatus('Cargando preguntas…');
     try {
-      var result = await client.from('community_questions').select('id,text,status,votes,created_at')
-        .in('status', ['pending', 'approved', 'rejected']).order('created_at', { ascending: false }).limit(500);
+      var result = await client.from('community_questions')
+        .select('id,text,created_at')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true });
       if (result.error) throw result.error;
-      communityQuestions = result.data || []; paintCommunityQuestions();
-      questionListStatus(communityQuestions.length >= 500 ? 'Se muestran las 500 preguntas más recientes.' : '');
-      return true;
-    } catch (error) { questionListStatus(friendlyError(error), 'error'); return false; }
+      pendingQuestions = result.data || [];
+      paintPendingQuestions();
+    } catch (error) {
+      questionListStatus(friendlyError(error), 'error');
+    }
   }
   async function moderateQuestion(id, nextStatus) {
-    var labels = { pending: 'pendientes', approved: 'aprobadas', rejected: 'rechazadas' };
-    questionListStatus('Actualizando pregunta…');
+    questionListStatus(nextStatus === 'approved' ? 'Aprobando…' : 'Rechazando…');
     try {
-      var result = await client.from('community_questions').update({ status: nextStatus }).eq('id', id).select('id').single();
+      var result = await client.from('community_questions')
+        .update({ status: nextStatus })
+        .eq('id', id)
+        .eq('status', 'pending')
+        .select('id')
+        .single();
       if (result.error) throw result.error;
-      if (!(await loadCommunityQuestions())) return;
-      setQuestionFilter(nextStatus);
-      questionListStatus('Pregunta movida a ' + labels[nextStatus] + '.', 'ok');
-    } catch (error) { questionListStatus(friendlyError(error), 'error'); }
-  }
-  async function deleteQuestion(q) {
-    if (!window.confirm('¿Eliminar permanentemente esta pregunta? Se borrará de Supabase y ya no aparecerá en el sitio ni en el historial.')) return;
-    questionListStatus('Eliminando pregunta…');
-    try {
-      var result = await client.from('community_questions').delete().eq('id', q.id).select('id').single();
-      if (result.error) throw result.error;
-      communityQuestions = communityQuestions.filter(function (item) { return item.id !== q.id; });
-      paintCommunityQuestions(); questionListStatus('Pregunta eliminada de Supabase.', 'ok');
-    } catch (error) { questionListStatus(friendlyError(error), 'error'); }
+      questionListStatus(nextStatus === 'approved' ? 'Pregunta publicada.' : 'Pregunta rechazada.', 'ok');
+      await loadPendingQuestions();
+    } catch (error) {
+      questionListStatus(friendlyError(error), 'error');
+    }
   }
   function localDateTime(value) {
     var date = value ? new Date(value) : new Date();
@@ -248,10 +186,6 @@
     $('article-gradient').value = article ? article.gradient : 'g-medieval';
     $('article-emoji-start').value = article ? article.emoji_start : '';
     $('article-emoji-end').value = article ? article.emoji_end : '';
-    $('article-cover-url').value = article ? (article.cover_image_url || '') : '';
-    $('article-cover-file').value = '';
-    $('delete-article').hidden = !article;
-    previewCoverImage();
     fillContent('es', article && article.content_es);
     fillContent('en', article && article.content_en);
     paintList();
@@ -315,7 +249,6 @@
       gradient: $('article-gradient').value,
       emoji_start: $('article-emoji-start').value.trim(),
       emoji_end: $('article-emoji-end').value.trim(),
-      cover_image_url: $('article-cover-url').value.trim() || null,
       minutes: minutes,
       status: $('article-status').value,
       published_at: date.toISOString(),
@@ -328,121 +261,18 @@
     event.preventDefault();
     status(saveStatus, 'Guardando…');
     try {
-      var intent = event.submitter && event.submitter.getAttribute('data-save-intent');
-      if (intent === 'draft') $('article-status').value = 'draft';
-      if (intent === 'published') $('article-status').value = 'published';
-      var oldCoverUrl = currentArticle && currentArticle.cover_image_url;
       var row = updateFromForm();
       var result = currentArticle
         ? await client.from('articles').update(row).eq('id', currentArticle.id).select().single()
         : await client.from('articles').insert(row).select().single();
       if (result.error) throw result.error;
       currentArticle = result.data;
-      if (oldCoverUrl && oldCoverUrl !== currentArticle.cover_image_url) {
-        try { await removeStoredCover(oldCoverUrl); } catch (cleanupError) { console.warn('No se pudo limpiar la portada anterior.', cleanupError); }
-      }
       status(saveStatus, 'Artículo guardado.', 'ok');
       await loadArticles();
       selectArticle(currentArticle);
     } catch (error) {
       status(saveStatus, friendlyError(error), 'error');
     }
-  }
-  function previewCoverImage() {
-    var preview = $('article-cover-preview');
-    var url = $('article-cover-url').value.trim();
-    if (!url) { preview.removeAttribute('src'); preview.hidden = true; return; }
-    preview.src = url;
-    preview.hidden = false;
-  }
-  function coverImageType(file) {
-    var mime = (file.type || '').toLowerCase();
-    if (mime === 'image/jpg') mime = 'image/jpeg';
-    var byMime = {
-      'image/jpeg': { extension: 'jpg', mime: 'image/jpeg' },
-      'image/png': { extension: 'png', mime: 'image/png' },
-      'image/webp': { extension: 'webp', mime: 'image/webp' },
-      'image/avif': { extension: 'avif', mime: 'image/avif' },
-      'image/gif': { extension: 'gif', mime: 'image/gif' }
-    };
-    var byExtension = { jpg: byMime['image/jpeg'], jpeg: byMime['image/jpeg'], png: byMime['image/png'], webp: byMime['image/webp'], avif: byMime['image/avif'], gif: byMime['image/gif'] };
-    return byMime[mime] || ((!mime || mime === 'application/octet-stream') ? byExtension[(file.name.split('.').pop() || '').toLowerCase()] : null);
-  }
-  async function uploadCoverImage() {
-    var input = $('article-cover-file');
-    var file = input.files && input.files[0];
-    var uploadButton = $('upload-cover-image');
-    if (uploadButton.disabled) return;
-    if (!file) { status($('cover-image-status'), 'Elige primero una imagen.', 'error'); return; }
-    if (!file.size) { status($('cover-image-status'), 'El archivo está vacío. Elige otra imagen.', 'error'); return; }
-    if (file.size > 5 * 1024 * 1024) { status($('cover-image-status'), 'La imagen supera el límite de 5 MB.', 'error'); return; }
-    var imageType = coverImageType(file);
-    if (!imageType) { status($('cover-image-status'), 'Formato no compatible. Usa JPG, PNG, WebP, AVIF o GIF.', 'error'); return; }
-    if (window.createImageBitmap) {
-      try {
-        var bitmap = await window.createImageBitmap(file);
-        bitmap.close();
-      } catch (_) {
-        status($('cover-image-status'), 'El archivo no parece ser una imagen válida o está dañado.', 'error');
-        return;
-      }
-    }
-    var slug = $('article-slug').value.trim();
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      status($('cover-image-status'), 'Escribe primero un identificador válido para el artículo.', 'error'); return;
-    }
-    uploadButton.disabled = true;
-    uploadButton.setAttribute('aria-busy', 'true');
-    status($('cover-image-status'), 'Subiendo imagen…');
-    try {
-      var unique = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
-      var path = slug + '/' + unique + '.' + imageType.extension;
-      var result = await client.storage.from('article-covers').upload(path, file, {
-        cacheControl: '31536000', upsert: false, contentType: imageType.mime
-      });
-      if (result.error) throw result.error;
-      var publicResult = client.storage.from('article-covers').getPublicUrl(result.data.path);
-      var publicUrl = publicResult && publicResult.data && publicResult.data.publicUrl;
-      if (!publicUrl) throw new Error('Supabase no devolvió la URL pública de la imagen.');
-      $('article-cover-url').value = publicUrl;
-      previewCoverImage();
-      status($('cover-image-status'), 'Imagen subida. Guarda el artículo para vincularla a la portada.', 'ok');
-    } catch (error) {
-      status($('cover-image-status'), friendlyError(error), 'error');
-    } finally {
-      uploadButton.disabled = false;
-      uploadButton.removeAttribute('aria-busy');
-    }
-  }
-  function storedCoverPath(publicUrl) {
-    var base = SB.url.replace(/\/$/, '') + '/storage/v1/object/public/article-covers/';
-    if (!publicUrl || publicUrl.indexOf(base) !== 0) return '';
-    try { return decodeURIComponent(publicUrl.slice(base.length).split('?')[0]); } catch (_) { return ''; }
-  }
-  async function removeStoredCover(publicUrl) {
-    var path = storedCoverPath(publicUrl);
-    if (!path) return;
-    var result = await client.storage.from('article-covers').remove([path]);
-    if (result.error) throw result.error;
-  }
-  async function deleteArticle() {
-    if (!currentArticle) return;
-    var title = articleTitle(currentArticle);
-    var coverUrl = currentArticle.cover_image_url;
-    if (!window.confirm('¿Eliminar permanentemente “' + title + '”? Esta acción borra el artículo de Supabase y no se puede deshacer.')) return;
-    status(saveStatus, 'Eliminando artículo…');
-    try {
-      var result = await client.from('articles').delete().eq('id', currentArticle.id).select('id').single();
-      if (result.error) throw result.error;
-      if (coverUrl) {
-        try { await removeStoredCover(coverUrl); } catch (cleanupError) { console.warn('El artículo se borró; no se pudo limpiar su imagen.', cleanupError); }
-      }
-      allArticles = allArticles.filter(function (article) { return article.id !== currentArticle.id; });
-      currentArticle = null;
-      await loadArticles();
-      selectArticle(null);
-      status(saveStatus, 'Artículo eliminado de Supabase.', 'ok');
-    } catch (error) { status(saveStatus, friendlyError(error), 'error'); }
   }
   async function signIn(event) {
     event.preventDefault();
@@ -453,7 +283,7 @@
       await confirmAdmin();
       showWorkspace();
       await loadArticles();
-      await loadCommunityQuestions();
+      await loadPendingQuestions();
     } catch (error) {
       showLogin(friendlyError(error), true);
     }
@@ -467,22 +297,10 @@
     document.querySelectorAll('.admin-toolbar').forEach(function (toolbar) {
       toolbar.addEventListener('mousedown', function (event) { event.preventDefault(); });
       toolbar.addEventListener('click', function (event) {
-        var button = event.target.closest('button[data-command],button[data-insert-callout]');
+        var button = event.target.closest('button[data-command]');
         if (!button) return;
         var editor = $(toolbar.getAttribute('data-toolbar'));
         editor.focus();
-        var callout = button.getAttribute('data-insert-callout');
-        if (callout) {
-          var isEnglish = editor.id === 'body-en';
-          var label = callout === 'fact-box'
-            ? (isEnglish ? 'Uncomfortable fact' : 'Dato incómodo')
-            : (isEnglish ? 'Lab verdict' : 'Veredicto del laboratorio');
-          var prompt = callout === 'fact-box'
-            ? (isEnglish ? 'Write the surprising fact here.' : 'Escribe aquí el dato sorprendente.')
-            : (isEnglish ? 'Write the laboratory verdict here.' : 'Escribe aquí el veredicto del laboratorio.');
-          document.execCommand('insertHTML', false, '<div class="' + callout + '"><span class="label">' + label + '</span><p>' + prompt + '</p></div><p><br></p>');
-          return;
-        }
         var command = button.getAttribute('data-command');
         if (command === 'createLink') {
           var url = window.prompt('Pega la dirección del enlace (https://…).');
@@ -497,37 +315,9 @@
   if (!requireClient()) return;
   $('login-form').addEventListener('submit', signIn);
   $('logout-button').addEventListener('click', signOut);
-  $('reload-community-questions').addEventListener('click', loadCommunityQuestions);
-  $('article-search').addEventListener('input', paintList);
-  $('article-filter').addEventListener('change', paintList);
-  $('article-cover-url').addEventListener('input', previewCoverImage);
-  $('article-cover-preview').addEventListener('error', function () {
-    this.hidden = true;
-    status($('cover-image-status'), 'No se pudo cargar la vista previa de esta URL.', 'error');
-  });
-  $('upload-cover-image').addEventListener('click', uploadCoverImage);
-  $('clear-cover-image').addEventListener('click', function () {
-    $('article-cover-url').value = '';
-    $('article-cover-file').value = '';
-    previewCoverImage();
-    status($('cover-image-status'), 'La portada se quitará al guardar el artículo.', 'ok');
-  });
-  $('delete-article').addEventListener('click', deleteArticle);
-  document.querySelectorAll('[data-question-filter]').forEach(function (tab) {
-    tab.addEventListener('click', function () { setQuestionFilter(tab.getAttribute('data-question-filter')); });
-  });
-  $('community-question-search').addEventListener('input', paintCommunityQuestions);
-  document.querySelectorAll('[data-admin-section]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      activateAdminSection(button.getAttribute('data-admin-section'));
-    });
-  });
-  $('dashboard-review-pending').addEventListener('click', function () {
-    setQuestionFilter('pending');
-    activateAdminSection('community');
-  });
+  $('reload-community-questions').addEventListener('click', loadPendingQuestions);
   form.addEventListener('submit', saveArticle);
-  $('new-article').addEventListener('click', function () { activateAdminSection('articles'); selectArticle(null); });
+  $('new-article').addEventListener('click', function () { selectArticle(null); });
   $('reload-articles').addEventListener('click', function () { loadArticles().catch(function (error) { status(saveStatus, friendlyError(error), 'error'); }); });
   $('title-es').addEventListener('input', function () {
     if (!currentArticle && !$('article-slug').value) $('article-slug').value = slugify(this.value);
@@ -540,10 +330,9 @@
       await confirmAdmin();
       showWorkspace();
       await loadArticles();
-      await loadCommunityQuestions();
+      await loadPendingQuestions();
     } catch (error) {
       showLogin(friendlyError(error), true);
     }
   }).catch(function (error) { showLogin(friendlyError(error), true); });
 })();
-

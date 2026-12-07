@@ -16,6 +16,7 @@
         <span class="admin-brand-mark" aria-hidden="true">✳</span>
         <span>DeCuriosos <small>ADMIN</small></span>
       </a>
+      <button id="logout-button" class="admin-button admin-button-light" type="button" hidden>Cerrar sesión</button>
     </header>
 
     <section id="login-panel" class="admin-login-panel">
@@ -32,57 +33,31 @@
       <p id="login-status" class="admin-status" role="status" aria-live="polite"></p>
     </section>
 
-    <section id="admin-workspace" class="admin-dashboard" hidden>
-      <aside class="admin-sidebar" aria-label="Navegación administrativa">
-        <p class="admin-sidebar-label">Panel principal</p>
-        <nav class="admin-section-nav" aria-label="Secciones del dashboard">
-          <button class="admin-nav-item is-active" type="button" data-admin-section="overview" aria-current="page"><span class="admin-nav-icon" aria-hidden="true">▦</span><span>Resumen</span></button>
-          <button class="admin-nav-item" type="button" data-admin-section="articles"><span class="admin-nav-icon" aria-hidden="true">▤</span><span>Artículos</span></button>
-          <button class="admin-nav-item" type="button" data-admin-section="community"><span class="admin-nav-icon" aria-hidden="true">✉</span><span>Buzón de preguntas</span></button>
-        </nav>
-        <div class="admin-sidebar-footer">
-          <button id="logout-button" class="admin-button admin-button-light" type="button" hidden>Cerrar sesión</button>
-          <p class="admin-sidebar-note">Gestiona el contenido y la comunidad de DeCuriosos desde aquí.</p>
-        </div>
-      </aside>
-      <div class="admin-main">
-      <section id="admin-overview" class="admin-overview" data-admin-panel="overview" aria-label="Resumen del sitio">
-        <div class="admin-overview-heading">
-          <div><p class="admin-eyebrow">Resumen</p><h1>Dashboard</h1><p class="admin-muted">Estado del contenido y la comunidad en un solo lugar.</p></div>
-          <button id="dashboard-review-pending" class="admin-button admin-button-primary" type="button">Revisar pendientes</button>
-        </div>
-        <div class="admin-stat-grid">
-          <article class="admin-stat-card"><span>Artículos</span><strong id="dashboard-articles">—</strong><small>Total en el sitio</small></article>
-          <article class="admin-stat-card"><span>Publicados</span><strong id="dashboard-published">—</strong><small>Visibles al público</small></article>
-          <article class="admin-stat-card is-pending"><span>Pendientes</span><strong id="dashboard-pending">—</strong><small>Esperan revisión</small></article>
-          <article class="admin-stat-card is-approved"><span>Aprobadas</span><strong id="dashboard-approved">—</strong><small>En el historial</small></article>
-          <article class="admin-stat-card is-rejected"><span>Rechazadas</span><strong id="dashboard-rejected">—</strong><small>Se pueden reabrir</small></article>
-        </div>
-      </section>
-      <section id="content-management" class="admin-content-group" data-admin-panel="articles" hidden aria-label="Gestión de artículos">
-        <div class="admin-section-heading"><div><p class="admin-eyebrow">Contenido</p><h2>Gestión de artículos</h2><p class="admin-muted">Busca, edita, publica o guarda borradores desde esta sección.</p></div></div>
-      <div class="admin-workspace">
+    <section id="admin-workspace" class="admin-workspace" hidden>
       <aside class="admin-list-panel">
         <div class="admin-list-heading">
           <div><p class="admin-eyebrow">Contenido</p><h2>Artículos</h2></div>
           <button id="new-article" class="admin-button admin-button-primary" type="button">Nuevo</button>
         </div>
-        <p id="article-list-status" class="admin-muted" role="status" aria-live="polite"></p>
-        <div class="admin-article-tools">
-          <label><span class="sr-only">Buscar artículos</span><input id="article-search" type="search" placeholder="Buscar artículos…" /></label>
-          <label><span class="sr-only">Filtrar artículos por estado</span><select id="article-filter"><option value="all">Todos los estados</option><option value="published">Publicados</option><option value="draft">Borradores</option></select></label>
-        </div>
+        <p id="article-list-status" class="admin-muted" role="status"></p>
         <div id="article-list" class="admin-article-list"></div>
+        <section class="admin-moderation-panel" aria-labelledby="community-questions-title">
+          <div class="admin-moderation-heading">
+            <div><p class="admin-eyebrow">Comunidad</p><h3 id="community-questions-title">Preguntas pendientes</h3></div>
+            <button id="reload-community-questions" class="admin-button admin-button-light" type="button">Actualizar</button>
+          </div>
+          <p id="community-question-status" class="admin-muted" role="status" aria-live="polite"></p>
+          <div id="community-question-list" class="admin-question-list"></div>
+        </section>
       </aside>
 
       <section class="admin-editor-panel">
         <div class="admin-editor-heading">
           <div><p class="admin-eyebrow">Editor</p><h1 id="editor-title">Nuevo artículo</h1></div>
-          <button id="reload-articles" class="admin-button admin-button-light" type="button">Actualizar</button>
+          <button id="reload-articles" class="admin-button admin-button-light" type="button">Actualizar lista</button>
         </div>
-        <p class="admin-editor-note">Los cambios se guardan en Supabase. Puedes cargar la portada desde aquí; se almacenará en Supabase Storage y se mostrará en el sitio al publicar.</p>
+        <p class="admin-editor-note">Los cambios se guardan en Supabase. Para imágenes nuevas aún tendrás que subir el archivo a la carpeta <code>articles</code> del sitio.</p>
         <form id="article-form" class="admin-form" hidden>
-          <div class="admin-form-scroll">
           <div class="admin-grid admin-grid-meta">
             <div class="admin-field admin-field-wide">
               <label for="article-slug">Identificador del enlace (slug)</label>
@@ -123,22 +98,10 @@
               </select>
             </div>
             <div class="admin-field admin-emoji-fields">
-              <label for="article-emoji-start">Emojis decorativos de tarjetas</label>
-              <div class="admin-inline-inputs"><input id="article-emoji-start" aria-label="Emoji de la esquina superior izquierda" maxlength="8" /><input id="article-emoji-end" aria-label="Emoji de la esquina inferior derecha" maxlength="8" /></div><small class="admin-field-help">Se superponen en las tarjetas del listado; no forman parte del texto del artículo.</small>
+              <label for="article-emoji-start">Emojis de portada</label>
+              <div class="admin-inline-inputs"><input id="article-emoji-start" aria-label="Primer emoji" maxlength="8" /><input id="article-emoji-end" aria-label="Segundo emoji" maxlength="8" /></div>
             </div>
           </div>
-          <section class="admin-cover-panel" aria-labelledby="cover-image-title">
-            <div><p class="admin-eyebrow">Portada</p><h2 id="cover-image-title">Imagen del artículo</h2><p class="admin-muted">JPG, PNG, WebP, AVIF o GIF, hasta 5 MB. También puedes pegar una URL pública.</p></div>
-            <div class="admin-cover-controls">
-              <label class="admin-file-picker"><span class="admin-file-picker-icon" aria-hidden="true">↥</span> Elegir imagen<input id="article-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
-              <button id="upload-cover-image" class="admin-button admin-button-light" type="button">Subir a Supabase</button>
-              <button id="clear-cover-image" class="admin-button admin-button-light" type="button">Quitar portada</button>
-            </div>
-            <label class="admin-cover-url-label" for="article-cover-url">URL de portada</label>
-            <input id="article-cover-url" type="url" placeholder="https://…" />
-            <p id="cover-image-status" class="admin-status" role="status" aria-live="polite"></p>
-            <img id="article-cover-preview" class="admin-cover-preview" alt="Vista previa de la portada del artículo" hidden />
-          </section>
 
           <div class="admin-language-section">
             <p class="admin-eyebrow">Español</p>
@@ -155,15 +118,12 @@
               <button type="button" data-command="formatBlock" data-value="H2">Título de sección</button>
               <button type="button" data-command="insertUnorderedList">Lista</button>
               <button type="button" data-command="createLink">Enlace</button>
-              <span class="admin-toolbar-divider" aria-hidden="true"></span>
-              <button type="button" data-insert-callout="fact-box" title="Inserta una caja destacada de dato incómodo">Dato incómodo</button>
-              <button type="button" data-insert-callout="verdict-box" title="Inserta una caja de veredicto del laboratorio">Veredicto del laboratorio</button>
             </div>
             <div id="body-es" class="admin-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Contenido en español"></div>
           </div>
 
           <div class="admin-language-section">
-            <p class="admin-eyebrow">English · manual</p><p class="admin-muted">La traducción automática queda apagada por ahora; puedes escribir y editar esta versión por separado.</p>
+            <p class="admin-eyebrow">English</p>
             <div class="admin-grid">
               <div class="admin-field"><label for="title-en">Title</label><input id="title-en" required /></div>
               <div class="admin-field"><label for="excerpt-en">Card summary</label><input id="excerpt-en" required /></div>
@@ -177,59 +137,33 @@
               <button type="button" data-command="formatBlock" data-value="H2">Section heading</button>
               <button type="button" data-command="insertUnorderedList">List</button>
               <button type="button" data-command="createLink">Link</button>
-              <span class="admin-toolbar-divider" aria-hidden="true"></span>
-              <button type="button" data-insert-callout="fact-box" title="Insert an uncomfortable fact callout">Uncomfortable fact</button>
-              <button type="button" data-insert-callout="verdict-box" title="Insert a lab verdict callout">Lab verdict</button>
             </div>
             <div id="body-en" class="admin-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Content in English"></div>
           </div>
 
-          </div>
-          <div class="admin-actions admin-article-actions">
+          <div class="admin-actions">
             <p id="save-status" class="admin-status" role="status" aria-live="polite"></p>
-            <div class="admin-action-buttons">
-              <button id="delete-article" class="admin-button admin-button-delete" type="button" hidden>Eliminar artículo</button>
-              <button class="admin-button admin-button-light" type="submit" data-save-intent="draft">Guardar borrador</button>
-              <button class="admin-button admin-button-primary" type="submit" data-save-intent="published">Publicar artículo</button>
-            </div>
+            <button class="admin-button admin-button-primary" type="submit">Guardar artículo</button>
           </div>
         </form>
         <div id="editor-empty" class="admin-empty-state">Elige un artículo o crea uno nuevo.</div>
       </section>
-      </div>
-      </section>
-      <section id="community-inbox" class="admin-inbox-panel" data-admin-panel="community" hidden aria-labelledby="community-questions-title">
-        <div class="admin-inbox-heading">
-          <div><p class="admin-eyebrow">Comunidad</p><h2 id="community-questions-title">Buzón de preguntas</h2><p class="admin-muted">Las preguntas aprobadas y rechazadas permanecen aquí para que puedas consultarlas o cambiar su estado.</p></div>
-          <button id="reload-community-questions" class="admin-button admin-button-light" type="button">Actualizar buzón</button>
-        </div>
-        <div class="admin-inbox-tools">
-          <div class="admin-question-tabs" role="group" aria-label="Filtrar preguntas">
-            <button class="admin-question-tab is-active" type="button" aria-pressed="true" data-question-filter="pending">Pendientes <span id="question-count-pending">0</span></button>
-            <button class="admin-question-tab" type="button" aria-pressed="false" data-question-filter="approved">Aprobadas <span id="question-count-approved">0</span></button>
-            <button class="admin-question-tab" type="button" aria-pressed="false" data-question-filter="rejected">Rechazadas <span id="question-count-rejected">0</span></button>
-          </div>
-          <label class="admin-question-search"><span class="sr-only">Buscar preguntas</span><input id="community-question-search" type="search" placeholder="Buscar en las preguntas…" /></label>
-        </div>
-        <p id="community-question-status" class="admin-muted" role="status" aria-live="polite"></p>
-        <div id="community-question-list" class="admin-question-list"></div>
-      </section>
-      </div>
     </section>
   </main>
 
   <script>
     (function () {
       function loadConfig() {
-        // El panel solo necesita esta configuración pública. Se define aquí
-        // para que el login no dependa de que el archivo global config.js se ejecute.
-        window.QPS_CONFIG = window.QPS_CONFIG || {};
-        window.QPS_CONFIG.supabase = {
-          enabled: true,
-          url: 'https://dgiqjyjzgdwjflcbowlz.supabase.co',
-          publishableKey: 'sb_publishable_kxl6JRZYBKEyYNPHlaJIKA_JZPo5vKK'
-        };
-        return Promise.resolve();
+        return new Promise(function (resolve) {
+          var script = document.createElement('script');
+          script.src = 'config.js?admin=' + Date.now();
+          script.onload = resolve;
+          script.onerror = function () {
+            window.supabaseConfigLoadFailed = true;
+            resolve();
+          };
+          document.head.appendChild(script);
+        });
       }
       function loadSdk(url) {
         return new Promise(function (resolve, reject) {
@@ -243,7 +177,8 @@
           document.head.appendChild(script);
         });
       }
-      loadConfig().then(function () { return loadSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); })
+      loadConfig()
+        .then(function () { return loadSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); })
         .catch(function () { return loadSdk('https://unpkg.com/@supabase/supabase-js@2'); })
         .catch(function () { window.supabaseSdkLoadFailed = true; })
         .then(function () {
@@ -255,4 +190,3 @@
   </script>
 </body>
 </html>
-
