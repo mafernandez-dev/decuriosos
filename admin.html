@@ -53,7 +53,11 @@
           <div><p class="admin-eyebrow">Contenido</p><h2>Artículos</h2></div>
           <button id="new-article" class="admin-button admin-button-primary" type="button">Nuevo</button>
         </div>
-        <p id="article-list-status" class="admin-muted" role="status"></p>
+        <p id="article-list-status" class="admin-muted" role="status" aria-live="polite"></p>
+        <div class="admin-article-tools">
+          <label><span class="sr-only">Buscar artículos</span><input id="article-search" type="search" placeholder="Buscar artículos…" /></label>
+          <label><span class="sr-only">Filtrar artículos por estado</span><select id="article-filter"><option value="all">Todos los estados</option><option value="published">Publicados</option><option value="draft">Borradores</option></select></label>
+        </div>
         <div id="article-list" class="admin-article-list"></div>
       </aside>
 
@@ -62,7 +66,7 @@
           <div><p class="admin-eyebrow">Editor</p><h1 id="editor-title">Nuevo artículo</h1></div>
           <button id="reload-articles" class="admin-button admin-button-light" type="button">Actualizar lista</button>
         </div>
-        <p class="admin-editor-note">Los cambios se guardan en Supabase. Para imágenes nuevas aún tendrás que subir el archivo a la carpeta <code>articles</code> del sitio.</p>
+        <p class="admin-editor-note">Los cambios se guardan en Supabase. Puedes cargar la portada desde aquí; se almacenará en Supabase Storage y se mostrará en el sitio al publicar.</p>
         <form id="article-form" class="admin-form" hidden>
           <div class="admin-grid admin-grid-meta">
             <div class="admin-field admin-field-wide">
@@ -108,6 +112,18 @@
               <div class="admin-inline-inputs"><input id="article-emoji-start" aria-label="Primer emoji" maxlength="8" /><input id="article-emoji-end" aria-label="Segundo emoji" maxlength="8" /></div>
             </div>
           </div>
+          <section class="admin-cover-panel" aria-labelledby="cover-image-title">
+            <div><p class="admin-eyebrow">Portada</p><h2 id="cover-image-title">Imagen del artículo</h2><p class="admin-muted">JPG, PNG, WebP o AVIF, hasta 5 MB. También puedes pegar una URL pública.</p></div>
+            <div class="admin-cover-controls">
+              <label class="admin-file-picker">Elegir imagen<input id="article-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
+              <button id="upload-cover-image" class="admin-button admin-button-light" type="button">Subir a Supabase</button>
+              <button id="clear-cover-image" class="admin-button admin-button-light" type="button">Quitar portada</button>
+            </div>
+            <label class="admin-cover-url-label" for="article-cover-url">URL de portada</label>
+            <input id="article-cover-url" type="url" placeholder="https://…" />
+            <p id="cover-image-status" class="admin-status" role="status" aria-live="polite"></p>
+            <img id="article-cover-preview" class="admin-cover-preview" alt="Vista previa de la portada del artículo" hidden />
+          </section>
 
           <div class="admin-language-section">
             <p class="admin-eyebrow">Español</p>
@@ -129,7 +145,7 @@
           </div>
 
           <div class="admin-language-section">
-            <p class="admin-eyebrow">English</p>
+            <p class="admin-eyebrow">English · manual</p><p class="admin-muted">La traducción automática queda apagada por ahora; puedes escribir y editar esta versión por separado.</p>
             <div class="admin-grid">
               <div class="admin-field"><label for="title-en">Title</label><input id="title-en" required /></div>
               <div class="admin-field"><label for="excerpt-en">Card summary</label><input id="excerpt-en" required /></div>
@@ -147,9 +163,13 @@
             <div id="body-en" class="admin-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Content in English"></div>
           </div>
 
-          <div class="admin-actions">
+          <div class="admin-actions admin-article-actions">
             <p id="save-status" class="admin-status" role="status" aria-live="polite"></p>
-            <button class="admin-button admin-button-primary" type="submit">Guardar artículo</button>
+            <div class="admin-action-buttons">
+              <button id="delete-article" class="admin-button admin-button-delete" type="button" hidden>Eliminar artículo</button>
+              <button class="admin-button admin-button-light" type="submit" data-save-intent="draft">Guardar borrador</button>
+              <button class="admin-button admin-button-primary" type="submit" data-save-intent="published">Publicar artículo</button>
+            </div>
           </div>
         </form>
         <div id="editor-empty" class="admin-empty-state">Elige un artículo o crea uno nuevo.</div>
@@ -164,7 +184,7 @@
           <div class="admin-question-tabs" role="group" aria-label="Filtrar preguntas">
             <button class="admin-question-tab is-active" type="button" aria-pressed="true" data-question-filter="pending">Pendientes <span id="question-count-pending">0</span></button>
             <button class="admin-question-tab" type="button" aria-pressed="false" data-question-filter="approved">Aprobadas <span id="question-count-approved">0</span></button>
-            <button class="admin-question-tab" type="button" role="tab" aria-selected="false" data-question-filter="rejected">Rechazadas <span id="question-count-rejected">0</span></button>
+            <button class="admin-question-tab" type="button" aria-pressed="false" data-question-filter="rejected">Rechazadas <span id="question-count-rejected">0</span></button>
           </div>
           <label class="admin-question-search"><span class="sr-only">Buscar preguntas</span><input id="community-question-search" type="search" placeholder="Buscar en las preguntas…" /></label>
         </div>
