@@ -52,7 +52,7 @@ function showWorkspace() {
   loginPanel.hidden = true;
   workspace.hidden = false;
   $('logout-button').hidden = false;
-  loadDashboard();
+  switchView('dashboard');
 }
 
 function requireClient() {
