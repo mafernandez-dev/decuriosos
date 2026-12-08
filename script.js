@@ -414,12 +414,61 @@ function catLabel(k) {
     m.innerHTML = content().benefits.map(function (b) { return '<article class="bento-card reveal ' + b.span + '"><span class="bento-ico ' + b.iconClass + '" aria-hidden="true">' + b.icon + '</span><h3>' + esc(b.title) + '</h3><p>' + esc(b.text) + '</p></article>'; }).join(''); }
   function renderSteps() { var m = $('steps-mount'); if (!m) return;
     m.innerHTML = content().steps.map(function (s, i) { return '<li class="step reveal"><span class="step-num">' + (i + 1) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p></li>'; }).join(''); }
-  function renderTestimonials() { var m = $('testi-mount'); if (!m) return;
-    m.innerHTML = content().testimonials.map(function (x) {
-      return '<figure class="testi reveal"><p class="stars" aria-label="' + esc(t('a11y.rating')) + '">★★★★★</p><blockquote>' + esc(x.quote) + '</blockquote>' +
-        '<figcaption><svg class="avatar" viewBox="0 0 48 48" role="img" aria-label="' + esc(x.name) + '"><rect width="48" height="48" rx="16" fill="' + x.avatarBg + '"/><text x="24" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="' + x.avatarFg + '">' + esc(x.initials) + '</text></svg>' +
-        '<div><p class="name">' + esc(x.name) + '</p><p class="role">' + esc(x.role) + '</p></div></figcaption></figure>';
-    }).join(''); }
+  async function restCount(path, params) {
+  var sb = CFG.supabase || {};
+  var e = new URL('/rest/v1/' + path, sb.url);
+  params.forEach(function (p) { e.searchParams.set(p[0], p[1]); });
+  var r = await fetch(e.toString(), { method: 'HEAD', headers: { apikey: sb.publishableKey, Prefer: 'count=exact' } });
+  var range = (r.headers.get('content-range') || '').split('/')[1];
+  var n = parseInt(range, 10);
+  return isNaN(n) ? 0 : n;
+}
+async function renderCommunity() {
+  var m = $('testi-mount'); if (!m) return;
+  m.className = 'community-wrap';
+  var sb = CFG.supabase || {};
+  var qs = [];
+  var approved = 0;
+  var cats = Object.keys(CLOUD_CATS).length || 5;
+  if (sb.enabled && sb.url && sb.publishableKey && window.fetch) {
+    try {
+      var e1 = new URL('/rest/v1/community_questions', sb.url);
+      e1.searchParams.set('select', 'text,created_at');
+      e1.searchParams.set('status', 'eq.approved');
+      e1.searchParams.set('order', 'created_at.desc');
+      e1.searchParams.set('limit', '3');
+      var r1 = await fetch(e1.toString(), { headers: { apikey: sb.publishableKey } });
+      if (r1.ok) qs = await r1.json();
+      approved = await restCount('community_questions', [['select', 'id'], ['status', 'eq.approved']]);
+      cats = await restCount('categories', [['select', 'slug']]) || cats;
+    } catch (error) {
+      console.warn('No se pudo cargar el bloque de comunidad; se muestran datos locales.', error);
+    }
+  }
+  var anchor = (CFG.community && CFG.community.formAnchor) || '#buzon';
+  var listHtml = qs.length
+    ? '<div class="cq-list">' + qs.map(function (q) {
+        return '<div class="cq-card"><p class="cq-text">“' + esc(q.text) + '”</p>' +
+          '<p class="cq-date">' + esc(t('community.approvedOn')) + ' ' + esc(fmtDate(q.created_at)) + '</p></div>';
+      }).join('') + '</div>'
+    : '<p class="community-empty">' + esc(t('community.empty')) + '</p>';
+  m.innerHTML =
+    '<div class="community-grid">' +
+      '<div class="community-col reveal">' +
+        '<h3>' + esc(t('community.questionsTitle')) + '</h3>' +
+        listHtml +
+        '<a class="btn btn-primary" href="' + esc(anchor) + '">' + esc(t('community.cta')) + '</a>' +
+      '</div>' +
+      '<div class="community-col reveal">' +
+        '<h3>' + esc(t('community.statsTitle')) + '</h3>' +
+        '<div class="stat-row"><span class="stat-num">' + ART.length + '</span><span class="stat-lbl">' + esc(t('community.statArticles')) + '</span></div>' +
+        '<div class="stat-row"><span class="stat-num">' + approved + '</span><span class="stat-lbl">' + esc(t('community.statApproved')) + '</span></div>' +
+        '<div class="stat-row"><span class="stat-num">' + cats + '</span><span class="stat-lbl">' + esc(t('community.statCategories')) + '</span></div>' +
+                '<a class="btn btn-ghost" href="#suscripcion">' + esc(t('community.ctaNews')) + '</a>' +
+      '</div>' +
+    '</div>';
+  initReveals(booted);
+}
 function renderSupport() {
   var m = $('plans-mount'); if (!m) return;
   var s = content().support || {};
@@ -815,6 +864,11 @@ if (!recent.length) return 0;
 var oldest = Math.min.apply(null, recent.map(function (q) { return q.submittedAt || parseInt(q.id.slice(1), 10); }));
 return Math.max(0, oldest + questionWindowMs() - Date.now());
 }
+function fmtDate(value) {
+  var d = new Date(value);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString(lang === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+}
 function fmtLeft(ms) {
 var m = Math.ceil(ms / 60000);
 var es = lang === 'es';
@@ -1111,7 +1165,7 @@ if (q) toggleVote(q);
   function renderAll() {
     applyTheme();
     renderStats(); renderTrust(); renderPain(); renderBento(); renderSteps();
-    renderTestimonials(); renderSupport(); renderFaq(); renderAds(); renderFeatured(); renderMoreRow();
+    renderCommunity(); renderSupport(); renderFaq(); renderAds(); renderFeatured(); renderMoreRow();
     renderChips(); renderCards();
     if (isArticle) renderArticle();
     if (isLegal) renderLegal();

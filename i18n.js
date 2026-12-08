@@ -199,7 +199,20 @@ copied: 'Link copied. Let the chaos spread.',
         subscribed: '🎉 Subscription confirmed. First ridiculous question: on its way.',
         already: 'That email is already inside the chaos. ✓',
         langChanged: 'Language switched to English.'
-      }
+      },
+      community: {
+  title: 'The community asks, the lab answers',
+  sub: 'Real questions we have already approved and the live numbers of the chaos. Yours could be next.',
+  questionsTitle: 'Latest approved questions',
+  statsTitle: 'The lab in numbers',
+  statArticles: 'published articles',
+  statApproved: 'approved questions',
+  statCategories: 'active categories',
+  cta: '📨 Send my question',
+  ctaNews: '☕ Join the newsletter',
+  empty: 'No approved questions yet. Yours can be the first.',
+  approvedOn: 'Approved on'
+}
     },
 
     content: {
@@ -230,11 +243,10 @@ copied: 'Link copied. Let the chaos spread.',
         { id: 'break', title: 'The lab breaks it', text: 'We cross logic, history, science and soap-opera drama until the answer becomes epic.' },
         { id: 'share', title: 'Share the verdict', text: 'You send it to your group, someone replies “this makes no sense”, and then it worked.' }
       ],
-      testimonials: [
-        { id: 'dani', role: 'Reads while heating up soup', quote: '“I used to read boring news; now I argue about whether cats would need electoral debates.”' },
-        { id: 'mau', role: 'Collects useless theories', quote: '“It’s the only place where ‘history’ and ‘absurd’ are the same category.”' },
-        { id: 'sofi', role: 'Expert at stylish procrastination', quote: '“Perfect for reading while the coffee heats up and the Wi-Fi goes down.”' }
-      ],
+      testimonials: {
+        title: 'The community asks, the lab answers',
+        sub: 'Real questions we have already approved and the live numbers of the chaos. Yours could be next.'
+      },
       support: {
   title: 'Your question, published with your signature',
   text: 'For $99 MXN we research, write and publish your “what if…?” in the lab’s absurd-documented style. Your name appears on the article and on the wall of thanks.',

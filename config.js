@@ -118,8 +118,7 @@ window.QPS_CONFIG = {
       cloudSubmitError: 'No se pudo enviar tu pregunta. Intenta de nuevo.',
       cloudReadError: 'No se pudo cargar la cola compartida. Intenta recargar la página.',
       cloudVoteError: 'No se pudo guardar tu voto. Intenta de nuevo.'
-    },
-    community: { title: 'Lo que dice la comunidad', sub: 'Personas reales leyendo cosas irreales.' },
+    },  
     pricing: { title: 'Apoya al laboratorio, pide tu propio caos', sub: 'La lectura seguirá siendo gratuita para siempre. Si apoyas con $99 MXN, investigamos y publicamos tu “¿qué pasaría si…?” con tu nombre en los créditos.' },
     faq: { title: 'Preguntas frecuentes', sub: 'Las dudas serias sobre un proyecto poco serio.' },
     cta: {
@@ -181,6 +180,19 @@ thanks: {
       accept: 'Aceptar todo', reject: 'Solo necesarias', manage: 'Preferencias de cookies',
       policy: 'Política de cookies', consentSaved: 'Preferencias guardadas. El multiverso respeta tu decisión.'
     },
+    community: {
+  title: 'La comunidad pregunta, el laboratorio responde',
+  sub: 'Preguntas reales que ya aprobamos y los números del caos en vivo. La tuya puede ser la siguiente.',
+  questionsTitle: 'Últimas preguntas aprobadas',
+  statsTitle: 'El laboratorio en números',
+  statArticles: 'artículos publicados',
+  statApproved: 'preguntas aprobadas',
+  statCategories: 'categorías activas',
+  cta: '📨 Enviar mi pregunta',
+  ctaNews: '☕ Unirme al newsletter',
+  empty: 'Aún no hay preguntas aprobadas. La tuya puede ser la primera.',
+  approvedOn: 'Aprobada el'
+},
     toasts: {
       copied: 'Enlace copiado. Que el caos se propague.', filtersCleared: 'Filtros limpios. El caos vuelve a estar completo.',
       questionAdded: '📮 Pregunta lanzada al laboratorio. Ya está en la cola.', questionRemoved: 'Pregunta retirada del laboratorio.',
@@ -219,11 +231,6 @@ thanks: {
       { id: 'launch', title: 'Lanza la pregunta', text: 'Escribe la duda más ridícula que se te ocurra en el buzón de abajo. Sí, ese que funciona de verdad.' },
       { id: 'break', title: 'El laboratorio la rompe', text: 'Cruzamos lógica, historia, ciencia y drama telenovelero hasta que la respuesta se vuelve épica.' },
       { id: 'share', title: 'Comparte el veredicto', text: 'Lo mandas a tu grupo, alguien responde “esto no tiene sentido” y entonces funcionó.' }
-    ],
-    testimonials: [
-      { id: 'dani', name: 'Dani R.', initials: 'DR', avatarBg: '#EDE9FE', avatarFg: '#6D28D9', role: 'Lee mientras calienta la sopa', quote: '“Antes leía noticias aburridas; ahora discuto si los gatos necesitarían debates electorales.”' },
-      { id: 'mau', name: 'Mau V.', initials: 'MV', avatarBg: '#CFFAFE', avatarFg: '#0E7490', role: 'Colecciona teorías inútiles', quote: '“Es el único lugar donde ‘historia’ y ‘absurdo’ son la misma categoría.”' },
-      { id: 'sofi', name: 'Sofi C.', initials: 'SC', avatarBg: '#FBCFE8', avatarFg: '#BE185D', role: 'Experta en procrastinar con estilo', quote: '“Perfecto para leer mientras se calienta el café y se cae el Wi-Fi.”' }
     ],
     support: {
   title: 'Tu pregunta, publicada con tu firma',
@@ -316,6 +323,9 @@ thanks: {
 support: {
   kofi: 'https://ko-fi.com/decuriosos',
   price: '$99 MXN'
+},
+community: {
+  formAnchor: '#buzon'
 },
   /* Clave publicable: puede estar en el navegador. Nunca poner aquí sb_secret_. */
   supabase: {

@@ -20,6 +20,7 @@
   --dark-surface:#18181B; --dark-line:#3F3F46; --dark-text:#D4D4D8; --dark-muted:#A1A1AA;
   --overlay:rgba(17,17,17,.62);
   --radius:16px;
+  --radius-sm:10px;
   --shadow-sm:0 8px 24px rgba(109,40,217,.10);
   --shadow-md:0 16px 48px rgba(109,40,217,.14);
   --shadow-lg:0 24px 80px rgba(109,40,217,.18);
@@ -702,6 +703,22 @@ html{scroll-behavior:auto}
 .thanks-link{font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 .thanks-link:hover{color:var(--violet-deep)}
 .thanks-date{font-size:12px;color:var(--muted)}
+
+/* ============ COMUNIDAD EN VIVO ============ */
+.community-wrap{margin-top:56px}
+.community-grid{display:grid;gap:24px}
+@media(min-width:900px){.community-grid{grid-template-columns:1.4fr 1fr}}
+.community-col{display:flex;flex-direction:column;gap:18px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface);padding:clamp(22px,3vw,32px);box-shadow:var(--shadow-sm)}
+.community-col h3{font-family:var(--font-display);font-size:20px;font-weight:700}
+.cq-list{display:flex;flex-direction:column;gap:14px}
+.cq-card{border-left:4px solid var(--cyan-bright);background:var(--violet-faint);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:16px 18px}
+.cq-text{font-size:15px;font-weight:600;color:var(--ink);line-height:1.5}
+.cq-date{margin-top:6px;font-size:12px;color:var(--muted)}
+.community-empty{font-size:14px;color:var(--ink-2);border:1px dashed var(--line);border-radius:var(--radius-sm);padding:18px}
+.stat-row{display:flex;align-items:baseline;gap:12px;border-bottom:1px dashed var(--line);padding:12px 0}
+.stat-row:last-of-type{border-bottom:none}
+.stat-num{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--violet-deep);min-width:52px}
+.stat-lbl{font-size:13px;color:var(--ink-2)}
 
 /* ============ STICKY DEL ÍNDICE (REGLA FINAL) ============
    Va deliberadamente al final del archivo: los bloques de la
