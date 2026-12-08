@@ -41,7 +41,10 @@ window.QPS_CONFIG = {
   storage: { lang: 'qps_lang', questions: 'qps_questions', votes: 'qps_votes', emails: 'qps_emails', consent: 'qps_consent' },
   /* Google Analytics: pon enabled:true y tu measurementId (G-XXXX).
      El script SOLO se carga si el usuario aceptó cookies de medición. */
-  analytics: { enabled: false, measurementId: '' },
+  analytics: {
+  enabled: true,
+  measurementId: 'G-55KJVXCSCQ'  // ← pega tu ID real aquí
+},
   /* Mascota "Chispa" en PNG transparentes (img/mascota-<pose>.png). */
   mascot: {
     name: 'Chispa',
