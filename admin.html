@@ -63,6 +63,11 @@
             <span>Preguntas</span>
             <span id="question-count" class="admin-nav-badge admin-nav-badge-warning">0</span>
           </button>
+          <button class="admin-nav-item" data-view="categories">
+            <span class="admin-nav-icon"><i data-lucide="tags" class="lucide-icon"></i></span>
+            <span>Categorías</span>
+            <span id="category-count" class="admin-nav-badge">0</span>
+          </button>
           <button class="admin-nav-item" data-view="dashboard">
             <span class="admin-nav-icon"><i data-lucide="layout-dashboard" class="lucide-icon"></i></span>
             <span>Dashboard</span>
@@ -175,6 +180,37 @@
           <p id="question-status" class="admin-status" role="status"></p>
         </div>
 
+                <!-- CATEGORIES -->
+        <div id="categories-view" class="admin-view" hidden>
+          <div class="admin-view-header">
+            <h2 class="admin-view-title">Categorías</h2>
+            <button id="reload-categories-btn" class="admin-button admin-button-light"><i data-lucide="refresh-cw" class="lucide-icon"></i><span>Actualizar</span></button>
+          </div>
+
+          <form id="category-form" class="admin-form admin-cat-form">
+            <div class="admin-form-field">
+              <label for="cat-label-es">Nombre (ES)</label>
+              <input id="cat-label-es" type="text" placeholder="Ej: Cocina" required />
+              <p id="cat-slug-preview" class="admin-muted"></p>
+            </div>
+            <div class="admin-form-field">
+              <label for="cat-label-en">Name (EN)</label>
+              <input id="cat-label-en" type="text" placeholder="Ej: Cooking" required />
+            </div>
+            <div class="admin-form-field">
+              <label for="cat-color">Color</label>
+              <input id="cat-color" type="color" value="#6D28D9" />
+            </div>
+            <div class="admin-form-field admin-cat-form-action">
+              <button type="submit" class="admin-button admin-button-primary"><i data-lucide="plus" class="lucide-icon"></i><span>Crear categoría</span></button>
+            </div>
+            <p id="category-form-status" class="admin-status" role="status"></p>
+          </form>
+
+          <div id="category-list" class="admin-cat-list"></div>
+          <p id="category-list-status" class="admin-muted"></p>
+        </div>
+
         <!-- EDITOR -->
         <div id="editor-view" class="admin-view" hidden>
           <div class="admin-editor-header">
@@ -197,8 +233,18 @@
           <form id="article-form" class="admin-form" hidden>
             <div class="admin-form-grid">
               <div class="admin-form-field"><label for="article-slug">Identificador del enlace (slug)</label><input id="article-slug" type="text" placeholder="mi-articulo-nuevo" /></div>
-              <div class="admin-form-field"><label for="article-category">Categoría</label>
-                <select id="article-category"><option value="historia">Historia</option><option value="animales">Animales</option><option value="espacio">Espacio</option><option value="musica">Música</option><option value="internet">Internet</option></select>
+              <div class="admin-form-field">
+                <label for="article-category">Categoría</label>
+                <select id="article-category"></select>
+                <div id="quickcat-box" class="admin-quickcat" hidden>
+                  <input id="quickcat-es" type="text" placeholder="Nombre en español (ej: Cocina)" />
+                  <input id="quickcat-en" type="text" placeholder="Name in English (ej: Cooking)" />
+                  <div class="admin-quickcat-row">
+                    <input id="quickcat-color" type="color" value="#6D28D9" aria-label="Color de la categoría" />
+                    <button type="button" id="quickcat-create" class="admin-button admin-button-primary"><i data-lucide="plus" class="lucide-icon"></i><span>Crear y usar</span></button>
+                  </div>
+                  <p id="quickcat-status" class="admin-status" role="status"></p>
+                </div>
               </div>
               <div class="admin-form-field"><label for="article-status">Estado</label>
                 <select id="article-status"><option value="draft">Borrador</option><option value="published">Publicado</option></select>
@@ -285,6 +331,10 @@
         <i data-lucide="message-circle" class="lucide-icon"></i>
         <span>Preguntas</span>
         <span id="tab-questions-count" class="admin-tab-badge admin-tab-badge-warning">0</span>
+      </button>
+      <button type="button" class="admin-tab" data-view="categories" aria-label="Categorías">
+        <i data-lucide="tags" class="lucide-icon"></i>
+        <span>Categorías</span>
       </button>
       <button type="button" class="admin-tab" data-view="dashboard" aria-label="Dashboard">
         <i data-lucide="layout-dashboard" class="lucide-icon"></i>

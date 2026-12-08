@@ -121,11 +121,43 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
       console.warn('No se pudieron cargar los artículos de Supabase; se conserva el contenido local.', error);
     }
   }
-  function catLabel(k) { return t('categories.' + k); }
-  function fmtDate(iso) {
-    try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso + 'T12:00:00')); }
-    catch (e) { return iso; }
+
+  var CLOUD_CATS = {};
+function applyCategoryColors() {
+  var css = Object.keys(CLOUD_CATS).map(function (k) {
+    return '.cat-' + k + '{color:' + CLOUD_CATS[k].color + '}';
+  }).join('\n');
+  var el = document.getElementById('qps-cat-colors');
+  if (!el) { el = document.createElement('style'); el.id = 'qps-cat-colors'; document.head.appendChild(el); }
+  el.textContent = css;
+}
+async function loadSiteCategories() {
+  var sb = CFG.supabase || {};
+  if (!sb.enabled || !sb.url || !sb.publishableKey || !window.fetch) return;
+  try {
+    var endpoint = new URL('/rest/v1/categories', sb.url);
+    endpoint.searchParams.set('select', 'slug,label_es,label_en,color');
+    endpoint.searchParams.set('order', 'created_at.asc');
+    var response = await fetch(endpoint.toString(), { headers: { apikey: sb.publishableKey } });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    var rows = await response.json();
+    if (!Array.isArray(rows)) return;
+    CLOUD_CATS = {};
+    rows.forEach(function (r) { CLOUD_CATS[r.slug] = r; });
+    applyCategoryColors();
+    renderAll();
+  } catch (error) {
+    console.warn('No se pudieron cargar las categorías de Supabase; se usan las locales.', error);
   }
+}
+
+function catLabel(k) {
+  var c = CLOUD_CATS[k];
+  if (c) return lang === 'en' ? (c.label_en || c.label_es) : c.label_es;
+  var v = t('categories.' + k);
+  if (v !== 'categories.' + k) return v;
+  return String(k || '').replace(/[-_]/g, ' ').replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
+}
 
   /* ---------- TEMA ---------- */
   function hexToRgba(hex, a) {
@@ -473,22 +505,25 @@ return !!(a.enabled && a.client && allows('ads'));
 
   /* ---------- CHIPS / FILTROS ---------- */
   var chips = [], cards = [], query = '', tag = 'all';
-  function renderChips() {
-    var row = $('chip-row'); if (!row) return;
-    var present = pageArticles().map(function (a) { return a.cat; });
-    var cats = Object.keys(CFG.texts.categories).filter(function (k) { return present.indexOf(k) !== -1; });
-    var html = '<button class="chip' + (tag === 'all' ? ' active' : '') + '" type="button" data-filter="all" aria-pressed="' + (tag === 'all') + '">' + esc(t('hero.all')) + '</button>';
-    cats.forEach(function (k) { html += '<button class="chip' + (tag === k ? ' active' : '') + '" type="button" data-filter="' + k + '" aria-pressed="' + (tag === k) + '">' + esc(catLabel(k)) + '</button>'; });
-    row.innerHTML = html;
-    chips = Array.prototype.slice.call(row.querySelectorAll('.chip'));
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        tag = chip.getAttribute('data-filter');
-        chips.forEach(function (c) { var on = c === chip; c.classList.toggle('active', on); c.setAttribute('aria-pressed', String(on)); });
-        applyFilter();
-      });
+function renderChips() {
+  var row = $('chip-row'); if (!row) return;
+  var seen = {}, cats = [];
+  pageArticles().forEach(function (a) {
+    var k = a.cat || 'otros';
+    if (!seen[k]) { seen[k] = 1; cats.push(k); }
+  });
+  var html = '<button class="chip' + (tag === 'all' ? ' active' : '') + '" type="button" data-filter="all" aria-pressed="' + (tag === 'all') + '">' + esc(t('hero.all')) + '</button>';
+  cats.forEach(function (k) { html += '<button class="chip' + (tag === k ? ' active' : '') + '" type="button" data-filter="' + k + '" aria-pressed="' + (tag === k) + '">' + esc(catLabel(k)) + '</button>'; });
+  row.innerHTML = html;
+  chips = Array.prototype.slice.call(row.querySelectorAll('.chip'));
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      tag = chip.getAttribute('data-filter');
+      chips.forEach(function (c) { var on = c === chip; c.classList.toggle('active', on); c.setAttribute('aria-pressed', String(on)); });
+      applyFilter();
     });
-  }
+  });
+}
   function renderCards() {
     var grid = $('scenario-grid'); if (!grid) return;
     grid.innerHTML = pageArticles().map(function (a) { return cardHtml(a); }).join('');
@@ -1228,6 +1263,7 @@ closeSpeaking();
   renderAll();
   bindEvents();
   loadPublishedArticles();
+  loadSiteCategories();
   if (isHome) loadSharedQuestions();
   setInterval(refreshQuestionLimit, 60000);
 })();

@@ -92,7 +92,7 @@ function articleTitle(article) {
 
 function switchView(view) {
   currentView = view;
-    document.querySelectorAll('.admin-tab').forEach(function (t) {
+  document.querySelectorAll('.admin-tab').forEach(function (t) {
     t.classList.toggle('active', t.getAttribute('data-view') === view);
   });
   document.querySelectorAll('.admin-view').forEach(function (v) { v.classList.remove('active'); v.hidden = true; });
@@ -101,11 +101,12 @@ function switchView(view) {
   var viewEl = $(view + '-view');
   if (viewEl) { viewEl.classList.add('active'); viewEl.hidden = false; }
 
-  var navBtn = document.querySelector('[data-view="' + view + '"]');
+  var navBtn = document.querySelector('.admin-nav-item[data-view="' + view + '"]');
   if (navBtn) navBtn.classList.add('active');
 
   if (view === 'articles') paintList();
   if (view === 'questions') loadQuestions();
+  if (view === 'categories') paintCategories();
   if (view === 'dashboard') loadDashboard();
 }
 
@@ -180,30 +181,21 @@ async function loadDashboard() {
 function renderCategoryBars() {
   var container = $('category-bars');
   if (!container) return;
-
-  var cats = { historia: 0, animales: 0, espacio: 0, musica: 0, internet: 0 };
-  allArticles.forEach(function (a) {
-    if (cats[a.category] !== undefined) cats[a.category]++;
-  });
-
   var total = allArticles.length || 1;
-  var labels = { historia: 'Historia', animales: 'Animales', espacio: 'Espacio', musica: 'Música', internet: 'Internet' };
-  var colors = { historia: '#6D28D9', animales: '#BE185D', espacio: '#0E7490', musica: '#B45309', internet: '#15803D' };
-
   container.innerHTML = '';
-  Object.keys(cats).forEach(function (key) {
-    var count = cats[key];
+  categories.forEach(function (c) {
+    var count = categoryUsage(c.slug);
     var pct = Math.round((count / total) * 100);
     var row = document.createElement('div');
     row.className = 'admin-cat-bar-row';
     row.innerHTML =
       '<div class="admin-cat-bar-label">' +
-        '<span class="admin-cat-dot" style="background:' + colors[key] + '"></span>' +
-        '<span>' + labels[key] + '</span>' +
+        '<span class="admin-cat-dot" style="background:' + c.color + '"></span>' +
+        '<span>' + c.label_es + '</span>' +
         '<span class="admin-cat-bar-count">' + count + '</span>' +
       '</div>' +
       '<div class="admin-cat-bar-track">' +
-        '<div class="admin-cat-bar-fill" style="width:' + pct + '%;background:' + colors[key] + '"></div>' +
+        '<div class="admin-cat-bar-fill" style="width:' + pct + '%;background:' + c.color + '"></div>' +
       '</div>';
     container.appendChild(row);
   });
@@ -253,6 +245,193 @@ async function loadArticles() {
     status(saveStatus, friendlyError(error), 'error');
   }
 }
+
+/* ---------- CATEGORÍAS ---------- */
+var DEFAULT_CATEGORIES = [
+  { slug: 'historia', label_es: 'Historia', label_en: 'History', color: '#5B21B6' },
+  { slug: 'animales', label_es: 'Animales', label_en: 'Animals', color: '#BE185D' },
+  { slug: 'espacio',  label_es: 'Espacio',  label_en: 'Space',   color: '#0E7490' },
+  { slug: 'musica',   label_es: 'Música',   label_en: 'Music',   color: '#B45309' },
+  { slug: 'internet', label_es: 'Internet', label_en: 'Internet', color: '#15803D' }
+];
+var categories = DEFAULT_CATEGORIES.slice();
+
+function updateCategoryBadge() {
+  var el = $('category-count'); if (el) el.textContent = categories.length;
+}
+
+async function loadCategories() {
+  try {
+    var r = await client.from('categories').select('slug,label_es,label_en,color').order('created_at', { ascending: true });
+    if (r.error) throw r.error;
+    categories = (r.data && r.data.length) ? r.data : DEFAULT_CATEGORIES.slice();
+  } catch (e) {
+    categories = DEFAULT_CATEGORIES.slice();
+  }
+  updateCategoryBadge();
+  renderCategoryOptions($('article-category') ? $('article-category').value : 'historia');
+  paintCategories();
+  renderCategoryBars();
+}
+
+function renderCategoryOptions(selected) {
+  var sel = $('article-category'); if (!sel) return;
+  var value = selected || sel.value || 'historia';
+  sel.innerHTML = '';
+  var known = categories.some(function (c) { return c.slug === value; });
+  if (!known && value && value !== '__new__') {
+    var tmp = document.createElement('option');
+    tmp.value = value; tmp.textContent = value;
+    sel.appendChild(tmp);
+  }
+  categories.forEach(function (c) {
+    var o = document.createElement('option');
+    o.value = c.slug; o.textContent = c.label_es;
+    sel.appendChild(o);
+  });
+  var nw = document.createElement('option');
+  nw.value = '__new__'; nw.textContent = '➕ Nueva categoría…';
+  sel.appendChild(nw);
+  sel.value = value;
+}
+
+function categoryUsage(slug) {
+  return allArticles.filter(function (a) { return a.category === slug; }).length;
+}
+
+function paintCategories() {
+  var box = $('category-list'); if (!box) return;
+  box.innerHTML = '';
+  categories.forEach(function (c) {
+    var card = document.createElement('article');
+    card.className = 'admin-cat-card';
+    var dot = document.createElement('span');
+    dot.className = 'admin-cat-dot-lg'; dot.style.background = c.color;
+    var info = document.createElement('div');
+    info.className = 'admin-cat-info';
+    var strong = document.createElement('strong'); strong.textContent = c.label_es;
+    var sub = document.createElement('span'); sub.textContent = c.label_en + ' · ' + c.slug;
+    info.append(strong, sub);
+    var usage = document.createElement('span');
+    usage.className = 'admin-cat-usage';
+    var n = categoryUsage(c.slug);
+    usage.textContent = n + (n === 1 ? ' artículo' : ' artículos');
+    var actions = document.createElement('div');
+    actions.className = 'admin-question-actions';
+    actions.append(
+      makeAction('Editar', 'admin-button-light', function () { startEditCategory(c, card); }, 'pencil'),
+      makeAction('Eliminar', 'admin-button-reject', function () { deleteCategory(c); }, 'trash-2')
+    );
+    card.append(dot, info, usage, actions);
+    box.appendChild(card);
+  });
+  var st = $('category-list-status');
+  if (st) st.textContent = categories.length + ' categorías · las que están en uso no se pueden eliminar';
+  if (window.lucide) lucide.createIcons();
+}
+
+function startEditCategory(c, card) {
+  card.innerHTML = '';
+  var es = document.createElement('input'); es.type = 'text'; es.value = c.label_es; es.className = 'admin-cat-edit-input';
+  var en = document.createElement('input'); en.type = 'text'; en.value = c.label_en; en.className = 'admin-cat-edit-input';
+  var col = document.createElement('input'); col.type = 'color'; col.value = c.color; col.className = 'admin-cat-edit-color';
+  var row = document.createElement('div'); row.className = 'admin-question-edit-actions';
+  row.append(
+    makeAction('Guardar', 'admin-button-primary', function () { saveCategoryEdit(c, es.value.trim(), en.value.trim(), col.value); }, 'save'),
+    makeAction('Cancelar', 'admin-button-ghost', function () { paintCategories(); }, 'x')
+  );
+  card.append(es, en, col, row);
+  es.focus();
+}
+
+async function saveCategoryEdit(c, es, en, color) {
+  var st = $('category-form-status');
+  if (!es || !en) { status(st, 'Los dos nombres son obligatorios.', 'error'); return; }
+  try {
+    var r = await client.from('categories').update({ label_es: es, label_en: en, color: color }).eq('slug', c.slug).select().single();
+    if (r.error) throw r.error;
+    c.label_es = r.data.label_es; c.label_en = r.data.label_en; c.color = r.data.color;
+    renderCategoryOptions($('article-category').value);
+    paintCategories(); renderCategoryBars();
+    showToast('✏️ Categoría actualizada');
+  } catch (e) { showToast(friendlyError(e)); }
+}
+
+async function deleteCategory(c) {
+  var n = categoryUsage(c.slug);
+  if (n > 0) { showToast('No se puede eliminar: ' + n + ' artículo(s) la usan.'); return; }
+  if (!window.confirm('¿Eliminar la categoría "' + c.label_es + '"?')) return;
+  try {
+    var r = await client.from('categories').delete().eq('slug', c.slug);
+    if (r.error) throw r.error;
+    categories = categories.filter(function (x) { return x.slug !== c.slug; });
+    updateCategoryBadge();
+    renderCategoryOptions($('article-category').value);
+    paintCategories(); renderCategoryBars();
+    showToast('🗑 Categoría eliminada');
+  } catch (e) { showToast(friendlyError(e)); }
+}
+
+async function createCategory(labelEs, labelEn, color) {
+  var slug = slugify(labelEs || '');
+  if (!slug) { showToast('Escribe un nombre en español.'); return null; }
+  if (!labelEn) { showToast('Escribe el nombre en inglés.'); return null; }
+  if (categories.some(function (c) { return c.slug === slug; })) { showToast('Ya existe la categoría "' + slug + '".'); return null; }
+  try {
+    var r = await client.from('categories').insert({ slug: slug, label_es: labelEs, label_en: labelEn, color: color || '#6D28D9' }).select().single();
+    if (r.error) throw r.error;
+    categories.push(r.data);
+    updateCategoryBadge();
+    paintCategories(); renderCategoryBars();
+    showToast('🏷 Categoría "' + r.data.label_es + '" creada');
+    return r.data.slug;
+  } catch (e) { showToast(friendlyError(e)); return null; }
+}
+
+function readCategory() {
+  var sel = $('article-category');
+  var v = sel ? sel.value : '';
+  if (!v || v === '__new__') throw new Error('Elige una categoría o crea la nueva antes de guardar.');
+  return v;
+}
+
+var catForm = $('category-form');
+if (catForm) catForm.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var st = $('category-form-status');
+  status(st, 'Creando…');
+  var slug = await createCategory($('cat-label-es').value.trim(), $('cat-label-en').value.trim(), $('cat-color').value);
+  if (slug) {
+    catForm.reset(); $('cat-color').value = '#6D28D9'; $('cat-slug-preview').textContent = '';
+    status(st, 'Categoría creada.', 'ok');
+    renderCategoryOptions(slug);
+  } else status(st, '');
+});
+var catEsInput = $('cat-label-es');
+if (catEsInput) catEsInput.addEventListener('input', function () {
+  var p = $('cat-slug-preview');
+  if (p) p.textContent = this.value.trim() ? 'slug: ' + slugify(this.value) : '';
+});
+var reloadCatsBtn = $('reload-categories-btn');
+if (reloadCatsBtn) reloadCatsBtn.addEventListener('click', loadCategories);
+
+var artCatSel = $('article-category'), quickBox = $('quickcat-box');
+if (artCatSel && quickBox) artCatSel.addEventListener('change', function () {
+  quickBox.hidden = artCatSel.value !== '__new__';
+  if (!quickBox.hidden) $('quickcat-es').focus();
+});
+var quickCreateBtn = $('quickcat-create');
+if (quickCreateBtn) quickCreateBtn.addEventListener('click', async function () {
+  var st = $('quickcat-status');
+  status(st, 'Creando…');
+  var slug = await createCategory($('quickcat-es').value.trim(), $('quickcat-en').value.trim(), $('quickcat-color').value);
+  if (slug) {
+    renderCategoryOptions(slug);
+    quickBox.hidden = true;
+    $('quickcat-es').value = ''; $('quickcat-en').value = ''; $('quickcat-color').value = '#6D28D9';
+    status(st, '');
+  } else status(st, 'No se pudo crear.', 'error');
+});
 
 /* ---------- PREGUNTAS (control completo) ---------- */
 function paintQuestions() {
@@ -387,7 +566,7 @@ function selectArticle(article) {
 
   var set = function (id, val) { var el = $(id); if (el) el.value = val; };
   set('article-slug', article ? article.slug : '');
-  set('article-category', article ? article.category : 'historia');
+    renderCategoryOptions(article ? article.category : 'historia');
   set('article-status', article ? article.status : 'draft');
   set('article-minutes', article ? article.minutes : 5);
   set('article-published-at', localDateTime(article && article.published_at));
@@ -457,7 +636,7 @@ function updateFromForm() {
   if (!minutes || minutes < 1) throw new Error('Los minutos de lectura deben ser al menos 1.');
   return {
     slug: g('article-slug').trim(),
-    category: g('article-category'),
+    category: readCategory(),
     filter_tags: splitTags(g('article-filter-tags')),
     gradient: g('article-gradient'),
     emoji_start: g('article-emoji-start').trim(),
@@ -501,6 +680,7 @@ async function signIn(event) {
     await confirmAdmin();
     showWorkspace();
     await loadArticles();
+    await loadCategories();
     await loadQuestions();
   } catch (error) {
     showLogin(friendlyError(error), true);
@@ -719,6 +899,7 @@ client.auth.getSession().then(async function (result) {
     await confirmAdmin();
     showWorkspace();
     await loadArticles();
+    await loadCategories();
     await loadQuestions();
   } catch (error) { showLogin(friendlyError(error), true); }
 }).catch(function (error) { showLogin(friendlyError(error), true); });
