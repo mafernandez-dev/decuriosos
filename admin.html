@@ -1,192 +1,312 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#FAFAFA" />
-  <title>Administrar artículos — DeCuriosos</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="admin.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Administrar artículos — DeCuriosos</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="admin.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="admin.js" defer></script>
 </head>
 <body class="admin-page">
-  <main class="admin-shell">
-    <header class="admin-topbar">
-      <a class="admin-brand" href="index.html" aria-label="DeCuriosos, volver al sitio">
-        <span class="admin-brand-mark" aria-hidden="true">✳</span>
-        <span>DeCuriosos <small>ADMIN</small></span>
-      </a>
-      <button id="logout-button" class="admin-button admin-button-light" type="button" hidden>Cerrar sesión</button>
-    </header>
+<div class="admin-shell">
 
-    <section id="login-panel" class="admin-login-panel">
+  <!-- LOGIN -->
+  <section id="login-panel" class="admin-login-panel">
+    <div class="admin-login-inner">
+      <div class="admin-brand">
+        <span class="admin-brand-mark"><i data-lucide="sparkles" class="lucide-icon"></i></span>
+        <span>DeCuriosos <small>ADMIN</small></span>
+      </div>
       <p class="admin-eyebrow">Panel privado</p>
       <h1>Inicia sesión</h1>
       <p class="admin-intro">Acceso solo para la cuenta administradora de DeCuriosos.</p>
       <form id="login-form" class="admin-form">
         <label for="login-email">Correo</label>
-        <input id="login-email" type="email" autocomplete="username" required />
+        <input id="login-email" type="email" autocomplete="email" required />
         <label for="login-password">Contraseña</label>
         <input id="login-password" type="password" autocomplete="current-password" required />
-        <button class="admin-button admin-button-primary" type="submit">Entrar</button>
+        <button type="submit" class="admin-button admin-button-primary"><i data-lucide="log-in" class="lucide-icon"></i><span>Entrar</span></button>
+        <p id="login-status" class="admin-status" role="status"></p>
       </form>
-      <p id="login-status" class="admin-status" role="status" aria-live="polite"></p>
-    </section>
+    </div>
+  </section>
 
-    <section id="admin-workspace" class="admin-workspace" hidden>
-      <aside class="admin-list-panel">
-        <div class="admin-list-heading">
-          <div><p class="admin-eyebrow">Contenido</p><h2>Artículos</h2></div>
-          <button id="new-article" class="admin-button admin-button-primary" type="button">Nuevo</button>
+  <!-- WORKSPACE -->
+  <section id="admin-workspace" hidden>
+    <header class="admin-topbar">
+      <div class="admin-brand">
+        <span class="admin-brand-mark"><i data-lucide="sparkles" class="lucide-icon"></i></span>
+        <span>DeCuriosos <small>ADMIN</small></span>
+      </div>
+      <div class="admin-topbar-actions">
+        <button id="theme-toggle" class="admin-icon-btn" title="Cambiar tema" aria-label="Cambiar tema"><i data-lucide="moon" class="lucide-icon"></i></button>
+        <button id="logout-button" class="admin-button admin-button-light admin-logout"><i data-lucide="log-out" class="lucide-icon"></i><span class="admin-logout-text">Cerrar sesión</span></button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <button id="menu-toggle" class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar"><i data-lucide="menu" class="lucide-icon"></i><span>Menú</span></button>
+
+      <aside class="admin-sidebar" id="admin-sidebar">
+        <nav class="admin-nav">
+          <button class="admin-nav-item active" data-view="articles">
+            <span class="admin-nav-icon"><i data-lucide="file-text" class="lucide-icon"></i></span>
+            <span>Artículos</span>
+            <span id="article-count" class="admin-nav-badge">0</span>
+          </button>
+          <button class="admin-nav-item" data-view="questions">
+            <span class="admin-nav-icon"><i data-lucide="message-circle" class="lucide-icon"></i></span>
+            <span>Preguntas</span>
+            <span id="question-count" class="admin-nav-badge admin-nav-badge-warning">0</span>
+          </button>
+          <button class="admin-nav-item" data-view="dashboard">
+            <span class="admin-nav-icon"><i data-lucide="layout-dashboard" class="lucide-icon"></i></span>
+            <span>Dashboard</span>
+          </button>
+        </nav>
+
+        <div class="admin-sidebar-section">
+          <h3 class="admin-sidebar-title">Acciones rápidas</h3>
+          <button id="new-article-btn" class="admin-button admin-button-primary admin-button-block"><i data-lucide="plus" class="lucide-icon"></i><span>Nuevo artículo</span></button>
+          <button id="export-articles-btn" class="admin-button admin-button-light admin-button-block"><i data-lucide="upload" class="lucide-icon"></i><span>Exportar JSON</span></button>
+          <button id="import-articles-btn" class="admin-button admin-button-light admin-button-block"><i data-lucide="download" class="lucide-icon"></i><span>Importar JSON</span></button>
+          <input type="file" id="import-file-input" accept=".json" hidden />
         </div>
-        <p id="article-list-status" class="admin-muted" role="status"></p>
-        <div id="article-list" class="admin-article-list"></div>
-        <section class="admin-moderation-panel" aria-labelledby="community-questions-title">
-          <div class="admin-moderation-heading">
-            <div><p class="admin-eyebrow">Comunidad</p><h3 id="community-questions-title">Preguntas pendientes</h3></div>
-            <button id="reload-community-questions" class="admin-button admin-button-light" type="button">Actualizar</button>
+
+        <div class="admin-sidebar-section admin-shortcuts-section">
+          <h3 class="admin-sidebar-title">Atajos</h3>
+          <div class="admin-shortcuts">
+            <div><kbd>Ctrl</kbd>+<kbd>N</kbd> Nuevo</div>
+            <div><kbd>Ctrl</kbd>+<kbd>S</kbd> Guardar</div>
+            <div><kbd>Ctrl</kbd>+<kbd>P</kbd> Publicar</div>
+            <div><kbd>Esc</kbd> Cancelar</div>
           </div>
-          <p id="community-question-status" class="admin-muted" role="status" aria-live="polite"></p>
-          <div id="community-question-list" class="admin-question-list"></div>
-        </section>
+        </div>
       </aside>
 
-      <section class="admin-editor-panel">
-        <div class="admin-editor-heading">
-          <div><p class="admin-eyebrow">Editor</p><h1 id="editor-title">Nuevo artículo</h1></div>
-          <button id="reload-articles" class="admin-button admin-button-light" type="button">Actualizar lista</button>
+      <main class="admin-main">
+
+        <!-- DASHBOARD -->
+        <div id="dashboard-view" class="admin-view" hidden>
+          <div class="admin-dashboard-header">
+            <h2 class="admin-view-title">Dashboard</h2>
+            <a class="admin-button admin-button-light" href="https://decuriosos.com" target="_blank" rel="noopener noreferrer"><i data-lucide="globe" class="lucide-icon"></i><span>Ver sitio</span></a>
+          </div>
+
+          <div class="admin-stats-grid">
+            <button type="button" class="admin-stat-card" data-jump="articles" data-filter="all">
+              <div class="admin-stat-icon"><i data-lucide="file-text" class="lucide-icon"></i></div>
+              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-articles">0</div><div class="admin-stat-label">Artículos</div></div>
+            </button>
+            <button type="button" class="admin-stat-card" data-jump="articles" data-filter="published">
+              <div class="admin-stat-icon"><i data-lucide="check-circle" class="lucide-icon"></i></div>
+              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-published">0</div><div class="admin-stat-label">Publicados</div></div>
+            </button>
+            <button type="button" class="admin-stat-card" data-jump="articles" data-filter="draft">
+              <div class="admin-stat-icon"><i data-lucide="file-pen" class="lucide-icon"></i></div>
+              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-drafts">0</div><div class="admin-stat-label">Borradores</div></div>
+            </button>
+            <button type="button" class="admin-stat-card" data-jump="questions" data-status="pending">
+              <div class="admin-stat-icon"><i data-lucide="message-circle" class="lucide-icon"></i></div>
+              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-pending">0</div><div class="admin-stat-label">Pendientes</div></div>
+            </button>
+            <button type="button" class="admin-stat-card" data-jump="questions" data-status="approved">
+              <div class="admin-stat-icon"><i data-lucide="badge-check" class="lucide-icon"></i></div>
+              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-approved">0</div><div class="admin-stat-label">Aprobadas</div></div>
+            </button>
+            <button type="button" class="admin-stat-card" data-jump="questions" data-status="rejected">
+              <div class="admin-stat-icon"><i data-lucide="x-circle" class="lucide-icon"></i></div>
+              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-rejected">0</div><div class="admin-stat-label">Rechazadas</div></div>
+            </button>
+            <div class="admin-stat-card">
+              <div class="admin-stat-icon"><i data-lucide="users" class="lucide-icon"></i></div>
+              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-subs">0</div><div class="admin-stat-label">Suscriptores</div></div>
+            </div>
+          </div>
+
+          <div class="admin-dashboard-columns">
+            <div class="admin-dashboard-panel">
+              <h3 class="admin-panel-title">Distribución por categoría</h3>
+              <div id="category-bars" class="admin-category-bars"></div>
+            </div>
+            <div class="admin-dashboard-panel">
+              <h3 class="admin-panel-title">Actividad reciente</h3>
+              <div id="recent-activity-list" class="admin-activity-list"></div>
+            </div>
+          </div>
         </div>
-        <p class="admin-editor-note">Los cambios se guardan en Supabase. Para imágenes nuevas aún tendrás que subir el archivo a la carpeta <code>articles</code> del sitio.</p>
-        <form id="article-form" class="admin-form" hidden>
-          <div class="admin-grid admin-grid-meta">
-            <div class="admin-field admin-field-wide">
-              <label for="article-slug">Identificador del enlace (slug)</label>
-              <input id="article-slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required />
-            </div>
-            <div class="admin-field">
-              <label for="article-category">Categoría</label>
-              <select id="article-category" required>
-                <option value="historia">Historia</option>
-                <option value="animales">Animales</option>
-                <option value="espacio">Espacio</option>
-                <option value="musica">Música</option>
-                <option value="internet">Internet</option>
+
+        <!-- ARTICLES -->
+        <div id="articles-view" class="admin-view active">
+          <div class="admin-view-header">
+            <h2 class="admin-view-title">Artículos</h2>
+            <div class="admin-view-actions">
+              <input type="text" id="article-search" placeholder="Buscar artículos..." class="admin-search-input" />
+              <select id="article-filter" class="admin-select">
+                <option value="all">Todos</option>
+                <option value="published">Publicados</option>
+                <option value="draft">Borradores</option>
               </select>
             </div>
-            <div class="admin-field">
-              <label for="article-status">Estado</label>
-              <select id="article-status"><option value="draft">Borrador</option><option value="published">Publicado</option></select>
+          </div>
+          <div id="article-list" class="admin-article-list"></div>
+          <p id="article-list-status" class="admin-muted"></p>
+        </div>
+
+        <!-- QUESTIONS -->
+        <div id="questions-view" class="admin-view" hidden>
+          <div class="admin-view-header">
+            <h2 class="admin-view-title">Preguntas de la comunidad</h2>
+            <button id="reload-questions-btn" class="admin-button admin-button-light"><i data-lucide="refresh-cw" class="lucide-icon"></i><span>Actualizar</span></button>
+          </div>
+          <div class="admin-question-controls">
+            <select id="question-status-filter" class="admin-select">
+              <option value="pending">Pendientes</option>
+              <option value="approved">Aprobadas</option>
+              <option value="rejected">Rechazadas</option>
+            </select>
+            <input type="text" id="question-search" placeholder="Buscar pregunta…" class="admin-search-input" />
+          </div>
+          <div id="question-list" class="admin-question-list"></div>
+          <p id="question-status" class="admin-status" role="status"></p>
+        </div>
+
+        <!-- EDITOR -->
+        <div id="editor-view" class="admin-view" hidden>
+          <div class="admin-editor-header">
+            <div>
+              <button id="back-to-list-btn" class="admin-button admin-button-ghost"><i data-lucide="arrow-left" class="lucide-icon"></i><span>Volver</span></button>
+              <h2 id="editor-title" class="admin-editor-title">Nuevo artículo</h2>
             </div>
-            <div class="admin-field">
-              <label for="article-minutes">Minutos de lectura</label>
-              <input id="article-minutes" type="number" min="1" max="90" value="5" required />
-            </div>
-            <div class="admin-field">
-              <label for="article-published-at">Fecha de publicación</label>
-              <input id="article-published-at" type="datetime-local" required />
-            </div>
-            <div class="admin-field">
-              <label for="article-filter-tags">Etiquetas de filtro (separadas por coma)</label>
-              <input id="article-filter-tags" placeholder="historia, ciencia" />
-            </div>
-            <div class="admin-field">
-              <label for="article-gradient">Degradado</label>
-              <select id="article-gradient">
-                <option value="g-medieval">Medieval</option><option value="g-gatos">Gatos</option>
-                <option value="g-luna">Luna</option><option value="g-playlist">Playlist</option>
-                <option value="g-egipto">Egipto</option><option value="g-memes">Memes</option>
-              </select>
-            </div>
-            <div class="admin-field admin-emoji-fields">
-              <label for="article-emoji-start">Emojis de portada</label>
-              <div class="admin-inline-inputs"><input id="article-emoji-start" aria-label="Primer emoji" maxlength="8" /><input id="article-emoji-end" aria-label="Segundo emoji" maxlength="8" /></div>
+            <div class="admin-editor-actions">
+              <button id="preview-article-btn" class="admin-button admin-button-light"><i data-lucide="eye" class="lucide-icon"></i><span>Vista previa</span></button>
+              <button id="save-draft-btn" class="admin-button admin-button-light"><i data-lucide="save" class="lucide-icon"></i><span>Borrador</span></button>
+              <button id="publish-article-btn" class="admin-button admin-button-primary"><i data-lucide="rocket" class="lucide-icon"></i><span>Publicar</span></button>
             </div>
           </div>
 
-          <div class="admin-language-section">
-            <p class="admin-eyebrow">Español</p>
-            <div class="admin-grid">
-              <div class="admin-field"><label for="title-es">Título</label><input id="title-es" required /></div>
-              <div class="admin-field"><label for="excerpt-es">Resumen de tarjeta</label><input id="excerpt-es" required /></div>
-              <div class="admin-field admin-field-wide"><label for="hook-es">Gancho del artículo</label><input id="hook-es" required /></div>
-              <div class="admin-field admin-field-wide"><label for="tags-es">Etiquetas visibles (separadas por coma)</label><input id="tags-es" placeholder="Historia, Tecnología" /></div>
-            </div>
-            <label class="admin-rich-label">Contenido</label>
-            <div class="admin-toolbar" data-toolbar="body-es" role="toolbar" aria-label="Formato del contenido en español">
-              <button type="button" data-command="bold" aria-label="Negrita"><strong>B</strong></button>
-              <button type="button" data-command="italic" aria-label="Cursiva"><em>I</em></button>
-              <button type="button" data-command="formatBlock" data-value="H2">Título de sección</button>
-              <button type="button" data-command="insertUnorderedList">Lista</button>
-              <button type="button" data-command="createLink">Enlace</button>
-            </div>
-            <div id="body-es" class="admin-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Contenido en español"></div>
+          <div id="editor-empty" class="admin-empty-state">
+            <div class="admin-empty-icon"><i data-lucide="file-pen" class="lucide-icon"></i></div>
+            <p>Elige un artículo o crea uno nuevo.</p>
           </div>
 
-          <div class="admin-language-section">
-            <p class="admin-eyebrow">English</p>
-            <div class="admin-grid">
-              <div class="admin-field"><label for="title-en">Title</label><input id="title-en" required /></div>
-              <div class="admin-field"><label for="excerpt-en">Card summary</label><input id="excerpt-en" required /></div>
-              <div class="admin-field admin-field-wide"><label for="hook-en">Article hook</label><input id="hook-en" required /></div>
-              <div class="admin-field admin-field-wide"><label for="tags-en">Visible tags (comma separated)</label><input id="tags-en" placeholder="History, Technology" /></div>
+          <form id="article-form" class="admin-form" hidden>
+            <div class="admin-form-grid">
+              <div class="admin-form-field"><label for="article-slug">Identificador del enlace (slug)</label><input id="article-slug" type="text" placeholder="mi-articulo-nuevo" /></div>
+              <div class="admin-form-field"><label for="article-category">Categoría</label>
+                <select id="article-category"><option value="historia">Historia</option><option value="animales">Animales</option><option value="espacio">Espacio</option><option value="musica">Música</option><option value="internet">Internet</option></select>
+              </div>
+              <div class="admin-form-field"><label for="article-status">Estado</label>
+                <select id="article-status"><option value="draft">Borrador</option><option value="published">Publicado</option></select>
+              </div>
+              <div class="admin-form-field"><label for="article-minutes">Minutos de lectura</label><input id="article-minutes" type="number" min="1" value="5" /></div>
+              <div class="admin-form-field"><label for="article-published-at">Fecha de publicación</label><input id="article-published-at" type="datetime-local" /></div>
+              <div class="admin-form-field"><label for="article-filter-tags">Etiquetas de filtro (separadas por coma)</label><input id="article-filter-tags" type="text" placeholder="historia, tecnologia" /></div>
+              <div class="admin-form-field"><label for="article-gradient">Degradado</label>
+                <select id="article-gradient"><option value="g-medieval">Medieval</option><option value="g-gatos">Gatos</option><option value="g-luna">Luna</option><option value="g-playlist">Playlist</option><option value="g-egipto">Egipto</option><option value="g-memes">Memes</option></select>
+              </div>
+              <div class="admin-form-field admin-form-field-wide"><label>Emojis de portada</label>
+                <div class="admin-inline-inputs"><input id="article-emoji-start" type="text" placeholder="📱" maxlength="2" /><input id="article-emoji-end" type="text" placeholder="🏰" maxlength="2" /></div>
+              </div>
             </div>
-            <label class="admin-rich-label">Content</label>
-            <div class="admin-toolbar" data-toolbar="body-en" role="toolbar" aria-label="English content formatting">
-              <button type="button" data-command="bold" aria-label="Bold"><strong>B</strong></button>
-              <button type="button" data-command="italic" aria-label="Italic"><em>I</em></button>
-              <button type="button" data-command="formatBlock" data-value="H2">Section heading</button>
-              <button type="button" data-command="insertUnorderedList">List</button>
-              <button type="button" data-command="createLink">Link</button>
+
+            <div class="admin-language-section">
+              <h3 class="admin-eyebrow">Español</h3>
+              <div class="admin-form-field"><label for="title-es">Título</label><input id="title-es" type="text" /></div>
+              <div class="admin-form-field"><label for="excerpt-es">Resumen de tarjeta</label><textarea id="excerpt-es" rows="2"></textarea></div>
+              <div class="admin-form-field"><label for="hook-es">Gancho del artículo</label><textarea id="hook-es" rows="2"></textarea></div>
+              <div class="admin-form-field"><label for="tags-es">Etiquetas visibles (separadas por coma)</label><input id="tags-es" type="text" placeholder="Historia, Tecnología" /></div>
+              <div class="admin-form-field">
+                <label>Contenido</label>
+                <div class="admin-toolbar" data-toolbar="body-es">
+                  <button type="button" data-command="bold" title="Negrita"><i data-lucide="bold" class="lucide-icon"></i></button>
+                  <button type="button" data-command="italic" title="Cursiva"><i data-lucide="italic" class="lucide-icon"></i></button>
+                  <button type="button" data-command="underline" title="Subrayado"><i data-lucide="underline" class="lucide-icon"></i></button>
+                  <button type="button" data-command="insertUnorderedList" title="Lista"><i data-lucide="list" class="lucide-icon"></i></button>
+                  <button type="button" data-command="insertOrderedList" title="Lista numerada"><i data-lucide="list-ordered" class="lucide-icon"></i></button>
+                  <button type="button" data-command="createLink" title="Enlace"><i data-lucide="link" class="lucide-icon"></i></button>
+                  <button type="button" data-command="insertLab" data-type="fact" title="Dato incómodo"><i data-lucide="info" class="lucide-icon"></i><span>Dato</span></button>
+                  <button type="button" data-command="insertLab" data-type="verdict" title="Veredicto"><i data-lucide="scale" class="lucide-icon"></i><span>Veredicto</span></button>
+                  <button type="button" data-command="formatBlock" data-value="p" title="Párrafo"><i data-lucide="pilcrow" class="lucide-icon"></i></button>
+                  <button type="button" data-command="formatBlock" data-value="h2" title="Título H2"><i data-lucide="heading-2" class="lucide-icon"></i></button>
+                  <button type="button" data-command="formatBlock" data-value="h3" title="Título H3"><i data-lucide="heading-3" class="lucide-icon"></i></button>
+                </div>
+                <div id="body-es" class="admin-rich-editor" contenteditable="true"></div>
+              </div>
             </div>
-            <div id="body-en" class="admin-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Content in English"></div>
-          </div>
 
-          <div class="admin-actions">
-            <p id="save-status" class="admin-status" role="status" aria-live="polite"></p>
-            <button class="admin-button admin-button-primary" type="submit">Guardar artículo</button>
-          </div>
-        </form>
-        <div id="editor-empty" class="admin-empty-state">Elige un artículo o crea uno nuevo.</div>
-      </section>
-    </section>
-  </main>
+            <div class="admin-language-section">
+              <h3 class="admin-eyebrow">English</h3>
+              <div class="admin-form-field"><label for="title-en">Title</label><input id="title-en" type="text" /></div>
+              <div class="admin-form-field"><label for="excerpt-en">Card summary</label><textarea id="excerpt-en" rows="2"></textarea></div>
+              <div class="admin-form-field"><label for="hook-en">Article hook</label><textarea id="hook-en" rows="2"></textarea></div>
+              <div class="admin-form-field"><label for="tags-en">Visible tags (comma separated)</label><input id="tags-en" type="text" placeholder="History, Technology" /></div>
+              <div class="admin-form-field">
+                <label>Content</label>
+                <div class="admin-toolbar" data-toolbar="body-en">
+                  <button type="button" data-command="bold" title="Bold"><i data-lucide="bold" class="lucide-icon"></i></button>
+                  <button type="button" data-command="italic" title="Italic"><i data-lucide="italic" class="lucide-icon"></i></button>
+                  <button type="button" data-command="underline" title="Underline"><i data-lucide="underline" class="lucide-icon"></i></button>
+                  <button type="button" data-command="insertUnorderedList" title="List"><i data-lucide="list" class="lucide-icon"></i></button>
+                  <button type="button" data-command="insertOrderedList" title="Ordered list"><i data-lucide="list-ordered" class="lucide-icon"></i></button>
+                  <button type="button" data-command="createLink" title="Link"><i data-lucide="link" class="lucide-icon"></i></button>
+                  <button type="button" data-command="insertLab" data-type="fact" title="Uncomfortable fact"><i data-lucide="info" class="lucide-icon"></i><span>Fact</span></button>
+                  <button type="button" data-command="insertLab" data-type="verdict" title="Verdict"><i data-lucide="scale" class="lucide-icon"></i><span>Verdict</span></button>
+                  <button type="button" data-command="formatBlock" data-value="p" title="Paragraph"><i data-lucide="pilcrow" class="lucide-icon"></i></button>
+                  <button type="button" data-command="formatBlock" data-value="h2" title="Heading 2"><i data-lucide="heading-2" class="lucide-icon"></i></button>
+                  <button type="button" data-command="formatBlock" data-value="h3" title="Heading 3"><i data-lucide="heading-3" class="lucide-icon"></i></button>
+                </div>
+                <div id="body-en" class="admin-rich-editor" contenteditable="true"></div>
+              </div>
+            </div>
 
-  <script>
-    (function () {
-      function loadConfig() {
-        return new Promise(function (resolve) {
-          var script = document.createElement('script');
-          script.src = 'config.js?admin=' + Date.now();
-          script.onload = resolve;
-          script.onerror = function () {
-            window.supabaseConfigLoadFailed = true;
-            resolve();
-          };
-          document.head.appendChild(script);
-        });
-      }
-      function loadSdk(url) {
-        return new Promise(function (resolve, reject) {
-          var script = document.createElement('script');
-          script.src = url;
-          script.onload = function () {
-            if (window.supabase && window.supabase.createClient) resolve();
-            else reject(new Error('Supabase SDK global missing'));
-          };
-          script.onerror = reject;
-          document.head.appendChild(script);
-        });
-      }
-      loadConfig()
-        .then(function () { return loadSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); })
-        .catch(function () { return loadSdk('https://unpkg.com/@supabase/supabase-js@2'); })
-        .catch(function () { window.supabaseSdkLoadFailed = true; })
-        .then(function () {
-          var app = document.createElement('script');
-          app.src = 'admin.js';
-          document.body.appendChild(app);
-        });
-    })();
-  </script>
+            <div class="admin-form-actions">
+              <p id="save-status" class="admin-status" role="status"></p>
+              <button type="submit" class="admin-button admin-button-primary"><i data-lucide="save" class="lucide-icon"></i><span>Guardar artículo</span></button>
+            </div>
+          </form>
+        </div>
+
+      </main>
+    </div>
+
+        <!-- TABBAR MÓVIL -->
+    <nav class="admin-tabbar" aria-label="Navegación principal">
+      <button type="button" class="admin-tab active" data-view="articles" aria-label="Artículos">
+        <i data-lucide="file-text" class="lucide-icon"></i>
+        <span>Artículos</span>
+        <span id="tab-articles-count" class="admin-tab-badge">0</span>
+      </button>
+      <button type="button" class="admin-tab" data-view="questions" aria-label="Preguntas">
+        <i data-lucide="message-circle" class="lucide-icon"></i>
+        <span>Preguntas</span>
+        <span id="tab-questions-count" class="admin-tab-badge admin-tab-badge-warning">0</span>
+      </button>
+      <button type="button" class="admin-tab" data-view="dashboard" aria-label="Dashboard">
+        <i data-lucide="layout-dashboard" class="lucide-icon"></i>
+        <span>Dashboard</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- PREVIEW MODAL -->
+  <div id="preview-modal" class="admin-modal" hidden>
+    <div class="admin-modal-content">
+      <div class="admin-modal-header">
+        <h3>Vista previa</h3>
+        <button id="close-preview-btn" class="admin-icon-btn" aria-label="Cerrar"><i data-lucide="x" class="lucide-icon"></i></button>
+      </div>
+      <div id="preview-content" class="admin-preview-content"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="admin-toast" hidden><span id="toast-message"></span></div>
+
+</div>
 </body>
 </html>
