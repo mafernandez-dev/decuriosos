@@ -5,6 +5,7 @@
    ========================================================= */
 
 :root{
+ color-scheme: light;
   --bg:#FAFAFA; --surface:#FCFCFD; --surface-2:#F5F3FF;
   --ink:#111111; --ink-2:#3F3F46; --muted:#6B7280; --faint:#71717A;
   --line:#E4E4E7; --line-soft:#EDE9FE;
@@ -656,6 +657,13 @@ section{scroll-margin-top:80px}
 html{scroll-behavior:auto}
 *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 .reveal{opacity:1!important;transform:none!important}
+}
+
+/* Evitar que el dark-mode forzado del navegador pinte cajas blancas tras los PNG */
+@media (prefers-color-scheme: dark){
+  .sticker,.sticker-art,.card-media img,.featured-media img,.post-cover-wrap img,
+  .rank-art,.media-fallback{background:transparent!important}
+  .card-media,.featured-media,.post-cover-wrap,.media-fallback{background:var(--violet-faint)!important}
 }
 
 /* ============ STICKY DEL ÍNDICE (REGLA FINAL) ============
