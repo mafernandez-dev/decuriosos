@@ -604,6 +604,18 @@ document.querySelectorAll('.admin-tab').forEach(function (tab) {
   });
 });
 
+// Navegación del sidebar (escritorio)
+document.querySelectorAll('.admin-nav-item').forEach(function (item) {
+  item.addEventListener('click', function () {
+    var v = item.getAttribute('data-view');
+    if (v) switchView(v);
+    if (sidebarEl && sidebarEl.classList.contains('is-open')) {
+      sidebarEl.classList.remove('is-open');
+      setMenuIcon(false);
+    }
+  });
+});
+
 function bindToolbar() {
   document.querySelectorAll('.admin-toolbar').forEach(function (toolbar) {
     toolbar.addEventListener('mousedown', function (event) { event.preventDefault(); });
