@@ -102,9 +102,9 @@ window.QPS_I18N = {
        },
       community: { title: 'What the community says', sub: 'Real people reading unreal things.' },
       pricing: {
-        title: 'Choose your chaos level',
-        sub: 'The main reading will always be free. Optional support keeps the lab alive.'
-      },
+       title: 'Support the lab, request your own chaos',
+       sub: 'Reading stays free forever. Support with $99 MXN and we research and publish your “what if…?” with your name in the credits.'
+       },
       faq: { title: 'Frequently asked questions', sub: 'The serious doubts about a not-so-serious project.' },
       cta: {
         badge: 'Weekly newsletter',
@@ -121,6 +121,7 @@ window.QPS_I18N = {
        privacy: 'Privacy', cookies: 'Cookies', terms: 'Terms', contact: 'Contact',
        tagline: 'Where curiosity has no limits.',
        rights: '© {y} DeCuriosos. All multiverses reserved.',
+       thanks: 'Thanks',
        made: 'Made with curiosity, caffeine and dangerous questions.'
       },
       reader: {
@@ -129,6 +130,27 @@ window.QPS_I18N = {
         back: 'Back to the front page',
         related: 'Keep exploring the chaos'
       },
+      support: {
+  credit: 'This article was requested by {name}. Thanks for funding the chaos.',
+  creditA11y: 'Article requested by a patron',
+  cta: '🧪 Request an article — $99 MXN',
+  ctaSecondary: '☕ Buy a coffee, no request',
+  footnote: 'Already supported? Your name goes on the article and on the',
+  footnoteLink: 'wall of thanks',
+  priceNote: 'One-time payment per request · via Ko-fi',
+  stepsTitle: 'How it works',
+  rulesTitle: 'Lab rules'
+},
+thanks: {
+  metaTitle: 'Wall of thanks — DeCuriosos',
+  metaDesc: 'The people who funded the chaos: every requested article carries their name in the credits.',
+  badge: 'Patrons of chaos',
+  title: 'Wall of thanks',
+  sub: 'Every name on this wall funded a thought experiment. If yours isn’t here yet, you know where the button lives.',
+  empty: 'No patrons on the wall yet. The first name here gets eternal glory (and an article with their signature).',
+  credit: 'Requested by',
+  back: '← Back to the front page'
+},
       post: {
         toc: 'In this experiment',
         prev: 'Previous',
@@ -213,15 +235,24 @@ copied: 'Link copied. Let the chaos spread.',
         { id: 'mau', role: 'Collects useless theories', quote: '“It’s the only place where ‘history’ and ‘absurd’ are the same category.”' },
         { id: 'sofi', role: 'Expert at stylish procrastination', quote: '“Perfect for reading while the coffee heats up and the Wi-Fi goes down.”' }
       ],
-      plans: [
-             { id: 'curious', name: 'Curious Mode', note: 'forever', price: 'Free', period: '', features: ['All public scenarios', 'One weekly chaos by email', 'Open mailbox: your question is sent for review', 'Responsible advertising'], cta: 'Start free' },
-             { id: 'mecenas', badge: 'Recommended', name: 'Patron of Chaos', note: 'optional support', price: '$1.24', period: ' USD/mo', features: ['Everything in Curious Mode', 'Early access to episodes', 'Your question jumps to the front of the queue'], cta: 'Support coming soon' },
-        { id: 'deity', name: 'Deity of the Multiverse', note: 'legend tier', price: '$2.49', period: ' USD/mo', features: ['Everything above', 'Vote on upcoming questions', 'Ridiculously exclusive digital stickers'], cta: 'Become a deity' }
-      ],
+      support: {
+  title: 'Your question, published with your signature',
+  text: 'For $99 MXN we research, write and publish your “what if…?” in the lab’s absurd-documented style. Your name appears on the article and on the wall of thanks.',
+  steps: [
+    { id: 'pay', title: 'Support and write your question', text: 'Open Ko-fi, make your $99 MXN support and write your “what if…?” in the message field.' },
+    { id: 'review', title: 'We review within 48 h', text: 'If it fits the lab, we confirm by email. If it doesn’t, you get a 100% refund.' },
+    { id: 'publish', title: 'We publish with your name', text: 'In 2–4 weeks the article is live with the credit: “requested by you”.' }
+  ],
+  rules: [
+    'We don’t accept: partisan politics, adult content, defamation, or medical/legal advice.',
+    'If your request doesn’t fit, we refund 100% with no awkward questions.',
+    'Style, verdict and final content decisions belong to the lab; the topic is yours.'
+  ]
+},
       faq: [
         { id: 'science', q: 'Is this real science?', a: 'Not exactly. We use logic, data and real context as ingredients, but the main goal is to laugh, imagine and share.' },
         { id: 'propose', q: 'Can I propose a question?', a: 'Yes: the Chaos mailbox is open. Write your “what if…?” and it will be sent to the lab for review. If approved, it will appear in the public queue.' },
-        { id: 'funding', q: 'How is the project funded?', a: 'With Google AdSense and future optional support. The priority is that the experience never becomes invasive or ruins the reading.' },
+        { id: 'funding', q: 'How is the project funded?', a: 'With Google AdSense and optional support via Ko-fi: for $99 MXN you can request an article with your name in the credits. The priority is that the experience never becomes invasive or ruins the reading.' },
         { id: 'cadence', q: 'How often do you publish?', a: 'The healthy goal is at least one scenario per week. More chaos might be better, but we also need to sleep.' },
         { id: 'share', q: 'Can I share the articles?', a: 'Please do. Every article has a share button with a direct link. The only rule: if you win an absurd argument, mention the source.' }
          ],

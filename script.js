@@ -21,7 +21,7 @@
   var BODY = document.body;
   var PAGE = BODY.getAttribute('data-page') || 'home';
   var ROOT = BODY.getAttribute('data-root') || '.';
-  var isHome = PAGE === 'home', isArchive = PAGE === 'archive', isArticle = PAGE === 'article', isLegal = PAGE === 'legal';
+  var isHome = PAGE === 'home', isArchive = PAGE === 'archive', isArticle = PAGE === 'article', isLegal = PAGE === 'legal', isThanks = PAGE === 'thanks';
 function legalPage() { var m = location.search.match(/[?&]page=([\w-]+)/); return m ? m[1] : 'privacidad'; }
 var LEGAL_PAGE = isLegal ? legalPage() : '';
 
@@ -46,6 +46,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
   var imgUrl = function (slug) { return ROOT + '/' + IMG_BASE + '/' + slug + '.' + IMG_EXT; };
   var homeUrl = function (hash) { return ROOT + '/index.html' + (hash || ''); };
   var archiveUrl = function () { return ROOT + '/articulos.html'; };
+  var thanksUrl = function () { return ROOT + '/agradecimientos.html'; };
   var legalUrl = function (p) { return ROOT + '/legal.html?page=' + p; };
 
   function featuredCount() { var n = parseInt(CFG.content.featuredCount, 10); return isNaN(n) ? 3 : n; }
@@ -89,7 +90,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
     if (!sb.enabled || !sb.url || !sb.publishableKey || !window.fetch) return;
     try {
       var endpoint = new URL('/rest/v1/articles', sb.url);
-      endpoint.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,content_es,content_en');
+      endpoint.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,requested_by,content_es,content_en');
       endpoint.searchParams.set('status', 'eq.published');
       endpoint.searchParams.set('published_at', 'lte.' + new Date().toISOString());
       endpoint.searchParams.set('order', 'published_at.desc');
@@ -111,6 +112,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
           e2: row.emoji_end || '',
           minutes: row.minutes || 5,
           date: row.published_at.slice(0, 10),
+          req: row.requested_by || '',
           es: row.content_es || {}
         };
       });
@@ -249,6 +251,7 @@ function catLabel(k) {
     '<nav class="footer-nav" aria-label="Explorar">' +
     '<a class="footer-link" href="' + homeUrl('#escenarios') + '" data-i18n="nav.scenarios"></a>' +
     '<a class="footer-link" href="' + archiveUrl() + '" data-i18n="archive.navArchive"></a>' +
+    '<a class="footer-link" href="' + thanksUrl() + '" data-i18n="footer.thanks"></a>' +
     '<a class="footer-link" href="' + homeUrl('#faq') + '" data-i18n="nav.faq"></a>' +
     '</nav>' +
     '<div class="footer-social">' +
@@ -272,11 +275,11 @@ function catLabel(k) {
   function applyStatic() {
     document.documentElement.lang = lang;
     var v = CURRENT ? articleView(CURRENT) : null;
-    var title = v ? v.title + ' — ' + CFG.brand.name : t(isArchive ? 'archive.metaTitle' : 'meta.title');
-    var desc = v ? v.excerpt : t(isArchive ? 'archive.metaDesc' : 'meta.description');
+    var title = v ? v.title + ' — ' + CFG.brand.name : t(isArchive ? 'archive.metaTitle' : (isThanks ? 'thanks.metaTitle' : 'meta.title'));
+    var desc = v ? v.excerpt : t(isArchive ? 'archive.metaDesc' : (isThanks ? 'thanks.metaDesc' : 'meta.description'));
     var url = CFG.brand.domain + (isArticle
-      ? '/' + POST_PAGE + (SLUG ? '?slug=' + SLUG : '')
-      : (isArchive ? '/articulos.html' : '/'));
+     ? '/' + POST_PAGE + (SLUG ? '?slug=' + SLUG : '')
+     : (isArchive ? '/articulos.html' : (isThanks ? '/agradecimientos.html' : '/')));
     if (isLegal) {
       var L0 = content().legal || {};
       var pg0 = (L0.pages || {})[LEGAL_PAGE];
@@ -417,13 +420,51 @@ function catLabel(k) {
         '<figcaption><svg class="avatar" viewBox="0 0 48 48" role="img" aria-label="' + esc(x.name) + '"><rect width="48" height="48" rx="16" fill="' + x.avatarBg + '"/><text x="24" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="' + x.avatarFg + '">' + esc(x.initials) + '</text></svg>' +
         '<div><p class="name">' + esc(x.name) + '</p><p class="role">' + esc(x.role) + '</p></div></figcaption></figure>';
     }).join(''); }
-  function renderPlans() { var m = $('plans-mount'); if (!m) return;
-    m.innerHTML = content().plans.map(function (p) {
-      return '<article class="plan reveal' + (p.featured ? ' featured' : '') + '">' + (p.badge ? '<p class="plan-badge">' + esc(p.badge) + '</p>' : '') +
-        '<h3>' + esc(p.name) + '</h3><p class="plan-price">' + esc(p.price) + (p.period ? '<small>' + esc(p.period) + '</small>' : '') + '</p>' +
-        '<p class="plan-note">' + esc(p.note) + '</p><ul>' + p.features.map(function (f) { return '<li><span class="check" aria-hidden="true">✓</span>' + esc(f) + '</li>'; }).join('') + '</ul>' +
-        '<a class="btn ' + p.ctaStyle + ' btn-block" href="' + p.target + '">' + esc(p.cta) + '</a></article>';
-    }).join(''); }
+function renderSupport() {
+  var m = $('plans-mount'); if (!m) return;
+  var s = content().support || {};
+  var kofi = (CFG.support && CFG.support.kofi) || '#';
+  m.className = 'support-wrap';
+  m.innerHTML =
+    '<article class="support-banner reveal">' +
+      '<div class="support-copy">' +
+        '<h3>' + esc(s.title || '') + '</h3>' +
+        '<p>' + esc(s.text || '') + '</p>' +
+        '<p class="support-steps-title">' + esc(t('support.stepsTitle')) + '</p>' +
+        '<ol class="support-steps">' + (s.steps || []).map(function (st, i) {
+          return '<li><span class="support-step-num" aria-hidden="true">' + (i + 1) + '</span><div><strong>' + esc(st.title) + '</strong><p>' + esc(st.text) + '</p></div></li>';
+        }).join('') + '</ol>' +
+        '<p class="support-steps-title">' + esc(t('support.rulesTitle')) + '</p>' +
+        '<ul class="support-rules">' + (s.rules || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
+        '<div class="support-ctas">' +
+          '<a class="btn btn-primary" href="' + esc(kofi) + '" target="_blank" rel="noopener noreferrer">' + esc(t('support.cta')) + '</a>' +
+          '<a class="btn btn-ghost" href="' + esc(kofi) + '" target="_blank" rel="noopener noreferrer">' + esc(t('support.ctaSecondary')) + '</a>' +
+        '</div>' +
+        '<p class="support-foot">' + esc(t('support.footnote')) + ' <a href="' + thanksUrl() + '">' + esc(t('support.footnoteLink')) + '</a> · ' + esc(t('support.priceNote')) + '</p>' +
+      '</div>' +
+    '</article>';
+}
+function creditHtml(a) {
+  if (!a || !a.req) return '';
+  return '<aside class="post-credit" aria-label="' + esc(t('support.creditA11y')) + '">🙏 ' + esc(t('support.credit', { name: a.req })) + '</aside>';
+}
+function renderThanks() {
+  var m = $('thanks-mount'); if (!m) return;
+  var list = ART.filter(function (a) { return a.req; }).sort(function (x, y) { return x.date < y.date ? 1 : -1; });
+  if (!list.length) {
+    m.innerHTML = '<div class="empty-state"><strong>🙏</strong><p>' + esc(t('thanks.empty')) + '</p></div>';
+    return;
+  }
+  m.innerHTML = '<div class="thanks-grid">' + list.map(function (a) {
+    var v = articleView(a);
+    return '<article class="thanks-card reveal">' +
+      '<p class="thanks-credit">' + esc(t('thanks.credit')) + '</p>' +
+      '<p class="thanks-name">' + esc(a.req) + '</p>' +
+      '<a class="thanks-link" href="' + postUrl(a.slug) + '">' + esc(v.title) + '</a>' +
+      '<span class="thanks-date">' + esc(fmtDate(a.date)) + '</span>' +
+      '</article>';
+  }).join('') + '</div>';
+}
   function renderFaq() { var m = $('faq-mount'); if (!m) return;
     m.innerHTML = content().faq.map(function (f, i) {
       return '<div class="faq-item reveal"><h3><button class="faq-toggle" type="button" aria-expanded="false" aria-controls="faq-p' + i + '" id="faq-b' + i + '"><span class="q">' + esc(f.q) + '</span><span class="faq-icon" aria-hidden="true">+</span></button></h3>' +
@@ -588,6 +629,7 @@ function renderChips() {
       '<div class="container post-layout">' +
       '<aside class="post-aside"><div><p class="toc-title">' + esc(t('post.toc')) + '</p><nav class="toc-list" id="toc-list" aria-label="' + esc(t('post.toc')) + '"></nav></div></aside>' +
       '<div class="post-body article-content" id="article-body">' + v.body + '</div>' +
+       creditHtml(CURRENT) +
       '</div>' +
       '<nav class="container post-nav" aria-label="' + esc(t('post.prev')) + ' / ' + esc(t('post.next')) + '">' +
       '<a class="post-nav-link" href="' + postUrl(prev.slug) + '"><span>← ' + esc(t('post.prev')) + '</span><strong>' + esc(articleView(prev).title) + '</strong></a>' +
@@ -1069,10 +1111,11 @@ if (q) toggleVote(q);
   function renderAll() {
     applyTheme();
     renderStats(); renderTrust(); renderPain(); renderBento(); renderSteps();
-    renderTestimonials(); renderPlans(); renderFaq(); renderAds(); renderFeatured(); renderMoreRow();
+    renderTestimonials(); renderSupport(); renderFaq(); renderAds(); renderFeatured(); renderMoreRow();
     renderChips(); renderCards();
     if (isArticle) renderArticle();
     if (isLegal) renderLegal();
+    if (isThanks) renderThanks();
     renderStickers();
     applyStatic();
     if (questions) { renderQueue(); renderRanking(); refreshQuestionLimit(); }

@@ -120,7 +120,7 @@ window.QPS_CONFIG = {
       cloudVoteError: 'No se pudo guardar tu voto. Intenta de nuevo.'
     },
     community: { title: 'Lo que dice la comunidad', sub: 'Personas reales leyendo cosas irreales.' },
-    pricing: { title: 'Elige tu nivel de caos', sub: 'La lectura principal seguirá siendo gratuita. El apoyo opcional ayuda a mantener el laboratorio vivo.' },
+    pricing: { title: 'Apoya al laboratorio, pide tu propio caos', sub: 'La lectura seguirá siendo gratuita para siempre. Si apoyas con $99 MXN, investigamos y publicamos tu “¿qué pasaría si…?” con tu nombre en los créditos.' },
     faq: { title: 'Preguntas frecuentes', sub: 'Las dudas serias sobre un proyecto poco serio.' },
     cta: {
       badge: 'Newsletter semanal', title: 'Recibe una pregunta ridícula cada semana',
@@ -135,9 +135,31 @@ window.QPS_CONFIG = {
       tagline: 'Donde la curiosidad no tiene límites.',
       privacy: 'Privacidad', cookies: 'Cookies', terms: 'Términos', contact: 'Contacto',
       rights: '© {y} DeCuriosos. Todos los multiversos reservados.',
+      thanks: 'Agradecimientos',
       made: 'Hecho con curiosidad, cafeína y preguntas peligrosas.'
     },
     reader: { share: 'Compartir', random: '🎲 Otro al azar', back: 'Volver a la portada', related: 'Sigue explorando el caos' },
+    support: {
+  credit: 'Este artículo fue solicitado por {name}. Gracias por financiar el caos.',
+  creditA11y: 'Artículo solicitado por un mecenas',
+  cta: '🧪 Solicitar un artículo — $99 MXN',
+  ctaSecondary: '☕ Invitar un café sin solicitud',
+  footnote: '¿Ya apoyaste? Tu nombre aparece en el artículo y en el',
+  footnoteLink: 'muro de agradecimientos',
+  priceNote: 'Pago único por solicitud · vía Ko-fi',
+  stepsTitle: 'Cómo funciona',
+  rulesTitle: 'Reglas del laboratorio'
+},
+thanks: {
+  metaTitle: 'Muro de agradecimientos — DeCuriosos',
+  metaDesc: 'Las personas que financiaron el caos: cada artículo solicitado lleva su nombre en los créditos.',
+  badge: 'Mecenas del caos',
+  title: 'Muro de agradecimientos',
+  sub: 'Cada nombre de este muro financió un experimento mental. Si el tuyo aún no está, ya sabes dónde vive el botón.',
+  empty: 'Aún no hay mecenas en el muro. El primer nombre que aparezca aquí tendrá gloria eterna (y un artículo con su firma).',
+  credit: 'Solicitó',
+  back: '← Volver a la portada'
+},
     post: { toc: 'En este experimento', prev: 'Anterior', next: 'Siguiente', all: 'Ver todos los artículos' },
     archive: {
       metaTitle: 'Más artículos — DeCuriosos',
@@ -203,21 +225,24 @@ window.QPS_CONFIG = {
       { id: 'mau', name: 'Mau V.', initials: 'MV', avatarBg: '#CFFAFE', avatarFg: '#0E7490', role: 'Colecciona teorías inútiles', quote: '“Es el único lugar donde ‘historia’ y ‘absurdo’ son la misma categoría.”' },
       { id: 'sofi', name: 'Sofi C.', initials: 'SC', avatarBg: '#FBCFE8', avatarFg: '#BE185D', role: 'Experta en procrastinar con estilo', quote: '“Perfecto para leer mientras se calienta el café y se cae el Wi-Fi.”' }
     ],
-    plans: [
-      { id: 'curious', featured: false, badge: '', name: 'Modo Curioso', price: 'Gratis', period: '', note: 'para siempre',
-        features: ['Todos los escenarios públicos', 'Un caos semanal por email', 'Buzón abierto: tu pregunta se envía a revisión', 'Publicidad responsable'],
-        cta: 'Empezar gratis', ctaStyle: 'btn-light', target: '#suscripcion' },
-      { id: 'mecenas', featured: true, badge: 'Recomendado', name: 'Mecenas del Caos', price: '$24.79', period: ' MXN/mes', note: 'apoyo opcional',
-        features: ['Todo lo del Modo Curioso', 'Acceso anticipado a episodios', 'Tu pregunta pasa al frente de la cola'],
-        cta: 'Apoyar próximamente', ctaStyle: 'btn-primary', target: '#suscripcion' },
-      { id: 'deity', featured: false, badge: '', name: 'Deidad del Multiverso', price: '$49.79', period: ' MXN/mes', note: 'nivel leyenda',
-        features: ['Todo lo anterior', 'Votas próximas preguntas', 'Stickers digitales ridículamente exclusivos'],
-        cta: 'Ser deidad', ctaStyle: 'btn-light', target: '#suscripcion' }
-    ],
+    support: {
+  title: 'Tu pregunta, publicada con tu firma',
+  text: 'Por $99 MXN investigamos, escribimos y publicamos tu “¿qué pasaría si…?” con el estilo absurdo-documentado del laboratorio. Tu nombre aparece en el artículo y en el muro de agradecimientos.',
+  steps: [
+    { id: 'pay', title: 'Apoya y escribe tu pregunta', text: 'Entra a Ko-fi, haz tu apoyo de $99 MXN y en el mensaje escribe tu “¿qué pasaría si…?”.' },
+    { id: 'review', title: 'Revisamos en 48 h', text: 'Si encaja con el laboratorio, te confirmamos por correo. Si no encaja, te devolvemos el 100%.' },
+    { id: 'publish', title: 'Publicamos con tu nombre', text: 'En 2–4 semanas el artículo está en portada con el crédito: “solicitado por ti”.' }
+  ],
+  rules: [
+    'No aceptamos: política partidista, contenido adulto, difamación ni asesoría médica o legal.',
+    'Si tu solicitud no encaja, devolvemos el 100% del apoyo sin preguntas incómodas.',
+    'El estilo, el veredicto y la decisión final del contenido son del laboratorio; el tema es tuyo.'
+  ]
+},
     faq: [
       { id: 'science', q: '¿Esto es ciencia real?', a: 'No exactamente. Usamos lógica, datos y contexto real como ingredientes, pero el objetivo principal es reír, imaginar y compartir.' },
       { id: 'propose', q: '¿Puedo proponer una pregunta?', a: 'Sí: el Buzón de caos está abierto. Escribe tu “¿qué pasaría si…?” y se enviará al laboratorio para revisión. Si se aprueba, aparecerá en la cola comunitaria.' },
-      { id: 'funding', q: '¿Cómo se financia el proyecto?', a: 'Con Google AdSense y futuros apoyos opcionales. La prioridad es que la experiencia no se vuelva invasiva ni arruine la lectura.' },
+      { id: 'funding', q: '¿Cómo se financia el proyecto?', a: 'Con Google AdSense y apoyos opcionales vía Ko-fi: por $99 MXN puedes solicitar un artículo con tu nombre en los créditos. La prioridad es que la experiencia no se vuelva invasiva ni arruine la lectura.' },
       { id: 'cadence', q: '¿Cada cuánto publican?', a: 'La meta saludable es publicar al menos un escenario por semana. Más caos puede ser mejor, pero también necesitamos dormir.' },
       { id: 'share', q: '¿Puedo compartir los artículos?', a: 'Por favor. Cada artículo tiene un botón de compartir con enlace directo. La única regla: si ganas una discusión absurda, menciona la fuente.' }
     ],
@@ -287,6 +312,11 @@ window.QPS_CONFIG = {
        y reservado hasta que actives AdSense. */
     adsense: { enabled: false, client: '', slots: { top: '', infeed: '' } }
   },
+  /* Ko-fi: cambia estas URL cuando crees tu página de Ko-fi. */
+support: {
+  kofi: 'https://ko-fi.com/decuriosos',
+  price: '$99 MXN'
+},
   /* Clave publicable: puede estar en el navegador. Nunca poner aquí sb_secret_. */
   supabase: {
     enabled: true,

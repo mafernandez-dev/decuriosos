@@ -574,6 +574,7 @@ function selectArticle(article) {
   set('article-gradient', article ? article.gradient : 'g-medieval');
   set('article-emoji-start', article ? article.emoji_start : '');
   set('article-emoji-end', article ? article.emoji_end : '');
+  set('article-requested-by', article && article.requested_by ? article.requested_by : '');
 
   fillContent('es', article && article.content_es);
   fillContent('en', article && article.content_en);
@@ -646,6 +647,7 @@ function updateFromForm() {
     published_at: date.toISOString(),
     content_es: es,
     content_en: en,
+    requested_by: g('article-requested-by').trim() || null,
     updated_at: new Date().toISOString()
   };
 }
