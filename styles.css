@@ -659,10 +659,14 @@ html{scroll-behavior:auto}
 .reveal{opacity:1!important;transform:none!important}
 }
 
-/* Evitar que el dark-mode forzado del navegador pinte cajas blancas tras los PNG */
+/* Evitar que el dark-mode forzado del navegador pinte cajas blancas tras los PNG transparentes */
 @media (prefers-color-scheme: dark){
-  .sticker,.sticker-art,.card-media img,.featured-media img,.post-cover-wrap img,
-  .rank-art,.media-fallback{background:transparent!important}
+  /* Imágenes con transparencia: logo, mascotas, portadas */
+  .logo-img,.sticker-art,.rank-art,
+  .card-media img,.featured-media img,.post-cover-wrap img,
+  .media-fallback{background:transparent!important}
+  
+  /* Contenedores de imágenes: mantener su fondo de respaldo */
   .card-media,.featured-media,.post-cover-wrap,.media-fallback{background:var(--violet-faint)!important}
 }
 
