@@ -54,7 +54,6 @@
       '<a class="da-btn" href="datos.html" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link" class="lucide-icon"></i>Ver en el sitio</a>' +
       '<button type="button" class="da-btn" id="da-export"><i data-lucide="download" class="lucide-icon"></i>Exportar JSON</button>' +
       '<button type="button" class="da-btn da-btn-primary" id="da-new"><i data-lucide="plus" class="lucide-icon"></i>Nuevo dato</button></div></div>' +
-      '<div class="da-stats" id="da-stats"></div>' +
       '<div class="da-toolbar">' +
       '<input class="da-input da-search" id="da-q" type="search" placeholder="Buscar por título, texto o veredicto…" aria-label="Buscar datos">' +
       '<select class="da-input" id="da-cat" aria-label="Filtrar por categoría"><option value="all">Todas las categorías</option>' +
@@ -212,12 +211,6 @@
   }
   function render() {
     var list = filtered();
-    var stats = $('da-stats');
-    stats.innerHTML = '<span class="da-stat-chip"><strong>' + rows.length + '</strong> datos en total</span>' +
-      Object.keys(CATS).map(function (k) {
-        var n = rows.filter(function (r) { return r.cat === k; }).length;
-        return '<span class="da-stat-chip">' + CATS[k].emoji + ' ' + esc(CATS[k].es) + ' <strong>' + n + '</strong></span>';
-      }).join('');
     var selCount = Object.keys(selection).filter(function (k) { return selection[k]; }).length;
     var bulk = $('da-bulk');
     bulk.hidden = selCount === 0;

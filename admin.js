@@ -141,11 +141,13 @@ async function loadDashboard() {
     var results = await Promise.all([
       client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
       client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
-      client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'rejected')
+      client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'rejected'),
+      client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'done')
     ]);
     if (!results[0].error) set('stat-pending', results[0].count || 0);
     if (!results[1].error) set('stat-approved', results[1].count || 0);
     if (!results[2].error) set('stat-rejected', results[2].count || 0);
+    if (!results[3].error) set('stat-done', results[3].count || 0);
   } catch (e) {}
 
   // Suscriptores
@@ -156,6 +158,7 @@ async function loadDashboard() {
 
   // Barras por categoría
   renderCategoryBars();
+  loadDatosStats();
 
   // Actividad reciente
   var recent = allArticles.slice(0, 6);
@@ -200,6 +203,40 @@ function renderCategoryBars() {
     container.appendChild(row);
   });
 }
+
+  var DATOS_CATS_UI = {
+    criaturas: { emoji: '🦕', label: 'Criaturas' },
+    cuerpo: { emoji: '🧠', label: 'Cuerpo humano' },
+    planeta: { emoji: '🌊', label: 'Espacio y Tierra' },
+    historia: { emoji: '🏛️', label: 'Historia absurda' }
+  };
+  async function loadDatosStats() {
+    var box = $('datos-stats-panel'); if (!box) return;
+    box.innerHTML = '<div class="admin-empty-mini">Cargando…</div>';
+    try {
+      var r = await client.from('datos').select('cat');
+      if (r.error) throw r.error;
+      var rows = r.data || [];
+      var total = rows.length || 1;
+      box.innerHTML = '';
+      var head = document.createElement('div');
+      head.className = 'admin-cat-bar-row';
+      head.innerHTML = '<div class="admin-cat-bar-label"><span>Total en el laboratorio</span><span class="admin-cat-bar-count">' + rows.length + '</span></div>';
+      box.appendChild(head);
+      Object.keys(DATOS_CATS_UI).forEach(function (k) {
+        var n = rows.filter(function (x) { return x.cat === k; }).length;
+        var pct = Math.round((n / total) * 100);
+        var row = document.createElement('div');
+        row.className = 'admin-cat-bar-row';
+        row.innerHTML =
+          '<div class="admin-cat-bar-label"><span>' + DATOS_CATS_UI[k].emoji + ' ' + DATOS_CATS_UI[k].label + '</span><span class="admin-cat-bar-count">' + n + '</span></div>' +
+          '<div class="admin-cat-bar-track"><div class="admin-cat-bar-fill" style="width:' + pct + '%;background:#6D28D9"></div></div>';
+        box.appendChild(row);
+      });
+    } catch (e) {
+      box.innerHTML = '<div class="admin-empty-mini">No se pudo leer el laboratorio.</div>';
+    }
+  }
 
 function paintList() {
   if (!articleList) return;
@@ -467,16 +504,17 @@ function buildQuestionCard(q) {
   time.textContent = new Date(q.created_at).toLocaleString();
   var actions = document.createElement('div'); actions.className = 'admin-question-actions';
 
-  if (currentQStatus === 'pending') {
+      if (currentQStatus === 'pending') {
     actions.append(makeAction('Aprobar', 'admin-button-approve', function () { setQuestionStatus(q.id, 'approved'); }, 'check'));
-    actions.append(makeAction('Rechazar', 'admin-button-reject', function () { setQuestionStatus(q.id, 'rejected'); }, 'x'));
+    actions.append(makeAction('Editar', 'admin-button-light', function () { startEditQuestion(q, card); }, 'pencil'));
   } else if (currentQStatus === 'approved') {
     actions.append(makeAction('Revocar', 'admin-button-light', function () { setQuestionStatus(q.id, 'pending'); }, 'undo-2'));
-    actions.append(makeAction('Rechazar', 'admin-button-reject', function () { setQuestionStatus(q.id, 'rejected'); }, 'x'));
+    actions.append(makeAction('Hecha', 'admin-button-approve', function () { setQuestionStatus(q.id, 'done'); }, 'archive'));
+  } else if (currentQStatus === 'done') {
+    actions.append(makeAction('Restaurar', 'admin-button-light', function () { setQuestionStatus(q.id, 'approved'); }, 'rotate-ccw'));
   } else {
     actions.append(makeAction('Recuperar', 'admin-button-light', function () { setQuestionStatus(q.id, 'pending'); }, 'rotate-ccw'));
   }
-  actions.append(makeAction('Editar', 'admin-button-light', function () { startEditQuestion(q, card); }, 'pencil'));
 
   meta.append(time, actions);
   card.append(p, meta);
@@ -491,6 +529,9 @@ function startEditQuestion(q, card) {
     makeAction('Guardar', 'admin-button-primary', function () { saveQuestionText(q, ta.value.trim()); }, 'save'),
     makeAction('Cancelar', 'admin-button-ghost', function () { paintQuestions(); }, 'x')
   );
+    if (currentQStatus === 'pending') {
+    row.append(makeAction('Rechazar', 'admin-button-reject', function () { setQuestionStatus(q.id, 'rejected'); }, 'x'));
+  }
   card.append(ta, row);
   ta.focus();
 }
@@ -514,7 +555,7 @@ async function setQuestionStatus(id, next) {
   try {
     var r = await client.from('community_questions').update({ status: next }).eq('id', id).select('id').single();
     if (r.error) throw r.error;
-    showToast(next === 'approved' ? '✅ Aprobada' : next === 'rejected' ? '❌ Rechazada' : '↩︎ Movida a pendientes');
+    showToast(next === 'approved' ? '✅ Aprobada' : next === 'rejected' ? '❌ Rechazada' : next === 'done' ? '📦 Archivada en historial' : '↩︎ Movida a pendientes');
     await loadQuestions();
   } catch (error) {
     status(questionStatus, friendlyError(error), 'error');

@@ -78,3 +78,14 @@
 @media(prefers-reduced-motion:reduce){
   .admin-sidebar,.admin-ui-scrim,.admin-article-card,.admin-question-card,.admin-cat-card{transition:none}
 }
+
+/* Acciones de preguntas: dos por tarjeta, envolventes y táctiles */
+.admin-question-actions{display:flex;flex-wrap:wrap;gap:8px}
+.admin-question-actions .admin-button{flex:1 1 auto;justify-content:center;min-height:44px}
+.admin-question-edit-actions{display:flex;flex-wrap:wrap;gap:8px}
+.admin-question-edit-actions .admin-button{flex:1 1 auto;justify-content:center;min-height:44px}
+@media(max-width:640px){
+  .admin-question-meta{flex-direction:column;align-items:stretch;gap:10px}
+  .admin-question-actions{width:100%}
+  .admin-question-actions .admin-button{flex:1 1 45%}
+}

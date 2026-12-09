@@ -131,6 +131,10 @@
               <div class="admin-stat-icon"><i data-lucide="x-circle" class="lucide-icon"></i></div>
               <div class="admin-stat-info"><div class="admin-stat-value" id="stat-rejected">0</div><div class="admin-stat-label">Rechazadas</div></div>
             </button>
+            <button type="button" class="admin-stat-card" data-jump="questions" data-status="done">
+              <div class="admin-stat-icon"><i data-lucide="archive" class="lucide-icon"></i></div>
+              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-done">0</div><div class="admin-stat-label">Historial</div></div>
+            </button>
             <div class="admin-stat-card">
               <div class="admin-stat-icon"><i data-lucide="users" class="lucide-icon"></i></div>
               <div class="admin-stat-info"><div class="admin-stat-value" id="stat-subs">0</div><div class="admin-stat-label">Suscriptores</div></div>
@@ -145,6 +149,10 @@
             <div class="admin-dashboard-panel">
               <h3 class="admin-panel-title">Actividad reciente</h3>
               <div id="recent-activity-list" class="admin-activity-list"></div>
+            </div>
+              <div class="admin-dashboard-panel">
+              <h3 class="admin-panel-title">Laboratorio de datos</h3>
+              <div id="datos-stats-panel" class="admin-category-bars"></div>
             </div>
           </div>
         </div>
@@ -177,6 +185,7 @@
               <option value="pending">Pendientes</option>
               <option value="approved">Aprobadas</option>
               <option value="rejected">Rechazadas</option>
+              <option value="done">Historial · hechas artículo</option>
             </select>
             <input type="text" id="question-search" placeholder="Buscar pregunta…" class="admin-search-input" />
           </div>
