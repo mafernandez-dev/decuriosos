@@ -512,6 +512,7 @@ function catLabel(k) {
     document.querySelectorAll('.app-tab[data-appview]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-appview') === view);
     });
+    var bar = $('app-tabbar'); if (bar) bar.classList.remove('is-hidden');
     window.scrollTo(0, 0);
     if (hash) {
       requestAnimationFrame(function () {
@@ -1420,6 +1421,29 @@ if (q) toggleVote(q);
     apply();
   }
 
+    function initTabbarAutoHide() {
+    var bar = $('app-tabbar');
+    if (!bar) return;
+    var lastY = window.scrollY || 0;
+    var ticking = false;
+    function nearBottom() {
+      return window.innerHeight + (window.scrollY || 0) >= document.documentElement.scrollHeight - 96;
+    }
+    function update() {
+      ticking = false;
+      var y = window.scrollY || 0;
+      var dy = y - lastY;
+      if (nearBottom()) bar.classList.remove('is-hidden');
+      else if (dy > 6 && y > 120) bar.classList.add('is-hidden');
+      else if (dy < -6) bar.classList.remove('is-hidden');
+      lastY = y;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { lastY = window.scrollY || 0; });
+  }
+
   /* ---------- RENDER GLOBAL ---------- */
   var booted = false;
   function renderAll() {
@@ -1703,6 +1727,7 @@ closeSpeaking();
   renderHeader();
   renderFooter();
   renderAppChrome();
+  initTabbarAutoHide();
   initConsent();
   if (isHome) {
     questions = loadQuestions();
