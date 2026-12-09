@@ -1414,6 +1414,7 @@ if (q) toggleVote(q);
     var apply = function () {
       var offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       bar.style.bottom = offset + 'px';
+      bar.style.setProperty('--glue', offset + 'px');
     };
     vv.addEventListener('resize', apply);
     vv.addEventListener('scroll', apply);
@@ -1424,24 +1425,27 @@ if (q) toggleVote(q);
     function initTabbarAutoHide() {
     var bar = $('app-tabbar');
     if (!bar) return;
-    var lastY = window.scrollY || 0;
     var ticking = false;
+    var hidden = false;
     function nearBottom() {
       return window.innerHeight + (window.scrollY || 0) >= document.documentElement.scrollHeight - 96;
     }
     function update() {
       ticking = false;
       var y = window.scrollY || 0;
-      var dy = y - lastY;
-      if (nearBottom()) bar.classList.remove('is-hidden');
-      else if (dy > 6 && y > 120) bar.classList.add('is-hidden');
-      else if (dy < -6) bar.classList.remove('is-hidden');
-      lastY = y;
+      if (!hidden && y > 140 && !nearBottom()) {
+        hidden = true;
+        bar.classList.add('is-hidden');
+      } else if (hidden && (y < 80 || nearBottom())) {
+        hidden = false;
+        bar.classList.remove('is-hidden');
+      }
     }
     window.addEventListener('scroll', function () {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
     }, { passive: true });
-    window.addEventListener('resize', function () { lastY = window.scrollY || 0; });
+    window.addEventListener('resize', update);
+    update();
   }
 
   /* ---------- RENDER GLOBAL ---------- */
@@ -1717,6 +1721,14 @@ closeSpeaking();
     var appConsent = $('app-consent');
     if (appConsent) appConsent.addEventListener('click', function () { closeSheet(); openConsent(); });
     if (sheet) sheet.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeSheet); });
+
+        document.addEventListener('click', function (e) {
+      var bb = e.target.closest('.app-brandbar');
+      if (!bb) return;
+      e.preventDefault();
+      if (isHome) setAppView('inicio');
+      else location.href = homeUrl();
+    });
   }
 
   /* ---------- ARRANQUE ---------- */
