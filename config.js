@@ -71,7 +71,7 @@ window.QPS_CONFIG = {
       search: 'Buscar escenarios', email: 'Correo electrónico', question: 'Tu pregunta imposible',
       lang: 'Cambiar idioma', closeArticle: 'Cerrar artículo', deleteQuestion: 'Eliminar pregunta', rating: 'Calificación: 5 de 5'
     },
-    nav: { scenarios: 'Escenarios', how: 'Cómo funciona', community: 'Comunidad', faq: 'FAQ', subscribe: 'Suscribirse' },
+    nav: { scenarios: 'Escenarios', how: 'Cómo funciona', community: 'Datos inútiles', faq: 'FAQ', subscribe: 'Suscribirse' },
     hero: {
       badge: 'Laboratorio de caos',
       titleHtml: '¿Qué pasaría si lo imposible tuviera <span class="hl">respuestas épicas</span>?',
@@ -135,6 +135,7 @@ window.QPS_CONFIG = {
       privacy: 'Privacidad', cookies: 'Cookies', terms: 'Términos', contact: 'Contacto',
       rights: '© {y} DeCuriosos. Todos los multiversos reservados.',
       thanks: 'Agradecimientos',
+      datos: 'Datos inútiles',
       made: 'Hecho con curiosidad, cafeína y preguntas peligrosas.'
     },
     reader: { share: 'Compartir', random: '🎲 Otro al azar', back: 'Volver a la portada', related: 'Sigue explorando el caos' },
@@ -180,19 +181,22 @@ thanks: {
       accept: 'Aceptar todo', reject: 'Solo necesarias', manage: 'Preferencias de cookies',
       policy: 'Política de cookies', consentSaved: 'Preferencias guardadas. El multiverso respeta tu decisión.'
     },
-    community: {
-  title: 'La comunidad pregunta, el laboratorio responde',
-  sub: 'Preguntas reales que ya aprobamos y los números del caos en vivo. La tuya puede ser la siguiente.',
-  questionsTitle: 'Últimas preguntas aprobadas',
-  statsTitle: 'El laboratorio en números',
-  statArticles: 'artículos publicados',
-  statApproved: 'preguntas aprobadas',
-  statCategories: 'categorías activas',
-  cta: '📨 Enviar mi pregunta',
-  ctaNews: '☕ Unirme al newsletter',
-  empty: 'Aún no hay preguntas aprobadas. La tuya puede ser la primera.',
-  approvedOn: 'Aprobada el'
-},
+    datos: {
+      title: 'Laboratorio de datos inútiles',
+      sub: 'Cosas que Chispa investigó para que tú no tengas que hacerlo. Todas suenan falsas. Algunas casi lo son.',
+      badge: 'Según Chispa',
+      pageSub: 'El archivo completo de verdades a medias, documentadas con cariño y cero rigor periodístico.',
+      veredicto: 'Veredicto',
+      seeAll: 'Ver todos los datos inútiles',
+      back: '← Volver a la portada',
+      empty: 'Aún no hay datos en el laboratorio. Chispa está investigando.',
+      metaTitle: 'Laboratorio de datos inútiles — DeCuriosos',
+      hintFront: 'Toca para voltear',
+      hintBack: 'Toca para volver',
+      prev: 'Anterior',
+      next: 'Siguiente',
+      metaDesc: 'Datos absurdamente documentados que suenan falsos pero se sienten ciertos. Cortesía de Chispa y su equipo de investigación imaginaria.'
+    },
     toasts: {
       copied: 'Enlace copiado. Que el caos se propague.', filtersCleared: 'Filtros limpios. El caos vuelve a estar completo.',
       questionAdded: '📮 Pregunta lanzada al laboratorio. Ya está en la cola.', questionRemoved: 'Pregunta retirada del laboratorio.',

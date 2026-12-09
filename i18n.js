@@ -28,7 +28,7 @@ window.QPS_I18N = {
       nav: {
         scenarios: 'Scenarios',
         how: 'How it works',
-        community: 'Community',
+        community: 'Useless facts',
         faq: 'FAQ',
         subscribe: 'Subscribe'
       },
@@ -122,6 +122,7 @@ window.QPS_I18N = {
        tagline: 'Where curiosity has no limits.',
        rights: '© {y} DeCuriosos. All multiverses reserved.',
        thanks: 'Thanks',
+       datos: 'Useless facts',
        made: 'Made with curiosity, caffeine and dangerous questions.'
       },
       reader: {
@@ -200,19 +201,22 @@ copied: 'Link copied. Let the chaos spread.',
         already: 'That email is already inside the chaos. ✓',
         langChanged: 'Language switched to English.'
       },
-      community: {
-  title: 'The community asks, the lab answers',
-  sub: 'Real questions we have already approved and the live numbers of the chaos. Yours could be next.',
-  questionsTitle: 'Latest approved questions',
-  statsTitle: 'The lab in numbers',
-  statArticles: 'published articles',
-  statApproved: 'approved questions',
-  statCategories: 'active categories',
-  cta: '📨 Send my question',
-  ctaNews: '☕ Join the newsletter',
-  empty: 'No approved questions yet. Yours can be the first.',
-  approvedOn: 'Approved on'
-}
+      datos: {
+        title: 'Useless facts laboratory',
+        sub: 'Things Chispa researched so you don’t have to. All of them sound fake. Some almost are.',
+        badge: 'According to Chispa',
+        pageSub: 'The complete archive of half-truths, documented with love and zero journalistic rigor.',
+        veredicto: 'Verdict',
+        seeAll: 'See all useless facts',
+        back: '← Back to the front page',
+        empty: 'No facts in the lab yet. Chispa is investigating.',
+        metaTitle: 'Useless facts laboratory — DeCuriosos',
+        hintFront: 'Tap to flip',
+        hintBack: 'Tap to flip back',
+        prev: 'Previous',
+        next: 'Next',
+        metaDesc: 'Absurdly documented facts that sound fake but feel true. Courtesy of Chispa and her imaginary research team.'
+      },
     },
 
     content: {
