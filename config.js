@@ -144,9 +144,9 @@ window.QPS_CONFIG = {
   creditA11y: 'Artículo solicitado por un mecenas',
   cta: '🧪 Solicitar un artículo — $99 MXN',
   ctaSecondary: '☕ Invitar un café sin solicitud',
-  footnote: '¿Ya apoyaste? Tu nombre aparece en el artículo y en el',
-  footnoteLink: 'muro de agradecimientos',
-  priceNote: 'Pago único por solicitud · vía Ko-fi',
+  footnote: 'Tu nombre en el artículo y en el',
+  footnoteLink: 'muro',
+  priceNote: 'pago único · Ko-fi',
   stepsTitle: 'Cómo funciona',
   rulesTitle: 'Reglas del laboratorio'
 },

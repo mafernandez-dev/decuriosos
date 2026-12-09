@@ -274,6 +274,7 @@ section{scroll-margin-top:80px}
 .bento-card p{margin-top:16px;font-size:14px;color:var(--ink-2)}
 
 .scenarios{margin-top:96px}
+.scenarios:first-child{margin-top:0}
 .scenarios-head{display:flex;flex-direction:column;gap:16px}
 @media(min-width:768px){.scenarios-head{flex-direction:row;align-items:flex-end;justify-content:space-between}}
 .scenarios-head h3{font-family:var(--font-display);font-size:24px;font-weight:700}
@@ -688,8 +689,13 @@ html{scroll-behavior:auto}
 .support-rules li{position:relative;padding-left:20px;font-size:14px;color:var(--ink-2)}
 .support-rules li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--magenta-bright)}
 .support-ctas{display:flex;flex-wrap:wrap;gap:16px}
-.support-foot{font-size:13px;color:var(--muted)}
-.support-foot a{color:var(--violet-deep);font-weight:700;text-decoration:underline}
+.support-copy>p.support-foot{
+  max-width:none;margin-top:-12px;
+  font-size:11px;line-height:1.4;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.support-copy>p.support-foot a{color:var(--violet-deep);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:640px){.support-copy>p.support-foot{font-size:10.5px}}
 /* ============ CRÉDITO DE SOLICITANTE ============ */
 .post-credit{border:1px solid var(--line-soft);border-left:4px solid var(--green-bright);background:var(--violet-faint);border-radius:var(--radius);padding:18px 22px;font-size:15px;font-weight:600;color:var(--ink-2)}
 /* ============ MURO DE AGRADECIMIENTOS ============ */

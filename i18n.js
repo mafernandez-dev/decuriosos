@@ -136,9 +136,9 @@ window.QPS_I18N = {
   creditA11y: 'Article requested by a patron',
   cta: '🧪 Request an article — $99 MXN',
   ctaSecondary: '☕ Buy a coffee, no request',
-  footnote: 'Already supported? Your name goes on the article and on the',
-  footnoteLink: 'wall of thanks',
-  priceNote: 'One-time payment per request · via Ko-fi',
+  footnote: 'Your name on the article and the',
+  footnoteLink: 'wall',
+  priceNote: 'one-time · Ko-fi',
   stepsTitle: 'How it works',
   rulesTitle: 'Lab rules'
 },
