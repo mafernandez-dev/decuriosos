@@ -7,7 +7,7 @@
 window.QPS_CONFIG = {
   brand: {
     name: 'DeCuriosos',
-    logo: 'img/logo-decuriosos.png',
+    logo: 'img/logos/logo-decuriosos.png',
     domain: 'https://decuriosos.com',
     social: {
       instagram: 'https://instagram.com/decuriosos',
@@ -47,9 +47,9 @@ window.QPS_CONFIG = {
 },
   /* Mascota "Chispa" en PNG transparentes (img/mascota-<pose>.png). */
   mascot: {
-    name: 'Chispa',
-    filePattern: 'img/mascota-{pose}.png',
-    podiumPattern: 'img/mascota-podio-{rank}.png',
+  name: 'Chispa',
+  filePattern: 'img/mascotas/mascota-{pose}.png',
+  podiumPattern: 'img/mascotas/mascota-podio-{rank}.png',
     stickers: [
       { id: 'hero',  pose: 'saluda',   hover: 'fiesta',   target: '.hero-visual', place: 'bl',    bubble: 'hero',  bubblePlace: 'top' },
       { id: 'night', pose: 'piensa',   hover: 'sorpresa', target: '.night-card',  place: 'br',    bubble: 'night', bubblePlace: 'top' },
