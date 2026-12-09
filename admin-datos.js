@@ -89,7 +89,7 @@
       '<div class="da-field-row"><div class="da-field"><label for="da-f-id">Identificador (slug)</label><input class="da-input" id="da-f-id" type="text" placeholder="trex-plumas"></div>' +
       '<div class="da-field"><label for="da-f-cat">Categoría</label><select class="da-input" id="da-f-cat">' +
       Object.keys(CATS).map(function (k) { return '<option value="' + k + '">' + CATS[k].emoji + ' ' + esc(CATS[k].es) + '</option>'; }).join('') + '</select></div></div>' +
-      '<div class="da-field"><label for="da-f-img">Ruta de imagen (8:5, ej. datos/trex-plumas.png)</label><input class="da-input" id="da-f-img" type="text" placeholder="datos/mi-dato.png"></div>' +
+      '<div class="da-field"><label for="da-f-img">Ruta de imagen (2:3, ej. datos/trex-plumas.png)</label><input class="da-input" id="da-f-img" type="text" placeholder="datos/mi-dato.png"></div>' +
       '<div class="da-field"><label for="da-f-order">Orden manual</label><input class="da-input" id="da-f-order" type="number" min="1" step="1" value="1"></div>' +
       '<span class="da-lang-tag">ES · obligatorio</span>' +
       '<div class="da-field"><label for="da-f-titulo">Título</label><input class="da-input" id="da-f-titulo" type="text" placeholder="El T-Rex tenía plumas"></div>' +
