@@ -127,6 +127,30 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
     }
   }
 
+    async function loadDatos() {
+    var sb = CFG.supabase || {};
+    if (!sb.enabled || !sb.url || !sb.publishableKey || !window.fetch) return;
+    try {
+      var endpoint = new URL('/rest/v1/datos', sb.url);
+      endpoint.searchParams.set('select', '*');
+      endpoint.searchParams.set('order', 'sort_order.asc,created_at.asc');
+      var response = await fetch(endpoint.toString(), { headers: { apikey: sb.publishableKey } });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      var rows = await response.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+      DATOS.splice.apply(DATOS, [0, DATOS.length].concat(rows.map(function (row) {
+        return {
+          id: row.id, cat: row.cat, img: row.img,
+          titulo: row.titulo, texto: row.texto, veredicto: row.veredicto,
+          titulo_en: row.titulo_en || '', texto_en: row.texto_en || '', veredicto_en: row.veredicto_en || ''
+        };
+      })));
+      renderAll();
+    } catch (error) {
+      console.warn('No se pudieron cargar los datos de Supabase; se conservan los locales.', error);
+    }
+  }
+
   var CLOUD_CATS = {};
 function applyCategoryColors() {
   var css = Object.keys(CLOUD_CATS).map(function (k) {
@@ -1532,6 +1556,7 @@ closeSpeaking();
   bindEvents();
   loadPublishedArticles();
   loadSiteCategories();
+  loadDatos();
   if (isHome) loadSharedQuestions();
   setInterval(refreshQuestionLimit, 60000);
 })();
