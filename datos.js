@@ -14,7 +14,7 @@ window.QPS_DATOS_CATS = {
 
 window.QPS_DATOS = [
   {
-    id: 'trex-plumas', cat: 'criaturas', img: 'img/datos/trex-plumas.png',
+    id: 'trex-plumas', cat: 'criaturas', img: 'datos/trex-plumas.png',
     titulo: 'El T-Rex tenía plumas',
     texto: 'En 2016, varios estudios confirmaron que el depredador más temido del Cretácico era, en realidad, un pollo de ocho toneladas con problemas de actitud. La comunidad científica tardó años en aceptarlo: nadie quería ser el primero en decirle a un tiranosaurio que se parecía a su almuerzo.',
     veredicto: 'Jurassic Park no era una película de terror: era una comedia romántica entre gallinas gigantes.',
@@ -23,7 +23,7 @@ window.QPS_DATOS = [
     veredicto_en: 'Jurassic Park was never a horror movie: it was a rom-com between giant hens.'
   },
   {
-    id: 'abejas-rostros', cat: 'criaturas', img: 'img/datos/abejas-rostros.png',
+    id: 'abejas-rostros', cat: 'criaturas', img: 'datos/abejas-rostros.png',
     titulo: 'Las abejas reconocen rostros humanos',
     texto: 'Un estudio de la Universidad de Queensland demostró que las abejas distinguen caras humanas con el mismo método que usan para identificar flores. Es decir: cuando una abeja te pica, no fue un accidente. Te reconoció, te evaluó y decidió que no merecías miel.',
     veredicto: 'Las abejas recuerdan quién les robó miel en 2019. Yo no recuerdo a mi vecino de hace tres años.',
@@ -32,7 +32,7 @@ window.QPS_DATOS = [
     veredicto_en: 'Bees remember who stole their honey in 2019. I can’t remember my neighbor from three years ago.'
   },
   {
-    id: 'cerebro-energia', cat: 'cuerpo', img: 'img/datos/cerebro-energia.png',
+    id: 'cerebro-energia', cat: 'cuerpo', img: 'datos/cerebro-energia.png',
     titulo: 'Tu cerebro gasta el 20% de tu energía',
     texto: 'Representa solo el 2% de tu peso, pero consume una quinta parte de tus calorías diarias. La mayor parte se va en mantenerte alerta para que puedas recordar, a las 3 a.m., que dejaste el horno encendido en 2019.',
     veredicto: 'Tu cerebro es un empleado que cobra caro, trabaja poco y nunca olvida tus errores.',
@@ -41,7 +41,7 @@ window.QPS_DATOS = [
     veredicto_en: 'Your brain is an employee who charges a lot, works little, and never forgets your mistakes.'
   },
   {
-    id: 'estomago-acido', cat: 'cuerpo', img: 'img/datos/estomago-acido.png',
+    id: 'estomago-acido', cat: 'cuerpo', img: 'datos/estomago-acido.png',
     titulo: 'Tu estómago podría disolver una navaja',
     texto: 'El ácido gástrico tiene un pH de entre 1 y 2, suficiente para corroer metal. Tu estómago produce una capa de moco nueva cada pocos días para no digerirse a sí mismo mientras digiere tu desayuno.',
     veredicto: 'Eres la única fábrica del mundo que se disuelve y se reconstruye antes del almuerzo.',
@@ -50,7 +50,7 @@ window.QPS_DATOS = [
     veredicto_en: 'You are the only factory in the world that dissolves and rebuilds itself before lunch.'
   },
   {
-    id: 'oceano-inexplorado', cat: 'planeta', img: 'img/datos/oceano-inexplorado.png',
+    id: 'oceano-inexplorado', cat: 'planeta', img: 'datos/oceano-inexplorado.png',
     titulo: 'Conocemos mejor Marte que nuestro océano',
     texto: 'Menos del 25% del fondo marino ha sido cartografiado con detalle. Hay más mapas de la superficie marciana que de la fosa donde perdiste tu celular en la playa en 2015.',
     veredicto: 'Si existen civilizaciones inteligentes bajo el mar, ya no nos hablan: vieron nuestras redes sociales.',
@@ -59,7 +59,7 @@ window.QPS_DATOS = [
     veredicto_en: 'If intelligent civilizations exist under the sea, they stopped talking to us: they saw our social media.'
   },
   {
-    id: 'luna-recesion', cat: 'planeta', img: 'img/datos/luna-recesion.png',
+    id: 'luna-recesion', cat: 'planeta', img: 'datos/luna-recesion.png',
     titulo: 'La Luna se aleja 3.8 cm cada año',
     texto: 'La misma distancia que tú te alejas de tus metas cada 2 de enero. Los astrónomos lo llaman “recesión lunar”; tú lo llamas “lunes”.',
     veredicto: 'En 500 millones de años la Luna se habrá ido. Tus excusas, si te esfuerzas, mucho antes.',
@@ -68,7 +68,7 @@ window.QPS_DATOS = [
     veredicto_en: 'In 500 million years the Moon will be gone. Your excuses, if you try, much sooner.'
   },
   {
-    id: 'roma-sangre', cat: 'historia', img: 'img/datos/roma-sangre.png',
+    id: 'roma-sangre', cat: 'historia', img: 'datos/roma-sangre.png',
     titulo: 'En Roma, la sangre de gladiador era medicina',
     texto: 'Los médicos romanos recetaban sangre de gladiador caído para tratar la epilepsia, bajo la teoría de que la vitalidad del guerrero se transfería al paciente. Hoy sabemos que no funcionaba, pero el placebo tenía excelentes relaciones públicas.',
     veredicto: 'La industria farmacéutica romana inventó el marketing antes que la medicina.',
@@ -77,7 +77,7 @@ window.QPS_DATOS = [
     veredicto_en: 'The Roman pharma industry invented marketing before medicine.'
   },
   {
-    id: 'cleopatra-iphone', cat: 'historia', img: 'img/datos/cleopatra-iphone.png',
+    id: 'cleopatra-iphone', cat: 'historia', img: 'datos/cleopatra-iphone.png',
     titulo: 'Cleopatra vivió más cerca del iPhone que de las pirámides',
     texto: 'La Gran Pirámide de Giza se terminó alrededor del 2560 a.C.; Cleopatra nació en el 69 a.C. El primer iPhone llegó en 2007. Hagan sus cuentas: la faraona estaba más cerca de tuitear el estreno de su película que de ver construir su propia tumba.',
     veredicto: 'Las pirámides ya eran turismo vintage cuando Cleopatra pidió su selfie.',
