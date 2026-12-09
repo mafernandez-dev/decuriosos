@@ -575,6 +575,7 @@ function selectArticle(article) {
   set('article-emoji-start', article ? article.emoji_start : '');
   set('article-emoji-end', article ? article.emoji_end : '');
   set('article-requested-by', article && article.requested_by ? article.requested_by : '');
+  set('article-image', article && article.image ? article.image : '');
 
   fillContent('es', article && article.content_es);
   fillContent('en', article && article.content_en);
@@ -648,6 +649,7 @@ function updateFromForm() {
     content_es: es,
     content_en: en,
     requested_by: g('article-requested-by').trim() || null,
+    image: g('article-image').trim() || null,
     updated_at: new Date().toISOString()
   };
 }
