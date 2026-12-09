@@ -81,6 +81,17 @@ window.QPS_CONFIG = {
       filterGroup: 'Filtrar escenarios por categoría', all: 'Todos',
       badge1: 'Modo historia: ON', badge2: 'Caos nivel: épico'
     },
+    app: {
+      tabArticles: 'Artículos',
+      tabDatos: 'Datos',
+      tabBuzon: 'Buzón',
+      tabUnete: 'Únete',
+      tabSettings: 'Ajustes',
+      sheetTitle: 'Ajustes',
+      langLabel: 'Idioma',
+      groupExplore: 'Explorar',
+      groupLegal: 'Legal'
+    },
     categories: { historia: 'Historia', animales: 'Animales', espacio: 'Espacio', musica: 'Música', internet: 'Internet' },
     featured: { label: 'Episodio destacado', cta: 'Leer experimento' },
     trust: { lead: 'Ideal para leer en' },

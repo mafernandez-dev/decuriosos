@@ -45,6 +45,17 @@ window.QPS_I18N = {
         badge1: 'History mode: ON',
         badge2: 'Chaos level: epic'
       },
+      app: {
+        tabArticles: 'Articles',
+        tabDatos: 'Facts',
+        tabBuzon: 'Mailbox',
+        tabUnete: 'Join',
+        tabSettings: 'Settings',
+        sheetTitle: 'Settings',
+        langLabel: 'Language',
+        groupExplore: 'Explore',
+        groupLegal: 'Legal'
+      },
       categories: {
         historia: 'History',
         animales: 'Animals',

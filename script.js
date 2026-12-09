@@ -354,6 +354,7 @@ function catLabel(k) {
     });
     var fr = $('footer-rights'); if (fr) fr.textContent = t('footer.rights', { y: new Date().getFullYear() });
     var lb = $('lang-btn'); if (lb) { lb.textContent = lang === 'es' ? 'EN' : 'ES'; lb.hidden = !CFG.features.languageToggle; }
+    var alc = $('app-lang-current'); if (alc) alc.textContent = lang === 'es' ? 'ES' : 'EN';
     var bz = $('buzon'); if (bz) bz.hidden = !CFG.features.questionBox;
     var nf = $('newsletter-form'); if (nf) nf.hidden = !CFG.features.newsletter;
     injectJsonLd();
@@ -492,6 +493,33 @@ function catLabel(k) {
     '</article>';
   }
   var datosMQ = window.matchMedia ? window.matchMedia('(max-width:767px)') : null;
+    var APP_HASH_VIEW = {
+    '#inicio': 'inicio', '#escenarios': 'inicio', '#solucion': 'inicio',
+    '#comunidad': 'datos', '#datos': 'datos',
+    '#como-funciona': 'buzon', '#buzon': 'buzon',
+    '#apoya': 'unete', '#suscripcion': 'unete',
+    '#faq': 'inicio'
+  };
+    var HOME_VIEW_HASH = { inicio: '#escenarios', datos: '#comunidad', buzon: '#buzon', unete: '#suscripcion' };
+  function initialAppView() {
+    if (isHome) return APP_HASH_VIEW[location.hash] || 'inicio';
+    if (isDatos) return 'datos';
+    return 'inicio';
+  }
+  function isMobileApp() { return !!(datosMQ && datosMQ.matches); }
+    function setAppView(view, hash) {
+    BODY.setAttribute('data-appview', view);
+    document.querySelectorAll('.app-tab[data-appview]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-appview') === view);
+    });
+    window.scrollTo(0, 0);
+    if (hash) {
+      requestAnimationFrame(function () {
+        var el = document.getElementById(hash.slice(1));
+        if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+  }
   function renderDatos() {
     var m = $('datos-mount'); if (!m) return;
     var picks = [];
@@ -519,6 +547,7 @@ function catLabel(k) {
   }
   if (datosMQ) {
       var onDatosMQ = function () {
+      if (datosMQ.matches && !BODY.getAttribute('data-appview')) BODY.setAttribute('data-appview', initialAppView());
       renderDatos();
       renderCards();
       ['datos-mount', 'scenario-grid'].forEach(function (id) {
@@ -1320,12 +1349,68 @@ if (q) toggleVote(q);
     if (!consent) openConsent(); else applyConsent();
   }
 
+    function renderAppChrome() {
+    if ($('app-tabbar')) return;
+    var tabbar = document.createElement('nav');
+    tabbar.className = 'app-tabbar'; tabbar.id = 'app-tabbar';
+    tabbar.setAttribute('aria-label', 'Secciones');
+    tabbar.innerHTML =
+      '<button type="button" class="app-tab" data-appview="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span data-i18n="app.tabArticles">Artículos</span></button>' +
+      '<button type="button" class="app-tab" data-appview="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg><span data-i18n="app.tabDatos">Datos</span></button>' +
+      '<button type="button" class="app-tab" data-appview="buzon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7z"/></svg><span data-i18n="app.tabBuzon">Buzón</span></button>' +
+      '<button type="button" class="app-tab" data-appview="unete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg><span data-i18n="app.tabUnete">Únete</span></button>' +
+      '<button type="button" class="app-tab" id="app-settings-tab" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87 1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span data-i18n="app.tabSettings">Ajustes</span></button>';
+    var toastNode = $('toast');
+    if (toastNode) document.body.insertBefore(tabbar, toastNode); else document.body.appendChild(tabbar);
+
+    var scrim = document.createElement('div');
+    scrim.className = 'app-sheet-scrim'; scrim.id = 'app-sheet-scrim'; scrim.hidden = true;
+    var sheet = document.createElement('div');
+    sheet.className = 'app-sheet'; sheet.id = 'app-sheet'; sheet.hidden = true;
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Ajustes');
+    sheet.innerHTML =
+      '<div class="app-sheet-grab" aria-hidden="true"></div>' +
+      '<div class="app-sheet-head"><h2 data-i18n="app.sheetTitle">Ajustes</h2>' +
+      '<button type="button" class="icon-btn" id="app-sheet-close" aria-label="Cerrar ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="app-sheet-body">' +
+      '<button type="button" class="app-sheet-row" id="app-lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span data-i18n="app.langLabel">Idioma</span><strong id="app-lang-current">ES</strong></button>' +
+      '<div class="app-sheet-group"><h3 data-i18n="app.groupExplore">Explorar</h3><nav class="app-sheet-links" aria-label="Explorar">' +
+      '<a href="' + archiveUrl() + '" data-i18n="archive.navArchive">Archivo</a>' +
+      '<a href="' + datosUrl() + '" data-i18n="footer.datos">Datos inútiles</a>' +
+      '<a href="' + thanksUrl() + '" data-i18n="footer.thanks">Agradecimientos</a>' +
+      '</nav></div>' +
+      '<div class="app-sheet-group"><h3 data-i18n="app.groupLegal">Legal</h3><nav class="app-sheet-links" aria-label="Legal">' +
+      '<a href="' + legalUrl('privacidad') + '" data-i18n="footer.privacy">Privacidad</a>' +
+      '<a href="' + legalUrl('cookies') + '" data-i18n="footer.cookies">Cookies</a>' +
+      '<a href="' + legalUrl('terminos') + '" data-i18n="footer.terms">Términos</a>' +
+      '<a href="' + legalUrl('contacto') + '" data-i18n="footer.contact">Contacto</a>' +
+      '</nav></div>' +
+      '<button type="button" class="app-sheet-row" id="app-consent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg><span data-i18n="legal.manage">Preferencias de cookies</span></button>' +
+      '</div>';
+    document.body.appendChild(scrim);
+    document.body.appendChild(sheet);
+
+    if (!isHome) {
+      var main = document.querySelector('main');
+      if (main && !main.querySelector('.app-brandbar')) {
+        var bb = document.createElement('div');
+        bb.className = 'app-brandbar';
+        bb.innerHTML = '<img class="app-brandbar-logo" src="' + esc(CFG.brand.logo || 'img/logos/logo-decuriosos.png') + '" alt="' + esc(CFG.brand.name) + '">';
+        main.insertBefore(bb, main.firstChild);
+      }
+    }
+    var active = initialAppView();
+    tabbar.querySelectorAll('.app-tab[data-appview]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-appview') === active);
+    });
+  }
+
   /* ---------- RENDER GLOBAL ---------- */
   var booted = false;
   function renderAll() {
     applyTheme();
     renderStats(); renderTrust(); renderPain(); renderBento(); renderSteps();
-    renderDatos(); renderSupport(); renderFaq(); renderAds(); renderFeatured(); renderMoreRow(); renderAds(); renderFeatured(); renderMoreRow();
+    renderDatos(); renderSupport(); renderFaq(); renderAds(); renderFeatured(); renderMoreRow();
     renderChips(); renderCards();
     if (isArticle) renderArticle();
     if (isLegal) renderLegal();
@@ -1385,7 +1470,7 @@ if (q) toggleVote(q);
     }
     if (menuBtn) menuBtn.addEventListener('click', function () { setMenu(!mobileMenu.classList.contains('open')); });
     document.querySelectorAll('[data-close-menu]').forEach(function (l) { l.addEventListener('click', function () { setMenu(false); }); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (mobileMenu && mobileMenu.classList.contains('open')) setMenu(false); closeSpeaking(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (mobileMenu && mobileMenu.classList.contains('open')) setMenu(false); closeSpeaking(); closeSheet(); } });
 
     var si = $('search-input');
     if (si) si.addEventListener('input', function (e) { query = e.target.value.trim(); applyFilter(); });
@@ -1493,13 +1578,17 @@ closeSpeaking();
    markSubscribed(); toast(t('toasts.subscribed'));
  });
 
-    var lb = $('lang-btn');
-    if (lb) lb.addEventListener('click', function () {
+        function toggleLang() {
       lang = lang === 'es' ? 'en' : 'es';
       try { localStorage.setItem(CFG.storage.lang, lang); } catch (e) {}
       renderAll();
       toast(t('toasts.langChanged'));
-    });
+    }
+    var lb = $('lang-btn');
+    if (lb) lb.addEventListener('click', toggleLang);
+    var appLang = $('app-lang');
+    if (appLang) appLang.addEventListener('click', function () { closeSheet(); toggleLang(); });
+
             document.addEventListener('click', function (e) {
       var card = e.target.closest('.dato-card');
       if (!card) return;
@@ -1543,6 +1632,51 @@ closeSpeaking();
       var n = scenarioVisible().length;
       if (n) { scenActive = (scenActive + (dx < 0 ? 1 : -1) + n) % n; paintScenarioDeck(); }
     }, { passive: true });
+        document.querySelectorAll('.app-tab[data-appview]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-appview');
+        if (isHome) { setAppView(v); return; }
+        location.href = homeUrl(HOME_VIEW_HASH[v] || '#inicio');
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!isHome || !isMobileApp() || !e.target.closest) return;
+      var a = e.target.closest('a[href*="#"]');
+      if (!a) return;
+      var m = (a.getAttribute('href') || '').match(/#([\w-]+)$/);
+      if (!m) return;
+      var key = '#' + m[1];
+      var view = APP_HASH_VIEW[key];
+      if (!view) return;
+      if (BODY.getAttribute('data-appview') === view) return; /* mismo view: deja el salto nativo */
+      e.preventDefault();
+      setAppView(view, key);
+      if (mobileMenu && mobileMenu.classList.contains('open')) setMenu(false);
+    });
+        var sheet = $('app-sheet'), sheetScrim = $('app-sheet-scrim');
+    function openSheet() {
+      if (!sheet) return;
+      sheet.hidden = false; sheetScrim.hidden = false;
+      requestAnimationFrame(function () { sheet.classList.add('is-open'); sheetScrim.classList.add('is-open'); });
+      BODY.classList.add('locked');
+    }
+        function closeSheet() {
+      if (!sheet) return;
+      if (sheet.hidden) { BODY.classList.remove('locked'); return; }
+      sheet.classList.remove('is-open'); sheetScrim.classList.remove('is-open');
+      setTimeout(function () {
+        sheet.hidden = true; sheetScrim.hidden = true;
+        BODY.classList.remove('locked');
+      }, 300);
+    }
+    var settingsTab = $('app-settings-tab');
+    if (settingsTab) settingsTab.addEventListener('click', openSheet);
+    var sheetClose = $('app-sheet-close');
+    if (sheetClose) sheetClose.addEventListener('click', closeSheet);
+    if (sheetScrim) sheetScrim.addEventListener('click', closeSheet);
+    var appConsent = $('app-consent');
+    if (appConsent) appConsent.addEventListener('click', function () { closeSheet(); openConsent(); });
+    if (sheet) sheet.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeSheet); });
   }
 
   /* ---------- ARRANQUE ---------- */
@@ -1552,6 +1686,7 @@ closeSpeaking();
   applyTheme();
   renderHeader();
   renderFooter();
+  renderAppChrome();
   initConsent();
   if (isHome) {
     questions = loadQuestions();
@@ -1563,6 +1698,11 @@ closeSpeaking();
   }
   renderAll();
   bindEvents();
+    if (isMobileApp()) {
+    var v0 = initialAppView();
+    if (isHome) setAppView(v0, APP_HASH_VIEW[location.hash] ? location.hash : undefined);
+    else BODY.setAttribute('data-appview', v0);
+  }
   loadPublishedArticles();
   loadSiteCategories();
   loadDatos();
