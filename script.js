@@ -844,7 +844,7 @@ function renderChips() {
         '<a class="btn btn-ghost" href="' + homeUrl() + '">' + esc(t('archive.back')) + '</a></div>';
       return;
     }
-    if (cta) cta.hidden = false;
+    if (cta) cta.hidden = true;
     var v = articleView(CURRENT);
     var i = ART.map(function (a) { return a.slug; }).indexOf(SLUG);
     var prev = ART[(i - 1 + ART.length) % ART.length], next = ART[(i + 1) % ART.length];
@@ -1403,6 +1403,21 @@ if (q) toggleVote(q);
     tabbar.querySelectorAll('.app-tab[data-appview]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-appview') === active);
     });
+    glueAppTabbar();
+  }
+
+    function glueAppTabbar() {
+    var bar = $('app-tabbar');
+    if (!bar || !window.visualViewport) return;
+    var vv = window.visualViewport;
+    var apply = function () {
+      var offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      bar.style.bottom = offset + 'px';
+    };
+    vv.addEventListener('resize', apply);
+    vv.addEventListener('scroll', apply);
+    window.addEventListener('resize', apply);
+    apply();
   }
 
   /* ---------- RENDER GLOBAL ---------- */
@@ -1420,11 +1435,8 @@ if (q) toggleVote(q);
     applyStatic();
     if (questions) { renderQueue(); renderRanking(); refreshQuestionLimit(); }
     if ($('newsletter-btn')) {
-      if (loadEmails().length) markSubscribed();
-      else {
-        var btn = $('newsletter-btn'); btn.disabled = false; btn.textContent = t('cta.btn');
-        var st = $('newsletter-status'); if (st) { st.textContent = ''; st.classList.remove('ok'); }
-      }
+      var btn = $('newsletter-btn'); btn.disabled = false; btn.textContent = t('cta.btn');
+      var st = $('newsletter-status'); if (st) { st.textContent = ''; st.classList.remove('ok'); }
     }
     initReveals(booted);
     booted = true;
@@ -1558,7 +1570,11 @@ closeSpeaking();
    var email = input.value.trim().toLowerCase();
    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.textContent = t('cta.statusInvalid'); st.classList.remove('ok'); input.focus(); return; }
    var list = loadEmails();
-   if (list.indexOf(email) !== -1) { toast(t('toasts.already')); markSubscribed(); return; }
+   if (list.indexOf(email) !== -1) {
+    st.textContent = t('cta.statusDup'); st.classList.add('ok');
+    toast(t('toasts.already'));
+    return;
+  }
    if (isCloudQueueEnabled()) {
      var btn = $('newsletter-btn');
      if (btn) btn.disabled = true;

@@ -126,6 +126,7 @@ window.QPS_I18N = {
         fine: 'I promise never to send boring content. If that ever happens, you can blame the multiverse.',
         placeholder: 'you@email.com',
         statusOk: 'You’re on the list. The multiverse writes to you on Fridays.',
+        statusDup: 'That email is already registered: you’ve been inside the chaos for a while. ✓',
         statusInvalid: 'Enter a valid email to receive the chaos.'
       },
       footer: {

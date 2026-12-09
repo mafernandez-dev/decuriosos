@@ -859,7 +859,8 @@ html{scroll-behavior:auto}
   body[data-appview]{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   body[data-appview] .site-header{display:none}
   body[data-appview] .site-footer{display:none}
-  body[data-appview] .app-brandbar{display:flex}
+  body[data-appview] .app-brandbar{display:flex;justify-content:center;align-self:center}
+  body[data-appview] .app-brandbar-logo{height:56px}
   body[data-appview] .page-hero{padding:24px 0 40px}
   body[data-appview] .post-hero{padding:24px 0 32px}
   body[data-page="home"][data-appview] .hero{padding:20px 0 48px}
@@ -874,6 +875,9 @@ html{scroll-behavior:auto}
   body[data-page="home"][data-appview] .scenarios{margin-top:40px}
   body[data-page="home"][data-appview] .cta-final{padding:56px 0}
 }
+
+body[data-page="article"] #suscripcion{display:none!important}
+body[data-appview] .read-progress{display:none!important}
 
 /* ============ STICKY DEL ÍNDICE (REGLA FINAL) ============
    Va deliberadamente al final del archivo: los bloques de la

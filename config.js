@@ -139,6 +139,7 @@ window.QPS_CONFIG = {
       fine: 'Prometo no enviar contenido aburrido. Si eso llega a pasar, puedes culpar al multiverso.',
       placeholder: 'tu@correo.com',
       statusOk: 'Ya estás en la lista. El multiverso te escribe los viernes.',
+      statusDup: 'Tu correo ya está registrado: estás dentro del caos desde antes. ✓',
       statusInvalid: 'Escribe un correo válido para recibir el caos.'
     },
     footer: {
