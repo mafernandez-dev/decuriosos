@@ -1,0 +1,80 @@
+/* =========================================================
+   admin-ui.css — Capa de refinamiento responsive del admin.
+   Se carga DESPUÉS de admin.css: solo estructura, ritmo y
+   estados; la paleta y el tema oscuro siguen viniendo de ahí.
+   ========================================================= */
+
+/* Ritmo y jerarquía */
+.admin-main{padding:20px 16px 110px}
+.admin-view-title{font-size:22px;letter-spacing:-.01em}
+.admin-view-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.admin-search-input,.admin-select{min-height:44px}
+.admin-panel-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.16em}
+
+/* Tarjetas y paneles: una sola familia visual */
+.admin-article-card,.admin-question-card,.admin-cat-card,.admin-stat-card,.admin-dashboard-panel{border-radius:14px;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.admin-article-card:hover,.admin-question-card:hover,.admin-cat-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(109,40,217,.12)}
+.admin-stat-card{cursor:pointer}
+.admin-button:focus-visible,.admin-nav-item:focus-visible,.admin-tab:focus-visible,.admin-icon-btn:focus-visible{outline:2px solid #6D28D9;outline-offset:2px}
+
+/* Dashboard */
+.admin-stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.admin-dashboard-columns{display:grid;gap:16px}
+
+/* Teléfono: drawer + barra de acciones al pulgar */
+@media(max-width:1023px){
+  .admin-layout{display:block}
+  .admin-sidebar{
+    position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);z-index:60;
+    transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.7,.3,1);
+    overflow-y:auto;box-shadow:0 0 60px rgba(0,0,0,.28);padding-top:12px;
+  }
+  .admin-sidebar.is-open{transform:translateX(0)}
+  .admin-ui-scrim{position:fixed;inset:0;z-index:55;background:rgba(10,8,18,.45);opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .admin-ui-scrim.is-on{opacity:1;pointer-events:auto}
+}
+@media(max-width:767px){
+  .admin-topbar{position:sticky;top:0;z-index:50}
+  .admin-form-grid{grid-template-columns:1fr}
+  .admin-form-field-wide{grid-column:auto}
+  .admin-editor-actions{
+    position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;
+    display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+    background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-top:1px solid rgba(0,0,0,.08);
+  }
+  [data-theme="dark"] .admin-editor-actions{background:rgba(24,22,32,.94);border-top-color:rgba(255,255,255,.1)}
+  .admin-editor-actions .admin-button{flex:1;min-height:48px;justify-content:center}
+  #article-form{padding-bottom:96px}
+  .admin-tab span{font-size:10px}
+  .admin-login-inner{padding:28px 20px}
+}
+@media(max-width:400px){
+  .admin-tab span{display:none}
+  .admin-tab{min-height:52px}
+}
+
+/* Tablet */
+@media(min-width:768px){
+  .admin-main{padding:28px 28px 64px}
+  .admin-view-title{font-size:26px}
+  .admin-form-grid{grid-template-columns:1fr 1fr}
+  .admin-form-field-wide{grid-column:1/-1}
+}
+@media(min-width:900px){
+  .admin-stats-grid{grid-template-columns:repeat(4,1fr)}
+  .admin-dashboard-columns{grid-template-columns:1fr 1fr}
+}
+
+/* PC */
+@media(min-width:1024px){
+  .admin-main{padding:32px 40px 64px}
+  .admin-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+  .admin-sidebar{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto;transform:none;box-shadow:none}
+  .admin-menu-toggle{display:none}
+  .admin-ui-scrim{display:none}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .admin-sidebar,.admin-ui-scrim,.admin-article-card,.admin-question-card,.admin-cat-card{transition:none}
+}
