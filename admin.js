@@ -601,6 +601,7 @@ function fillContent(language, content) {
 
 function selectArticle(article) {
   currentArticle = article;
+  var delBtn = $('delete-article-btn'); if (delBtn) delBtn.hidden = !article;
   var et = $('editor-title'); if (et) et.textContent = article ? articleTitle(article) : 'Nuevo artículo';
   if (editorEmpty) editorEmpty.hidden = true;
   if (form) form.hidden = false;
@@ -619,6 +620,8 @@ function selectArticle(article) {
   set('article-image', article && article.image ? article.image : '');
 
   fillContent('es', article && article.content_es);
+  var bodyEs = $('body-es'); if (bodyEs) bodyEs.setAttribute('spellcheck', 'false');
+  var bodyEn = $('body-en'); if (bodyEn) bodyEn.setAttribute('spellcheck', 'false');
   fillContent('en', article && article.content_en);
 
   switchView('editor');
@@ -677,13 +680,18 @@ function updateFromForm() {
   if (isNaN(date.getTime())) throw new Error('Indica una fecha de publicación válida.');
   var minutes = parseInt(g('article-minutes'), 10);
   if (!minutes || minutes < 1) throw new Error('Los minutos de lectura deben ser al menos 1.');
+  
+  // Degradados y emojis disponibles
+  var gradients = ['g-medieval', 'g-gatos', 'g-luna', 'g-playlist', 'g-egipto', 'g-memes'];
+  var emojiPool = ['📱', '🏰', '🌙', '🎵', '🐱', '🚀', '🔥', '🎲', '🧠', '🌊', '🏛️', '🎭'];
+  
   return {
     slug: g('article-slug').trim(),
     category: readCategory(),
     filter_tags: splitTags(g('article-filter-tags')),
-    gradient: g('article-gradient'),
-    emoji_start: g('article-emoji-start').trim(),
-    emoji_end: g('article-emoji-end').trim(),
+    gradient: g('article-gradient') || gradients[Math.floor(Math.random() * gradients.length)],
+    emoji_start: g('article-emoji-start').trim() || emojiPool[Math.floor(Math.random() * emojiPool.length)],
+    emoji_end: g('article-emoji-end').trim() || emojiPool[Math.floor(Math.random() * emojiPool.length)],
     minutes: minutes,
     status: g('article-status'),
     published_at: date.toISOString(),
@@ -712,6 +720,21 @@ async function saveArticle(event, forceStatus) {
   } catch (error) {
     status(saveStatus, friendlyError(error), 'error');
   }
+}
+
+async function deleteCurrentArticle() {
+  if (!currentArticle) return;
+  if (!window.confirm('¿Eliminar "' + articleTitle(currentArticle) + '"? Esta acción no se puede deshacer.')) return;
+  try {
+    var r = await client.from('articles').delete().eq('id', currentArticle.id);
+    if (r.error) throw r.error;
+    allArticles = allArticles.filter(function (a) { return a.id !== currentArticle.id; });
+    currentArticle = null;
+    showToast('🗑 Artículo eliminado');
+    paintList();
+    loadDashboard();
+    switchView('articles');
+  } catch (error) { showToast(friendlyError(error)); }
 }
 
 async function signIn(event) {
@@ -884,6 +907,7 @@ var backToListBtn = $('back-to-list-btn'); if (backToListBtn) backToListBtn.addE
 var saveDraftBtn = $('save-draft-btn'); if (saveDraftBtn) saveDraftBtn.addEventListener('click', function (e) { saveArticle(e, 'draft'); });
 var publishArticleBtn = $('publish-article-btn'); if (publishArticleBtn) publishArticleBtn.addEventListener('click', function (e) { saveArticle(e, 'published'); });
 var previewArticleBtn = $('preview-article-btn'); if (previewArticleBtn) previewArticleBtn.addEventListener('click', showPreview);
+var deleteArticleBtn = $('delete-article-btn'); if (deleteArticleBtn) deleteArticleBtn.addEventListener('click', deleteCurrentArticle);
 var closePreviewBtn = $('close-preview-btn'); if (closePreviewBtn) closePreviewBtn.addEventListener('click', closePreview);
 var previewModal = $('preview-modal'); if (previewModal) previewModal.addEventListener('click', function (e) { if (e.target === previewModal) closePreview(); });
 var exportArticlesBtn = $('export-articles-btn'); if (exportArticlesBtn) exportArticlesBtn.addEventListener('click', exportArticles);

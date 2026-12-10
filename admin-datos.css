@@ -127,3 +127,73 @@
   .da-row-main{flex:1 1 100%;order:5}
   .da-list-wrap{max-height:none}
 }
+
+/* ===== Más espacio en móvil ===== */
+@media(max-width:767px){
+  .da-view{padding:16px 12px}
+  .da-head{margin-bottom:20px}
+  .da-head h1{font-size:20px;margin-bottom:12px}
+  .da-toolbar{gap:10px;margin-bottom:16px}
+  .da-input{min-height:48px;padding:12px 14px;font-size:15px}
+  .da-row{padding:14px 12px;gap:14px}
+  .da-drawer-body{padding:20px 16px;gap:18px}
+  .da-field{gap:8px;margin-bottom:16px}
+  .da-field label{font-size:12px;margin-bottom:4px}
+  .da-field input,
+  .da-field textarea,
+  .da-field select{min-height:48px;padding:12px 14px;font-size:15px}
+  .da-field textarea{min-height:120px}
+}
+
+/* ===== Pestañas de idioma en el drawer ===== */
+.da-lang-tabs{display:flex;gap:6px;margin-bottom:16px;border:1px solid var(--da-line);border-radius:10px;padding:4px;background:var(--da-violet-faint)}
+.da-lang-tab{flex:1;min-height:42px;border:none;border-radius:8px;background:transparent;color:var(--da-muted);font-size:13px;font-weight:700;transition:background-color .15s ease,color .15s ease}
+.da-lang-tab.active{background:var(--da-surface);color:var(--da-violet-deep);box-shadow:0 2px 8px rgba(109,40,217,.12)}
+
+/* ===== Botón Voltear: más espacio ===== */
+.da-preview-head{margin-bottom:12px;justify-content:space-between}
+.da-preview-head h3{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--da-muted);margin:0}
+.da-preview-head #da-flip{margin-left:auto}
+
+/* ===== Sheet de acciones (reemplaza el popover actual) ===== */
+.da-actions-scrim{position:fixed;inset:0;z-index:960;background:rgba(17,17,17,.45);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.da-actions-scrim.is-open{opacity:1;pointer-events:auto}
+.da-actions-sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:961;background:var(--da-surface);
+  border-radius:20px 20px 0 0;box-shadow:0 -24px 80px rgba(17,17,17,.25);
+  display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.7,.3,1);
+}
+.da-actions-sheet.is-open{transform:translateY(0)}
+.da-actions-sheet .da-btn{width:100%;justify-content:center;min-height:48px;font-size:14px}
+.da-actions-sheet .da-btn .lucide-icon{width:18px;height:18px}
+@media(min-width:768px){
+  .da-actions-scrim,.da-actions-sheet{display:none!important}
+}
+
+/* ===== Barra de acciones colapsada en móvil ===== */
+@media(max-width:767px){
+  .da-head-actions .da-btn:not(#da-new-mobile){display:none}
+  #da-new-mobile{display:inline-flex}
+}
+@media(min-width:768px){
+  #da-new-mobile{display:none}
+}
+
+/* ===== Botón Voltear: más espacio ===== */
+.da-preview-head{margin-bottom:12px;justify-content:space-between}
+.da-preview-head h3{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--da-muted);margin:0}
+.da-preview-head #da-flip{margin-left:auto}
+
+/* ===== Sheet de acciones ===== */
+.da-actions-scrim{position:fixed;inset:0;z-index:960;background:rgba(17,17,17,.45);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.da-actions-scrim.is-open{opacity:1;pointer-events:auto}
+.da-actions-sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:961;background:var(--da-surface);
+  border-radius:20px 20px 0 0;box-shadow:0 -24px 80px rgba(17,17,17,.25);
+  display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.7,.3,1);
+}
+.da-actions-sheet.is-open{transform:translateY(0)}
+.da-actions-sheet .da-btn{width:100%;justify-content:center;min-height:48px;font-size:14px}
+.da-actions-sheet .da-btn .lucide-icon{width:18px;height:18px}

@@ -14,6 +14,7 @@
 <script src="admin.js" defer></script>
 <script src="admin-datos.js" defer></script>
 <script src="admin-ui.js" defer></script>
+<script src="admin-translate.js" defer></script>
 </head>
 <body class="admin-page">
 <div class="admin-shell">
@@ -232,6 +233,7 @@
               <h2 id="editor-title" class="admin-editor-title">Nuevo artículo</h2>
             </div>
             <div class="admin-editor-actions">
+             <button id="delete-article-btn" type="button" class="admin-button admin-button-danger"><i data-lucide="trash-2" class="lucide-icon"></i><span>Eliminar</span></button>
              <button id="preview-article-btn" class="admin-button admin-button-light"><i data-lucide="eye" class="lucide-icon"></i><span>Vista previa</span></button>
              <button id="save-draft-btn" class="admin-button admin-button-light"><i data-lucide="save" class="lucide-icon"></i><span>Borrador</span></button>
              <button id="publish-article-btn" class="admin-button admin-button-primary"><i data-lucide="rocket" class="lucide-icon"></i><span>Publicar</span></button>
@@ -295,8 +297,10 @@
                   <button type="button" data-command="formatBlock" data-value="p" title="Párrafo"><i data-lucide="pilcrow" class="lucide-icon"></i></button>
                   <button type="button" data-command="formatBlock" data-value="h2" title="Título H2"><i data-lucide="heading-2" class="lucide-icon"></i></button>
                   <button type="button" data-command="formatBlock" data-value="h3" title="Título H3"><i data-lucide="heading-3" class="lucide-icon"></i></button>
+                  <button type="button" data-command="formatBlock" data-value="blockquote" title="Cita"><i data-lucide="quote" class="lucide-icon"></i></button>
+                  <button type="button" data-command="insertHorizontalRule" title="Separador"><i data-lucide="minus" class="lucide-icon"></i></button>
                 </div>
-                <div id="body-es" class="admin-rich-editor" contenteditable="true"></div>
+                <div id="body-es" class="admin-rich-editor" contenteditable="true" spellcheck="false"></div>
               </div>
             </div>
 
@@ -320,8 +324,10 @@
                   <button type="button" data-command="formatBlock" data-value="p" title="Paragraph"><i data-lucide="pilcrow" class="lucide-icon"></i></button>
                   <button type="button" data-command="formatBlock" data-value="h2" title="Heading 2"><i data-lucide="heading-2" class="lucide-icon"></i></button>
                   <button type="button" data-command="formatBlock" data-value="h3" title="Heading 3"><i data-lucide="heading-3" class="lucide-icon"></i></button>
+                  <button type="button" data-command="formatBlock" data-value="blockquote" title="Cita"><i data-lucide="quote" class="lucide-icon"></i></button>
+                  <button type="button" data-command="insertHorizontalRule" title="Separador"><i data-lucide="minus" class="lucide-icon"></i></button>
                 </div>
-                <div id="body-en" class="admin-rich-editor" contenteditable="true"></div>
+                <div id="body-en" class="admin-rich-editor" contenteditable="true" spellcheck="false"></div>
               </div>
             </div>
 

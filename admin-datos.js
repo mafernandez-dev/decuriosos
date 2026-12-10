@@ -53,7 +53,8 @@
       '<div class="da-head-actions"><span class="da-sync" id="da-sync">Conectando…</span>' +
       '<a class="da-btn" href="datos.html" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link" class="lucide-icon"></i>Ver en el sitio</a>' +
       '<button type="button" class="da-btn" id="da-export"><i data-lucide="download" class="lucide-icon"></i>Exportar JSON</button>' +
-      '<button type="button" class="da-btn da-btn-primary" id="da-new"><i data-lucide="plus" class="lucide-icon"></i>Nuevo dato</button></div></div>' +
+      '<button type="button" class="da-btn da-btn-primary" id="da-new"><i data-lucide="plus" class="lucide-icon"></i>Nuevo dato</button>' +
+      '<button type="button" class="da-btn da-btn-primary" id="da-new-mobile"><i data-lucide="zap" class="lucide-icon"></i>Acciones</button></div></div>' +
       '<div class="da-toolbar">' +
       '<input class="da-input da-search" id="da-q" type="search" placeholder="Buscar por título, texto o veredicto…" aria-label="Buscar datos">' +
       '<select class="da-input" id="da-cat" aria-label="Filtrar por categoría"><option value="all">Todas las categorías</option>' +
@@ -100,6 +101,7 @@
       '<div class="da-field"><label for="da-f-veredicto-en">Verdict</label><input class="da-input" id="da-f-veredicto-en" type="text"></div>' +
       '</form></div>' +
       '<div class="da-drawer-foot"><button type="button" class="da-btn" id="da-cancel">Cancelar</button>' +
+      '<button type="button" class="da-btn" id="da-publish"><i data-lucide="rocket" class="lucide-icon"></i>Publicar</button>' +
       '<button type="button" class="da-btn da-btn-primary" id="da-save"><i data-lucide="save" class="lucide-icon"></i>Guardar dato</button></div>';
     document.body.appendChild(drawer);
     var toast = document.createElement('div');
@@ -505,6 +507,45 @@
       if (e.key === 'Escape') { closeDrawer(); var p = document.querySelector('.da-pop'); if (p) p.remove(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !$('da-drawer').hidden) { e.preventDefault(); save(); }
     });
+        $('da-publish').addEventListener('click', function () {
+      save();
+      toast('Dato publicado al instante en el laboratorio.');
+    });
+  }
+
+    function buildActionsSheet() {
+    var scrim = document.createElement('div');
+    scrim.className = 'da-actions-scrim'; scrim.id = 'da-actions-scrim'; scrim.hidden = true;
+    var sheet = document.createElement('div');
+    sheet.className = 'da-actions-sheet'; sheet.id = 'da-actions-sheet'; sheet.hidden = true;
+    sheet.innerHTML =
+      '<button type="button" class="da-btn" id="da-sheet-export"><i data-lucide="download" class="lucide-icon"></i><span>Exportar JSON</span></button>' +
+      '<button type="button" class="da-btn da-btn-primary" id="da-sheet-new"><i data-lucide="plus" class="lucide-icon"></i><span>Nuevo dato</span></button>' +
+      '<button type="button" class="da-btn" id="da-sheet-site"><i data-lucide="external-link" class="lucide-icon"></i><span>Ver en el sitio</span></button>';
+    document.body.appendChild(scrim);
+    document.body.appendChild(sheet);
+
+    var fab = $('da-new-mobile');
+    if (!fab) return;
+
+    function openSheet() {
+      scrim.hidden = false; sheet.hidden = false;
+      requestAnimationFrame(function () { scrim.classList.add('is-open'); sheet.classList.add('is-open'); });
+    }
+    function closeSheet() {
+      scrim.classList.remove('is-open'); sheet.classList.remove('is-open');
+      setTimeout(function () { scrim.hidden = true; sheet.hidden = true; }, 300);
+    }
+
+    fab.addEventListener('click', openSheet);
+    scrim.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+    $('da-sheet-export').addEventListener('click', function () { closeSheet(); $('da-export').click(); });
+    $('da-sheet-new').addEventListener('click', function () { closeSheet(); $('da-new').click(); });
+    $('da-sheet-site').addEventListener('click', function () { closeSheet(); window.open('datos.html', '_blank'); });
+
+    if (window.lucide) window.lucide.createIcons();
   }
 
   /* ---------- Arranque ---------- */
@@ -513,5 +554,6 @@
   $('da-q').value = q; $('da-cat').value = cat; $('da-sort').value = sort;
   rebuildViews();
   bind();
+  buildActionsSheet();
   renderSkeleton();
 })();

@@ -1,51 +1,71 @@
 /* =========================================================
    admin-ui.css — Capa de refinamiento responsive del admin.
-   Se carga DESPUÉS de admin.css: solo estructura, ritmo y
-   estados; la paleta y el tema oscuro siguen viniendo de ahí.
+   Se carga DESPUÉS de admin.css.
    ========================================================= */
 
-/* Ritmo y jerarquía */
+/* ---------- Ritmo y jerarquía ---------- */
 .admin-main{padding:20px 16px 110px}
 .admin-view-title{font-size:22px;letter-spacing:-.01em}
 .admin-view-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .admin-search-input,.admin-select{min-height:44px}
 .admin-panel-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.16em}
 
-/* Tarjetas y paneles: una sola familia visual */
+/* ---------- Tarjetas ---------- */
 .admin-article-card,.admin-question-card,.admin-cat-card,.admin-stat-card,.admin-dashboard-panel{border-radius:14px;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .admin-article-card:hover,.admin-question-card:hover,.admin-cat-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(109,40,217,.12)}
 .admin-stat-card{cursor:pointer}
 .admin-button:focus-visible,.admin-nav-item:focus-visible,.admin-tab:focus-visible,.admin-icon-btn:focus-visible{outline:2px solid #6D28D9;outline-offset:2px}
 
-/* Dashboard */
+/* ---------- Dashboard ---------- */
 .admin-stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .admin-dashboard-columns{display:grid;gap:16px}
 
-/* Teléfono: drawer + barra de acciones al pulgar */
-@media(max-width:1023px){
-  .admin-layout{display:block}
-  .admin-sidebar{
-    position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);z-index:60;
-    transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.7,.3,1);
-    overflow-y:auto;box-shadow:0 0 60px rgba(0,0,0,.28);padding-top:12px;
-  }
-  .admin-sidebar.is-open{transform:translateX(0)}
-  .admin-ui-scrim{position:fixed;inset:0;z-index:55;background:rgba(10,8,18,.45);opacity:0;pointer-events:none;transition:opacity .25s ease}
-  .admin-ui-scrim.is-on{opacity:1;pointer-events:auto}
-}
+/* ---------- Editor WYSIWYG ---------- */
+.admin-rich-editor{min-height:240px;padding:18px;border:1px solid #E4E4E7;border-radius:12px;background:#fff;color:#3F3F46;font-size:16px;line-height:1.7}
+.admin-rich-editor>*{margin:0 0 14px}
+.admin-rich-editor>*:last-child{margin-bottom:0}
+.admin-rich-editor p:first-of-type{font-size:18px;color:#111;font-weight:500}
+.admin-rich-editor h2{position:relative;padding-left:14px;margin-top:18px;font-size:20px;color:#111}
+.admin-rich-editor h2::before{content:"";position:absolute;left:0;top:.3em;bottom:.3em;width:4px;border-radius:4px;background:linear-gradient(180deg,#6D28D9,#F472B6)}
+.admin-rich-editor h3{font-size:17px;color:#111;margin-top:14px}
+.admin-rich-editor ul{list-style:none;padding-left:24px;margin:0 0 14px}
+.admin-rich-editor ul li{position:relative}
+.admin-rich-editor ul li::before{content:"";position:absolute;left:-16px;top:.62em;width:8px;height:8px;border-radius:50%;background:#8B5CF6}
+.admin-rich-editor ol{list-style:decimal;padding-left:24px;margin:0 0 14px}
+.admin-rich-editor blockquote{border-left:4px solid #C4B5FD;padding:6px 0 6px 16px;font-style:italic;color:#111}
+.admin-rich-editor hr{border:none;border-top:1px solid #E4E4E7;margin:16px 0}
+.admin-rich-editor strong,.admin-rich-editor b{font-weight:700 !important;color:#111 !important;background:linear-gradient(transparent 62%,#EDE9FE 0) !important;-webkit-box-decoration-break:clone !important;box-decoration-break:clone !important;padding:0 2px !important}
+.admin-rich-editor .fact-box{border:1px solid #EDE9FE !important;border-left:4px solid #22D3EE !important;background:#F5F3FF !important;border-radius:12px;padding:16px}
+.admin-rich-editor .fact-box .label{font-size:11px !important;font-weight:800 !important;text-transform:uppercase !important;letter-spacing:.18em !important;color:#0E7490 !important}
+.admin-rich-editor .verdict-box{border:1px solid #EDE9FE !important;background:linear-gradient(120deg,#EDE9FE 0%,#FBCFE8 100%) !important;border-radius:12px;padding:16px}
+.admin-rich-editor .verdict-box .label{font-size:11px !important;font-weight:800 !important;text-transform:uppercase !important;letter-spacing:.18em !important;color:#5B21B6 !important}
+.admin-rich-editor .fact-box p,.admin-rich-editor .verdict-box p{margin:8px 0 0}
+[data-theme="dark"] .admin-rich-editor{background:#18181B;border-color:#3F3F46;color:#D4D4D8}
+[data-theme="dark"] .admin-rich-editor p:first-of-type,[data-theme="dark"] .admin-rich-editor h2,[data-theme="dark"] .admin-rich-editor h3,[data-theme="dark"] .admin-rich-editor strong,[data-theme="dark"] .admin-rich-editor b,[data-theme="dark"] .admin-rich-editor blockquote{color:#fff !important}
+[data-theme="dark"] .admin-rich-editor strong,[data-theme="dark"] .admin-rich-editor b{background:linear-gradient(transparent 62%,rgba(109,40,217,.4) 0) !important}
+[data-theme="dark"] .admin-rich-editor .fact-box{background:rgba(109,40,217,.12) !important;border-color:#3F3F46 !important}
+[data-theme="dark"] .admin-rich-editor .verdict-box{background:linear-gradient(120deg,rgba(109,40,217,.25),rgba(190,24,93,.25)) !important;border-color:#3F3F46 !important}
+[data-theme="dark"] .admin-rich-editor hr{border-top-color:#3F3F46}
+
+/* ---------- Botón eliminar ---------- */
+.admin-button-danger{background:#DC2626;border-color:#DC2626;color:#fff}
+.admin-button-danger:hover{background:#B91C1C;color:#fff}
+
+/* ---------- Teléfono: espacio visual ---------- */
 @media(max-width:767px){
   .admin-topbar{position:sticky;top:0;z-index:50}
-  .admin-form-grid{grid-template-columns:1fr}
-  .admin-form-field-wide{grid-column:auto}
-  .admin-editor-actions{
-    position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;
-    display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
-    background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border-top:1px solid rgba(0,0,0,.08);
-  }
-  [data-theme="dark"] .admin-editor-actions{background:rgba(24,22,32,.94);border-top-color:rgba(255,255,255,.1)}
-  .admin-editor-actions .admin-button{flex:1;min-height:48px;justify-content:center}
-  #article-form{padding-bottom:96px}
+  .admin-main{padding:16px 12px 100px}
+  .admin-view-title{font-size:20px;margin-bottom:16px}
+  .admin-form-grid{grid-template-columns:1fr;gap:18px}
+  .admin-form-field{margin-bottom:16px}
+  .admin-form-field label{margin-bottom:8px;display:block}
+  .admin-form-field input,.admin-form-field textarea,.admin-form-field select{min-height:48px;padding:12px 14px;font-size:15px}
+  .admin-form-field textarea{min-height:120px}
+  .admin-language-section{margin-top:24px;padding-top:20px;border-top:1px solid #E4E4E7}
+  .admin-language-section:first-of-type{border-top:none;margin-top:0;padding-top:0}
+  .admin-language-section h3{margin-bottom:16px}
+  .admin-toolbar{margin-bottom:12px}
+  .admin-rich-editor{min-height:200px;padding:14px;font-size:15px}
   .admin-tab span{font-size:10px}
   .admin-login-inner{padding:28px 20px}
 }
@@ -54,7 +74,7 @@
   .admin-tab{min-height:52px}
 }
 
-/* Tablet */
+/* ---------- Tablet ---------- */
 @media(min-width:768px){
   .admin-main{padding:28px 28px 64px}
   .admin-view-title{font-size:26px}
@@ -66,34 +86,68 @@
   .admin-dashboard-columns{grid-template-columns:1fr 1fr}
 }
 
-/* PC */
+/* ---------- PC ---------- */
 @media(min-width:1024px){
   .admin-main{padding:32px 40px 64px}
   .admin-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
-  .admin-sidebar{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto;transform:none;box-shadow:none}
+  .admin-sidebar{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto}
   .admin-menu-toggle{display:none}
-  .admin-ui-scrim{display:none}
 }
-
 @media(prefers-reduced-motion:reduce){
-  .admin-sidebar,.admin-ui-scrim,.admin-article-card,.admin-question-card,.admin-cat-card{transition:none}
+  .admin-article-card,.admin-question-card,.admin-cat-card{transition:none}
 }
 
-/* Acciones de preguntas: dos por tarjeta, envolventes y táctiles */
-.admin-question-actions{display:flex;flex-wrap:wrap;gap:8px}
-.admin-question-actions .admin-button{flex:1 1 auto;justify-content:center;min-height:44px}
-.admin-question-edit-actions{display:flex;flex-wrap:wrap;gap:8px}
-.admin-question-edit-actions .admin-button{flex:1 1 auto;justify-content:center;min-height:44px}
-@media(max-width:640px){
-  .admin-question-meta{flex-direction:column;align-items:stretch;gap:10px}
-  .admin-question-actions{width:100%}
-  .admin-question-actions .admin-button{flex:1 1 45%}
+/* ---------- Pestañas de idioma ---------- */
+.admin-lang-tabs{display:flex;gap:6px;margin-bottom:14px;border:1px solid #E4E4E7;border-radius:12px;padding:4px;background:#F5F3FF}
+.admin-lang-tab{flex:1;min-height:42px;border:none;border-radius:9px;background:transparent;color:#6B7280;font-size:13px;font-weight:700;transition:background-color .15s ease,color .15s ease}
+.admin-lang-tab.active{background:#fff;color:#5B21B6;box-shadow:0 2px 8px rgba(109,40,217,.12)}
+[data-theme="dark"] .admin-lang-tabs{background:#18181B;border-color:#3F3F46}
+[data-theme="dark"] .admin-lang-tab.active{background:#27272A;color:#C4B5FD}
+
+/* ---------- Toolbar pegajosa ---------- */
+.admin-toolbar{position:sticky;top:56px;z-index:6;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:10px}
+[data-theme="dark"] .admin-toolbar{background:rgba(24,24,27,.96)}
+.admin-toolbar button span{display:none}
+@media(min-width:640px){.admin-toolbar button span{display:inline}}
+
+/* ---------- Datos generales 2 columnas en móvil ---------- */
+@media(max-width:767px){
+  .admin-form-grid{grid-template-columns:1fr 1fr}
+  .admin-form-field-wide,.admin-form-field:has(#article-slug),.admin-form-field:has(#article-filter-tags){grid-column:1/-1}
+}
+@media(max-width:400px){.admin-form-grid{grid-template-columns:1fr}}
+
+/* ---------- Ocultar degradado y emojis ---------- */
+.admin-form-field:has(#article-gradient),
+.admin-form-field:has(#article-emoji-start),
+.admin-form-field:has(#article-emoji-end){display:none}
+
+/* ---------- Sidebar oculto en móvil/tablet (se usa el sheet) ---------- */
+@media(max-width:1023px){
+  .admin-sidebar{display:none!important}
+  .admin-layout{display:block}
 }
 
-.admin-editor-actions .admin-button{flex:1 1 0;min-width:0;font-size:12px;padding:0 8px}
-.admin-editor-actions .admin-button span{display:none}
-.admin-editor-actions .admin-button .lucide-icon{width:20px;height:20px}
-@media(min-width:480px){
-  .admin-editor-actions .admin-button span{display:inline}
-  .admin-editor-actions .admin-button{font-size:13px;padding:0 12px}
+/* ---------- Sheet unificado (sin FAB) ---------- */
+.admin-unified-scrim{position:fixed;inset:0;z-index:70;background:rgba(10,8,18,.45);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.admin-unified-scrim.is-on{opacity:1;pointer-events:auto}
+.admin-unified-sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:71;background:#fff;
+  border-radius:20px 20px 0 0;box-shadow:0 -24px 60px rgba(0,0,0,.25);
+  max-height:82vh;overflow-y:auto;
+  display:flex;flex-direction:column;gap:6px;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.7,.3,1);
 }
+.admin-unified-sheet.is-open{transform:translateY(0)}
+.admin-unified-sheet .admin-button{width:100%;justify-content:flex-start;min-height:46px;font-size:14px}
+.admin-unified-sheet .admin-button .lucide-icon{width:18px;height:18px}
+.admin-unified-group{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.16em;color:#7A7689;margin:10px 4px 4px}
+.admin-unified-group:first-child{margin-top:0}
+[data-theme="dark"] .admin-unified-sheet{background:#18181B}
+[data-theme="dark"] .admin-unified-group{color:#A1A1AA}
+@media(min-width:1024px){.admin-unified-scrim,.admin-unified-sheet{display:none!important}}
+
+/* ===== Sheet: el fondo no se mueve ===== */
+body.admin-sheet-open{overflow:hidden;overscroll-behavior:none}
+.admin-unified-scrim{touch-action:none}
+.admin-unified-sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
