@@ -865,7 +865,20 @@ if (!requireClient()) return;
 var loginForm = $('login-form'); if (loginForm) loginForm.addEventListener('submit', signIn);
 var logoutBtn = $('logout-button'); if (logoutBtn) logoutBtn.addEventListener('click', signOut);
 var reloadQuestionsBtn = $('reload-questions-btn'); if (reloadQuestionsBtn) reloadQuestionsBtn.addEventListener('click', loadQuestions);
-if (form) form.addEventListener('submit', function (e) { saveArticle(e, 'draft'); });
+
+// ---- EDITOR: botón principal inteligente + atajos ----
+function currentStatusFromForm() {
+  var sel = $('article-status');
+  return sel && sel.value === 'published' ? 'published' : 'draft';
+}
+function syncMainButtonLabel() {
+  var btn = $('save-article-btn');
+  if (!btn) return;
+  var isPub = currentStatusFromForm() === 'published';
+  btn.innerHTML = '<i data-lucide="' + (isPub ? 'rocket' : 'save') + '" class="lucide-icon"></i><span>' + (isPub ? 'Publicar artículo' : 'Guardar artículo') + '</span>';
+  if (window.lucide) lucide.createIcons();
+}
+if (form) form.addEventListener('submit', function (e) { saveArticle(e, currentStatusFromForm()); });
 var newArticleBtn = $('new-article-btn'); if (newArticleBtn) newArticleBtn.addEventListener('click', function () { selectArticle(null); });
 var backToListBtn = $('back-to-list-btn'); if (backToListBtn) backToListBtn.addEventListener('click', function () { switchView('articles'); });
 var saveDraftBtn = $('save-draft-btn'); if (saveDraftBtn) saveDraftBtn.addEventListener('click', function (e) { saveArticle(e, 'draft'); });
@@ -878,7 +891,10 @@ var importArticlesBtn = $('import-articles-btn'); if (importArticlesBtn) importA
 var importFileInput = $('import-file-input'); if (importFileInput) importFileInput.addEventListener('change', importArticles);
 var articleSearch = $('article-search'); if (articleSearch) articleSearch.addEventListener('input', paintList);
 var articleFilter = $('article-filter'); if (articleFilter) articleFilter.addEventListener('change', paintList);
+var statusSel = $('article-status');
+if (statusSel) statusSel.addEventListener('change', syncMainButtonLabel);
 
+// ---- PREGUNTAS ----
 var qFilter = $('question-status-filter'); if (qFilter) qFilter.addEventListener('change', function () { loadQuestions(this.value); });
 var qSearchEl = $('question-search'); if (qSearchEl) qSearchEl.addEventListener('input', function () { qSearch = this.value.toLowerCase(); paintQuestions(); });
 
@@ -891,7 +907,7 @@ document.querySelectorAll('.admin-stat-card[data-jump]').forEach(function (card)
       switchView('articles');
     } else if (view === 'questions') {
       var newStatus = card.getAttribute('data-status') || 'pending';
-      currentQStatus = newStatus;              // ← actualizar ANTES de pintar
+      currentQStatus = newStatus;
       var sf = $('question-status-filter'); if (sf) sf.value = newStatus;
       switchView('questions');
     }

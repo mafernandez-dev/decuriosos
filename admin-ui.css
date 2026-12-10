@@ -89,3 +89,11 @@
   .admin-question-actions{width:100%}
   .admin-question-actions .admin-button{flex:1 1 45%}
 }
+
+.admin-editor-actions .admin-button{flex:1 1 0;min-width:0;font-size:12px;padding:0 8px}
+.admin-editor-actions .admin-button span{display:none}
+.admin-editor-actions .admin-button .lucide-icon{width:20px;height:20px}
+@media(min-width:480px){
+  .admin-editor-actions .admin-button span{display:inline}
+  .admin-editor-actions .admin-button{font-size:13px;padding:0 12px}
+}
