@@ -161,3 +161,69 @@ body.admin-sheet-open{overflow:hidden;overscroll-behavior:none}
 [data-theme="dark"] .admin-content-switch{background:#18181B;border-color:#3F3F46}
 [data-theme="dark"] .admin-content-switch button.active{background:#27272A;color:#C4B5FD}
 .admin-nav-item[data-view="datos"],.admin-tab[data-view="datos"]{display:none!important}
+
+/* El Menú superior se muda a la tabbar inferior como "Ajustes" */
+@media(max-width:1023px){
+  .admin-menu-toggle{display:none!important}
+}
+/* 5 pestañas cómodas en la tabbar */
+.admin-tabbar{gap:2px}
+.admin-tab{padding:6px 2px;font-size:10px}
+@media(max-width:400px){
+  .admin-tab span{display:none}
+  .admin-tab{min-height:52px}
+}
+
+/* ===== Dashboard compacto en móvil ===== */
+@media(max-width:767px){
+  .admin-stats-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+  .admin-stat-card{padding:10px 4px;flex-direction:column;align-items:center;gap:2px;border-radius:12px}
+  .admin-stat-icon{display:none}
+  .admin-stat-value{font-size:18px}
+  .admin-stat-label{font-size:9px;text-align:center;letter-spacing:0}
+  .admin-dashboard-header .admin-button{min-height:40px;font-size:12px;padding:0 14px}
+  .admin-dashboard-columns .admin-dashboard-panel:has(#recent-activity-list){display:none}
+  .admin-cat-bar-row{margin-bottom:10px}
+}
+
+/* ===== Sheet: fondo congelado ===== */
+body.admin-sheet-open{overflow:hidden;overscroll-behavior:none}
+.admin-unified-sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.admin-unified-scrim{touch-action:none}
+
+/* ===== Toolbar flotante de selección ===== */
+.admin-sel-toolbar{position:fixed;z-index:80;display:flex;gap:4px;padding:6px;background:#fff;border:1px solid #E4E4E7;border-radius:12px;box-shadow:0 12px 32px rgba(17,17,17,.18)}
+.admin-sel-toolbar button{min-width:36px;height:36px;border-radius:8px;background:#F5F3FF;color:#3F3F46;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.admin-sel-toolbar button:active{background:#EDE9FE}
+[data-theme="dark"] .admin-sel-toolbar{background:#18181B;border-color:#3F3F46}
+[data-theme="dark"] .admin-sel-toolbar button{background:#27272A;color:#D4D4D8}
+
+/* ===== Cabecera de Artículos con pill + Acciones ===== */
+.admin-articles-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.admin-pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #E4E4E7;font-size:12px;font-weight:700;color:#4B4857}
+.admin-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#22C55E}
+[data-theme="dark"] .admin-pill{background:#18181B;border-color:#3F3F46;color:#D4D4D8}
+@media(min-width:768px){#articles-actions-btn{display:none}}
+
+/* ===== Complemento consolidado ===== */
+body.admin-sheet-open{overflow:hidden;overscroll-behavior:none}
+.admin-unified-sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.admin-unified-scrim{touch-action:none}
+.admin-sel-toolbar{position:fixed;z-index:80;display:flex;flex-wrap:nowrap;gap:4px;padding:6px;max-width:calc(100vw - 16px);overflow-x:auto;background:#fff;border:1px solid #E4E4E7;border-radius:12px;box-shadow:0 12px 32px rgba(17,17,17,.18)}
+.admin-sel-toolbar button{flex:none;min-width:36px;height:36px;border-radius:8px;background:#F5F3FF;color:#3F3F46;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.admin-sel-toolbar button:active{background:#EDE9FE}
+[data-theme="dark"] .admin-sel-toolbar{background:#18181B;border-color:#3F3F46}
+[data-theme="dark"] .admin-sel-toolbar button{background:#27272A;color:#D4D4D8}
+.admin-articles-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.admin-pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #E4E4E7;font-size:12px;font-weight:700;color:#4B4857}
+.admin-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#22C55E}
+[data-theme="dark"] .admin-pill{background:#18181B;border-color:#3F3F46;color:#D4D4D8}
+@media(min-width:768px){#articles-actions-btn{display:none}}
+
+/* ===== Conmutador Contenido (Artículos | Datos inútiles) ===== */
+.admin-content-switch{display:flex;gap:6px;margin-bottom:14px;border:1px solid #E4E4E7;border-radius:12px;padding:4px;background:#F5F3FF}
+.admin-content-switch button{flex:1;min-height:42px;border:none;border-radius:9px;background:transparent;color:#6B7280;font-size:13px;font-weight:700}
+.admin-content-switch button.active{background:#fff;color:#5B21B6;box-shadow:0 2px 8px rgba(109,40,217,.12)}
+[data-theme="dark"] .admin-content-switch{background:#18181B;border-color:#3F3F46}
+[data-theme="dark"] .admin-content-switch button.active{background:#27272A;color:#C4B5FD}
+.admin-nav-item[data-view="datos"],.admin-tab[data-view="datos"]{display:none!important}

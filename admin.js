@@ -106,7 +106,7 @@ function switchView(view) {
 
   if (view === 'articles') paintList();
   if (view === 'questions') loadQuestions();
-  if (view === 'categories') paintCategories();
+  if (view === 'categories') { loadDatosUsage().then(function () { paintCategories(); }); }
   if (view === 'dashboard') loadDashboard();
 }
 
@@ -155,10 +155,10 @@ async function loadDashboard() {
     var r = await client.from('newsletter_subscribers').select('*', { count: 'exact', head: true });
     if (!r.error) set('stat-subs', r.count || 0);
   } catch (e) {}
+  try { var rd = await client.from('datos').select('id', { count: 'exact', head: true }); if (!rd.error) set('stat-datos', rd.count || 0); } catch (e) {}
 
   // Barras por categoría
   renderCategoryBars();
-  loadDatosStats();
 
   // Actividad reciente
   var recent = allArticles.slice(0, 6);
@@ -204,39 +204,6 @@ function renderCategoryBars() {
   });
 }
 
-  var DATOS_CATS_UI = {
-    criaturas: { emoji: '🦕', label: 'Criaturas' },
-    cuerpo: { emoji: '🧠', label: 'Cuerpo humano' },
-    planeta: { emoji: '🌊', label: 'Espacio y Tierra' },
-    historia: { emoji: '🏛️', label: 'Historia absurda' }
-  };
-  async function loadDatosStats() {
-    var box = $('datos-stats-panel'); if (!box) return;
-    box.innerHTML = '<div class="admin-empty-mini">Cargando…</div>';
-    try {
-      var r = await client.from('datos').select('cat');
-      if (r.error) throw r.error;
-      var rows = r.data || [];
-      var total = rows.length || 1;
-      box.innerHTML = '';
-      var head = document.createElement('div');
-      head.className = 'admin-cat-bar-row';
-      head.innerHTML = '<div class="admin-cat-bar-label"><span>Total en el laboratorio</span><span class="admin-cat-bar-count">' + rows.length + '</span></div>';
-      box.appendChild(head);
-      Object.keys(DATOS_CATS_UI).forEach(function (k) {
-        var n = rows.filter(function (x) { return x.cat === k; }).length;
-        var pct = Math.round((n / total) * 100);
-        var row = document.createElement('div');
-        row.className = 'admin-cat-bar-row';
-        row.innerHTML =
-          '<div class="admin-cat-bar-label"><span>' + DATOS_CATS_UI[k].emoji + ' ' + DATOS_CATS_UI[k].label + '</span><span class="admin-cat-bar-count">' + n + '</span></div>' +
-          '<div class="admin-cat-bar-track"><div class="admin-cat-bar-fill" style="width:' + pct + '%;background:#6D28D9"></div></div>';
-        box.appendChild(row);
-      });
-    } catch (e) {
-      box.innerHTML = '<div class="admin-empty-mini">No se pudo leer el laboratorio.</div>';
-    }
-  }
 
 function paintList() {
   if (!articleList) return;
@@ -292,6 +259,16 @@ var DEFAULT_CATEGORIES = [
   { slug: 'internet', label_es: 'Internet', label_en: 'Internet', color: '#15803D' }
 ];
 var categories = DEFAULT_CATEGORIES.slice();
+
+var datosByCat = {};
+async function loadDatosUsage() {
+  datosByCat = {};
+  try {
+    var r = await client.from('datos').select('cat');
+    if (!r.error) (r.data || []).forEach(function (d) { datosByCat[d.cat] = (datosByCat[d.cat] || 0) + 1; });
+  } catch (e) {}
+}
+function datosUsage(slug) { return datosByCat[slug] || 0; }
 
 function publishCategories() {
   window.QPS_ADMIN_CATEGORIES = categories.slice();
@@ -358,7 +335,8 @@ function paintCategories() {
     var usage = document.createElement('span');
     usage.className = 'admin-cat-usage';
     var n = categoryUsage(c.slug);
-    usage.textContent = n + (n === 1 ? ' artículo' : ' artículos');
+    var m = datosUsage(c.slug);
+    usage.textContent = n + (n === 1 ? ' artículo' : ' artículos') + (m ? ' · ' + m + (m === 1 ? ' dato' : ' datos') : '');
     var actions = document.createElement('div');
     actions.className = 'admin-question-actions';
     actions.append(
@@ -404,6 +382,8 @@ async function saveCategoryEdit(c, es, en, color) {
 async function deleteCategory(c) {
   var n = categoryUsage(c.slug);
   if (n > 0) { showToast('No se puede eliminar: ' + n + ' artículo(s) la usan.'); return; }
+  var m = datosUsage(c.slug);
+if (m > 0) { showToast('No se puede eliminar: ' + m + ' dato(s) inútil(es) la usan.'); return; }
   var nd = 0;
   try { var rd = await client.from('datos').select('id', { count: 'exact', head: true }).eq('cat', c.slug); nd = rd.count || 0; } catch (e) {}
   if (nd > 0) { showToast('No se puede eliminar: ' + nd + ' dato(s) inútil(es) la usan.'); return; }
@@ -959,6 +939,9 @@ document.querySelectorAll('.admin-stat-card[data-jump]').forEach(function (card)
       currentQStatus = newStatus;
       var sf = $('question-status-filter'); if (sf) sf.value = newStatus;
       switchView('questions');
+    } else if (view === 'datos') {
+      var dn = document.querySelector('.admin-nav-item[data-view="datos"]');
+      if (dn) dn.click();
     }
   });
 });
