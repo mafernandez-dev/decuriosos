@@ -768,6 +768,9 @@ async function signIn(event) {
 async function signOut() {
   if (client) await client.auth.signOut();
   currentArticle = null;
+  document.documentElement.setAttribute('data-theme', 'light');
+  try { localStorage.setItem('admin_theme', 'light'); } catch (e) {}
+  setThemeIcon();
   showLogin('');
 }
 
