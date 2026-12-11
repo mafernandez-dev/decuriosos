@@ -125,12 +125,17 @@ async function loadPendingCount() {
 }
 
 async function loadDashboard() {
-  var published = allArticles.filter(function (a) { return a.status === 'published'; }).length;
-  var drafts = allArticles.filter(function (a) { return a.status === 'draft'; }).length;
-
   var set = function (id, v) { var el = $(id); if (el) el.textContent = v; };
+  var publishedArticles = allArticles.filter(function (a) { return a.status === 'published'; }).length;
+  var drafts = allArticles.filter(function (a) { return a.status === 'draft'; }).length;
+  var datosCount = 0;
+  try {
+    var rd = await client.from('datos').select('id', { count: 'exact', head: true });
+    if (!rd.error) datosCount = rd.count || 0;
+  } catch (e) {}
   set('stat-articles', allArticles.length);
-  set('stat-published', published);
+  set('stat-datos', datosCount);
+  set('stat-published', publishedArticles + datosCount);
   set('stat-drafts', drafts);
   set('article-count', allArticles.length);
   var ta = $('tab-articles-count'); if (ta) ta.textContent = allArticles.length;
@@ -155,7 +160,7 @@ async function loadDashboard() {
     var r = await client.from('newsletter_subscribers').select('*', { count: 'exact', head: true });
     if (!r.error) set('stat-subs', r.count || 0);
   } catch (e) {}
-  try { var rd = await client.from('datos').select('id', { count: 'exact', head: true }); if (!rd.error) set('stat-datos', rd.count || 0); } catch (e) {}
+  
 
   // Barras por categoría
   renderCategoryBars();
@@ -928,7 +933,7 @@ var qFilter = $('question-status-filter'); if (qFilter) qFilter.addEventListener
 var qSearchEl = $('question-search'); if (qSearchEl) qSearchEl.addEventListener('input', function () { qSearch = this.value.toLowerCase(); paintQuestions(); });
 
 // Salto desde tarjetas del dashboard
-document.querySelectorAll('.admin-stat-card[data-jump]').forEach(function (card) {
+document.querySelectorAll('[data-jump]').forEach(function (card) {
   card.addEventListener('click', function () {
     var view = card.getAttribute('data-jump');
     if (view === 'articles') {

@@ -238,6 +238,9 @@
     sync();
   }
 
+    /* ---------- API pública para la burbuja de admin-ui.js ---------- */
+  window.QPS_TRANSLATE_API = { text: translateText, body: translateBody };
+
   /* ---------- Arranque ---------- */
   function init() {
     PAIRS.forEach(function (p) { wireField(p.es, p.en); });

@@ -70,9 +70,6 @@
       '<div class="da-head"><div><h1 class="admin-view-title">Datos inútiles</h1>' +
       '<p class="da-sub">Verdades a medias, documentadas con cariño. Se publican al instante en el laboratorio.</p></div>' +
       '<div class="da-head-actions"><span class="da-sync" id="da-sync">Conectando…</span>' +
-      '<a class="da-btn" href="datos.html" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link" class="lucide-icon"></i>Ver en el sitio</a>' +
-      '<button type="button" class="da-btn" id="da-export"><i data-lucide="download" class="lucide-icon"></i>Exportar JSON</button>' +
-      '<button type="button" class="da-btn da-btn-primary" id="da-new"><i data-lucide="plus" class="lucide-icon"></i>Nuevo dato</button>' +
       '<button type="button" class="da-btn da-btn-primary" id="da-new-mobile"><i data-lucide="zap" class="lucide-icon"></i>Acciones</button></div></div>' +
       '<div class="da-toolbar">' +
       '<input class="da-input da-search" id="da-q" type="search" placeholder="Buscar por título, texto o veredicto…" aria-label="Buscar datos">' +
@@ -410,6 +407,53 @@ async function persist(method, path, body, prefer) {
       .catch(function (e) { toast('No se pudo guardar el orden (' + e.message + ').', null, null, true); });
   }
 
+    function exportJson() {
+    var blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'datos-decuriosos.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('JSON exportado con ' + rows.length + ' datos.');
+  }
+  function openSite() { window.open('datos.html', '_blank'); }
+   window.QPS_DATOS_API = {
+    newDatum: function () { openDrawer(null); },
+    exportJson: exportJson,
+    importJson: importJson,
+    openSite: openSite
+  };
+
+    function importJson() {
+    var input = document.createElement('input');
+    input.type = 'file'; input.accept = 'application/json,.json';
+    input.addEventListener('change', function () {
+      var file = input.files[0]; if (!file) return;
+      var reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          var data = JSON.parse(e.target.result);
+          if (!Array.isArray(data)) throw new Error('El archivo no contiene una lista de datos.');
+          var clean = data.map(function (d) {
+            return {
+              id: String(d.id || slug(d.titulo || '')), cat: d.cat || 'historia', img: d.img || '',
+              titulo: d.titulo || '', texto: d.texto || '', veredicto: d.veredicto || '',
+              titulo_en: d.titulo_en || '', texto_en: d.texto_en || '', veredicto_en: d.veredicto_en || '',
+              sort_order: Number(d.sort_order) || (rows.length + 1)
+            };
+          }).filter(function (d) { return d.id && d.titulo; });
+          if (!clean.length) throw new Error('No hay datos válidos en el archivo.');
+          await persist('POST', 'datos?on_conflict=id', clean, 'return=minimal,resolution=merge-duplicates');
+          toast('📥 ' + clean.length + ' dato(s) importados.');
+          await loadRows();
+        } catch (err) {
+          toast('No se pudo importar (' + err.message + ').', null, null, true);
+        }
+      };
+      reader.readAsText(file);
+    });
+    input.click();
+  }
+
   /* ---------- Eventos ---------- */
   function bind() {
     document.addEventListener('click', function (e) {
@@ -418,15 +462,7 @@ async function persist(method, path, body, prefer) {
       var v = btn.getAttribute('data-view');
       requestAnimationFrame(function () { if (v === 'datos') showDatos(); else hideDatos(); });
     });
-    $('da-new').addEventListener('click', function () { openDrawer(null); });
-    $('da-export').addEventListener('click', function () {
-      var blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'datos-decuriosos.json';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      toast('JSON exportado con ' + rows.length + ' datos.');
-    });
+
     $('da-q').addEventListener('input', function (e) { q = e.target.value.trim(); render(); persistState(); });
     $('da-cat').addEventListener('change', function (e) { cat = e.target.value; render(); persistState(); });
     $('da-sort').addEventListener('change', function (e) { sort = e.target.value; render(); persistState(); });
@@ -535,6 +571,7 @@ async function persist(method, path, body, prefer) {
     sheet.className = 'da-actions-sheet'; sheet.id = 'da-actions-sheet'; sheet.hidden = true;
     sheet.innerHTML =
       '<button type="button" class="da-btn" id="da-sheet-export"><i data-lucide="download" class="lucide-icon"></i><span>Exportar JSON</span></button>' +
+      '<button type="button" class="da-btn" id="da-sheet-import"><i data-lucide="download" class="lucide-icon"></i><span>Importar JSON</span></button>' +
       '<button type="button" class="da-btn da-btn-primary" id="da-sheet-new"><i data-lucide="plus" class="lucide-icon"></i><span>Nuevo dato</span></button>' +
       '<button type="button" class="da-btn" id="da-sheet-site"><i data-lucide="external-link" class="lucide-icon"></i><span>Ver en el sitio</span></button>';
     document.body.appendChild(scrim);
@@ -556,9 +593,10 @@ async function persist(method, path, body, prefer) {
     scrim.addEventListener('click', closeSheet);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
-    $('da-sheet-export').addEventListener('click', function () { closeSheet(); $('da-export').click(); });
-    $('da-sheet-new').addEventListener('click', function () { closeSheet(); $('da-new').click(); });
-    $('da-sheet-site').addEventListener('click', function () { closeSheet(); window.open('datos.html', '_blank'); });
+    $('da-sheet-export').addEventListener('click', function () { closeSheet(); exportJson(); });
+    $('da-sheet-import').addEventListener('click', function () { closeSheet(); importJson(); });
+    $('da-sheet-new').addEventListener('click', function () { closeSheet(); openDrawer(null); });
+    $('da-sheet-site').addEventListener('click', function () { closeSheet(); openSite(); });
 
     if (window.lucide) window.lucide.createIcons();
   }

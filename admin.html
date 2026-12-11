@@ -24,7 +24,7 @@
     <div class="admin-login-inner">
       <div class="admin-brand">
         <span class="admin-brand-mark"><i data-lucide="sparkles" class="lucide-icon"></i></span>
-        <span>DeCuriosos <small>ADMIN</small></span>
+        <span class="admin-brand-tag"><small>ADMIN</small></span>
       </div>
       <p class="admin-eyebrow">Panel privado</p>
       <h1>Inicia sesión</h1>
@@ -45,7 +45,7 @@
     <header class="admin-topbar">
       <div class="admin-brand">
         <span class="admin-brand-mark"><i data-lucide="sparkles" class="lucide-icon"></i></span>
-        <span>DeCuriosos <small>ADMIN</small></span>
+        <span class="admin-brand-tag"><small>ADMIN</small></span>
       </div>
       <div class="admin-topbar-actions">
         <button id="theme-toggle" class="admin-icon-btn" title="Cambiar tema" aria-label="Cambiar tema"><i data-lucide="moon" class="lucide-icon"></i></button>
@@ -104,47 +104,34 @@
         <div id="dashboard-view" class="admin-view" hidden>
           <div class="admin-dashboard-header">
             <h2 class="admin-view-title">Dashboard</h2>
-            <a class="admin-button admin-button-light" href="https://decuriosos.com" target="_blank" rel="noopener noreferrer"><i data-lucide="globe" class="lucide-icon"></i><span>Ver sitio</span></a>
           </div>
 
-          <div class="admin-stats-grid">
-            <button type="button" class="admin-stat-card" data-jump="articles" data-filter="all">
-              <div class="admin-stat-icon"><i data-lucide="file-text" class="lucide-icon"></i></div>
-              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-articles">0</div><div class="admin-stat-label">Artículos</div></div>
-            </button>
-            <button type="button" class="admin-stat-card" data-jump="articles" data-filter="published">
-              <div class="admin-stat-icon"><i data-lucide="check-circle" class="lucide-icon"></i></div>
-              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-published">0</div><div class="admin-stat-label">Publicados</div></div>
-            </button>
-            <button type="button" class="admin-stat-card" data-jump="articles" data-filter="draft">
-              <div class="admin-stat-icon"><i data-lucide="file-pen" class="lucide-icon"></i></div>
-              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-drafts">0</div><div class="admin-stat-label">Borradores</div></div>
-            </button>
-            <button type="button" class="admin-stat-card" data-jump="questions" data-status="pending">
-              <div class="admin-stat-icon"><i data-lucide="message-circle" class="lucide-icon"></i></div>
-              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-pending">0</div><div class="admin-stat-label">Pendientes</div></div>
-            </button>
-            <button type="button" class="admin-stat-card" data-jump="questions" data-status="approved">
-              <div class="admin-stat-icon"><i data-lucide="badge-check" class="lucide-icon"></i></div>
-              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-approved">0</div><div class="admin-stat-label">Aprobadas</div></div>
-            </button>
-            <button type="button" class="admin-stat-card" data-jump="questions" data-status="rejected">
-              <div class="admin-stat-icon"><i data-lucide="x-circle" class="lucide-icon"></i></div>
-              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-rejected">0</div><div class="admin-stat-label">Rechazadas</div></div>
-            </button>
-            <button type="button" class="admin-stat-card" data-jump="questions" data-status="done">
-              <div class="admin-stat-icon"><i data-lucide="archive" class="lucide-icon"></i></div>
-              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-done">0</div><div class="admin-stat-label">Historial</div></div>
-            </button>
-            <div class="admin-stat-card">
-              <div class="admin-stat-icon"><i data-lucide="users" class="lucide-icon"></i></div>
-              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-subs">0</div><div class="admin-stat-label">Suscriptores</div></div>
-            </div>
-            <button type="button" class="admin-stat-card" data-jump="datos">
-              <div class="admin-stat-icon"><i data-lucide="sparkles" class="lucide-icon"></i></div>
-              <div class="admin-stat-info"><div class="admin-stat-value" id="stat-datos">0</div><div class="admin-stat-label">Datos</div></div>
-            </button>
-          </div>
+     <div class="admin-stats-grid">
+  <section class="admin-stat-group">
+    <h3 class="admin-stat-group-title">Contenido</h3>
+    <div class="admin-stat-group-row">
+      <button type="button" class="admin-stat-mini" data-jump="articles" data-filter="all"><strong id="stat-articles">0</strong><span>Artículos</span></button>
+      <button type="button" class="admin-stat-mini" data-jump="datos"><strong id="stat-datos">0</strong><span>Datos</span></button>
+      <button type="button" class="admin-stat-mini" data-jump="articles" data-filter="published"><strong id="stat-published">0</strong><span>Publicados</span></button>
+      <button type="button" class="admin-stat-mini" data-jump="articles" data-filter="draft"><strong id="stat-drafts">0</strong><span>Borradores</span></button>
+    </div>
+  </section>
+  <section class="admin-stat-group">
+    <h3 class="admin-stat-group-title">Comentarios</h3>
+    <div class="admin-stat-group-row">
+      <button type="button" class="admin-stat-mini" data-jump="questions" data-status="pending"><strong id="stat-pending">0</strong><span>Pendientes</span></button>
+      <button type="button" class="admin-stat-mini" data-jump="questions" data-status="approved"><strong id="stat-approved">0</strong><span>Aprobadas</span></button>
+      <button type="button" class="admin-stat-mini" data-jump="questions" data-status="rejected"><strong id="stat-rejected">0</strong><span>Rechazadas</span></button>
+      <button type="button" class="admin-stat-mini" data-jump="questions" data-status="done"><strong id="stat-done">0</strong><span>Historial</span></button>
+    </div>
+  </section>
+  <section class="admin-stat-group">
+    <h3 class="admin-stat-group-title">Comunidad</h3>
+    <div class="admin-stat-group-row">
+      <button type="button" class="admin-stat-mini"><strong id="stat-subs">0</strong><span>Suscriptores</span></button>
+    </div>
+  </section>
+</div>
 
           <div class="admin-dashboard-columns">
             <div class="admin-dashboard-panel">
