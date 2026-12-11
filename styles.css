@@ -34,7 +34,7 @@ html{scroll-behavior:smooth;scrollbar-width:none;overflow-x:clip}
 html::-webkit-scrollbar{width:0;height:0;display:none}
 body{
   background:var(--bg);color:var(--ink);font-family:var(--font-body);
-  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;
 }
 body.locked{overflow:hidden}
 img,svg{display:block;max-width:100%}
@@ -899,3 +899,9 @@ body[data-appview] .read-progress{display:none!important}
 @media(min-width:1024px){
 .post-aside{display:block;position:sticky;top:96px}
 }
+
+.dato-grad{background:linear-gradient(135deg,var(--violet-soft),var(--magenta-pale))}
+.grad-animales{background:linear-gradient(135deg,#FBCFE8 0%,#FDE68A 60%,#F9A8D4 100%)}
+.grad-espacio{background:linear-gradient(135deg,#CFFAFE 0%,#BFDBFE 60%,#93C5FD 100%)}
+.grad-musica{background:linear-gradient(135deg,#FDE68A 0%,#FBCFE8 60%,#F9A8D4 100%)}
+.grad-internet{background:linear-gradient(135deg,#A7F3D0 0%,#CFFAFE 60%,#99F6E4 100%)}

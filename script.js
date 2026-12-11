@@ -43,6 +43,8 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
   }
   var SLUG = isArticle ? querySlug() : '';
   var CURRENT = isArticle ? findArticle(SLUG) : null;
+  var cloudArticlesResolved = false;
+  function cloudPending() { return !cloudArticlesResolved && !!((CFG.supabase || {}).enabled); }
 
   var postUrl = function (slug) { return ROOT + '/' + POST_PAGE + '?slug=' + encodeURIComponent(slug); };
   var imgUrl = function (slug) { return ROOT + '/' + IMG_BASE + '/' + slug + '.' + IMG_EXT; };
@@ -130,9 +132,12 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
       });
       ART.splice.apply(ART, [0, ART.length].concat(fromCloud));
       CURRENT = isArticle ? findArticle(SLUG) : null;
+      cloudArticlesResolved = true;
       renderAll();
     } catch (error) {
       console.warn('No se pudieron cargar los artículos de Supabase; se conserva el contenido local.', error);
+      cloudArticlesResolved = true;
+      renderAll();
     }
   }
 
@@ -154,6 +159,7 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
           titulo_en: row.titulo_en || '', texto_en: row.texto_en || '', veredicto_en: row.veredicto_en || ''
         };
       })));
+      syncDatosCats();
       renderAll();
     } catch (error) {
       console.warn('No se pudieron cargar los datos de Supabase; se conservan los locales.', error);
@@ -183,6 +189,7 @@ async function loadSiteCategories() {
     CLOUD_CATS = {};
     rows.forEach(function (r) { CLOUD_CATS[r.slug] = r; });
     applyCategoryColors();
+    syncDatosCats();
     renderAll();
   } catch (error) {
     console.warn('No se pudieron cargar las categorías de Supabase; se usan las locales.', error);
@@ -195,6 +202,14 @@ function catLabel(k) {
   var v = t('categories.' + k);
   if (v !== 'categories.' + k) return v;
   return String(k || '').replace(/[-_]/g, ' ').replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
+}
+
+function syncDatosCats() {
+  var emoji = { criaturas:'🦕', cuerpo:'🧠', planeta:'🌊', historia:'🏛️', animales:'🐾', espacio:'🚀', musica:'🎵', internet:'🌐' };
+  var next = {};
+  Object.keys(CLOUD_CATS).forEach(function (k) { var c = CLOUD_CATS[k]; next[k] = { emoji: emoji[k] || '🧪', es: c.label_es, en: c.label_en }; });
+  DATOS.forEach(function (d) { if (!next[d.cat]) next[d.cat] = (window.QPS_DATOS_CATS && window.QPS_DATOS_CATS[d.cat]) || { emoji: '🧪', es: d.cat, en: d.cat }; });
+  DATOS_CATS = next;
 }
 
   /* ---------- TEMA ---------- */
@@ -727,8 +742,9 @@ return !!(a.enabled && a.client && allows('ads'));
     if (!ART.length) return null;
     return ART[isoWeek(new Date()) % ART.length];
   }
-  function renderFeatured() {
+    function renderFeatured() {
     var m = $('featured-mount'); if (!m) return;
+    if (isHome && cloudPending()) { m.innerHTML = '<div class="featured-card" aria-hidden="true" style="min-height:360px;opacity:.45"></div>'; return; }
     var a = pickFeatured(content()); if (!a) return;
     var v = articleView(a);
     m.innerHTML = '<div class="featured-card"><div class="featured-media"><img src="' + coverUrl(a) + '" data-fallback="' + a.slug + '" width="1600" height="1000" decoding="async" alt="' + esc(v.title) + '" /></div>' +
@@ -737,8 +753,9 @@ return !!(a.enabled && a.client && allows('ads'));
       '<div class="featured-tags">' + v.tags.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' +
       '<a class="btn btn-dark" href="' + postUrl(a.slug) + '">' + esc(t('featured.cta')) + '</a></div></div>';
   }
-  function renderMoreRow() {
+    function renderMoreRow() {
     var row = $('more-row'); if (!row) return;
+    if (cloudPending()) { row.hidden = true; return; }
     var rem = ART.length - featuredCount();
     row.hidden = rem <= 0;
     var h = $('more-hint'); if (h) h.textContent = t('archive.moreHint', { n: rem });
@@ -835,6 +852,10 @@ function renderChips() {
     var mount = $('post-mount'); if (!mount) return;
     var cta = $('suscripcion');
     if (!CURRENT) {
+      if (cloudPending()) {
+        mount.innerHTML = '<div class="container post-missing"><p class="badge">' + esc(t('archive.badge')) + '</p><h1 style="opacity:.4">Cargando experimento…</h1></div>';
+        return;
+      }
       if (cta) cta.hidden = true;
       var bar = $('read-progress'); if (bar) bar.style.display = 'none';
       mount.innerHTML = '<div class="container post-missing">' +

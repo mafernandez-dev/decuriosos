@@ -154,3 +154,10 @@ body.admin-sheet-open{overflow:hidden;overscroll-behavior:none}
 
 .admin-rich-editor .fact-box>p:first-child{font-size:11px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.18em!important;color:#0E7490!important}
 .admin-rich-editor .verdict-box>p:first-child{font-size:11px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.18em!important;color:#5B21B6!important}
+
+.admin-content-switch{display:flex;gap:6px;margin-bottom:14px;border:1px solid #E4E4E7;border-radius:12px;padding:4px;background:#F5F3FF}
+.admin-content-switch button{flex:1;min-height:42px;border:none;border-radius:9px;background:transparent;color:#6B7280;font-size:13px;font-weight:700}
+.admin-content-switch button.active{background:#fff;color:#5B21B6;box-shadow:0 2px 8px rgba(109,40,217,.12)}
+[data-theme="dark"] .admin-content-switch{background:#18181B;border-color:#3F3F46}
+[data-theme="dark"] .admin-content-switch button.active{background:#27272A;color:#C4B5FD}
+.admin-nav-item[data-view="datos"],.admin-tab[data-view="datos"]{display:none!important}

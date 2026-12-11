@@ -6,12 +6,31 @@
   'use strict';
   var CFG = window.QPS_CONFIG;
   if (!CFG || !CFG.supabase || !CFG.supabase.url) return;
-  var CATS = window.QPS_DATOS_CATS || {
+    var CATS = window.QPS_DATOS_CATS || {
     criaturas: { emoji: '🦕', es: 'Criaturas', en: 'Creatures' },
     cuerpo: { emoji: '🧠', es: 'Cuerpo humano', en: 'Human body' },
     planeta: { emoji: '🌊', es: 'Espacio y Tierra', en: 'Space & Earth' },
     historia: { emoji: '🏛️', es: 'Historia absurda', en: 'Absurd history' }
   };
+  var EMOJI = { criaturas:'🦕', cuerpo:'🧠', planeta:'🌊', historia:'🏛️', animales:'🐾', espacio:'🚀', musica:'🎵', internet:'🌐' };
+  function rebuildCatSelects() {
+    var opts = Object.keys(CATS).map(function (k) { return '<option value="' + k + '">' + CATS[k].emoji + ' ' + esc(CATS[k].es) + '</option>'; }).join('');
+    var f = $('da-cat');
+    if (f) { var kv = f.value; f.innerHTML = '<option value="all">Todas las categorías</option>' + opts; f.value = CATS[kv] ? kv : 'all'; cat = f.value; }
+    var g = $('da-f-cat');
+    if (g) { var gv = g.value; g.innerHTML = opts; if (CATS[gv]) g.value = gv; }
+  }
+  function refreshCats() {
+    var src = window.QPS_ADMIN_CATEGORIES;
+    if (!src || !src.length) return;
+    var next = {};
+    src.forEach(function (c) { next[c.slug] = { emoji: EMOJI[c.slug] || (CATS[c.slug] && CATS[c.slug].emoji) || '🧪', es: c.label_es, en: c.label_en }; });
+    rows.forEach(function (r) { if (!next[r.cat]) next[r.cat] = CATS[r.cat] || { emoji: '🧪', es: r.cat, en: r.cat }; });
+    CATS = next;
+    rebuildCatSelects();
+    if (loaded) render();
+  }
+  window.addEventListener('qps:categories', refreshCats);
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var norm = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
@@ -28,7 +47,7 @@
   var token = null;
   var VIEWS_KEY = 'qps_datos_views', STATE_KEY = 'qps_datos_view_state';
 
-  var sb = window.supabase ? window.supabase.createClient(CFG.supabase.url, CFG.supabase.publishableKey) : null;
+  var sb = window.supabase ? window.supabase.createClient(CFG.supabase.url, CFG.supabase.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: window.sessionStorage } }) : null;
 
   function savedViews() { try { return JSON.parse(localStorage.getItem(VIEWS_KEY) || '{}'); } catch (e) { return {}; } }
   function persistState() { try { localStorage.setItem(STATE_KEY, JSON.stringify({ q: q, cat: cat, sort: sort, view: view })); } catch (e) {} }
@@ -101,8 +120,7 @@
       '<div class="da-field"><label for="da-f-veredicto-en">Verdict</label><input class="da-input" id="da-f-veredicto-en" type="text"></div>' +
       '</form></div>' +
       '<div class="da-drawer-foot"><button type="button" class="da-btn" id="da-cancel">Cancelar</button>' +
-      '<button type="button" class="da-btn" id="da-publish"><i data-lucide="rocket" class="lucide-icon"></i>Publicar</button>' +
-      '<button type="button" class="da-btn da-btn-primary" id="da-save"><i data-lucide="save" class="lucide-icon"></i>Guardar dato</button></div>';
+      '<button type="button" class="da-btn da-btn-primary" id="da-save"><i data-lucide="save" class="lucide-icon"></i>Guardar y publicar</button></div>';
     document.body.appendChild(drawer);
     var toast = document.createElement('div');
     toast.className = 'da-toast'; toast.id = 'da-toast'; toast.hidden = true;
@@ -141,11 +159,6 @@
     document.querySelectorAll('[data-view="datos"]').forEach(function (b) { b.classList.remove('active'); });
     closeDrawer();
   }
-  function hideDatos() {
-    var v = $('datos-view'); if (v) v.hidden = true;
-    document.querySelectorAll('[data-view="datos"]').forEach(function (b) { b.classList.remove('active'); });
-    closeDrawer();
-  }
 
   /* ---------- API ---------- */
   function headers(extra) {
@@ -164,7 +177,7 @@
     setSync('loading');
     renderSkeleton();
     try {
-      if (sb) { var s = await sb.auth.getSession(); token = s && s.data && s.data.session ? s.data.session.access_token : null; }
+      await ensureToken();
       var r = await fetch(url('datos?select=*&order=sort_order.asc,created_at.asc'), { headers: headers() });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       rows = await r.json();
@@ -177,12 +190,18 @@
       box.innerHTML = '<strong>No se pudieron cargar los datos</strong><p>' + esc(e.message) + '. Revisa tu sesión o la conexión.</p><button type="button" class="da-btn da-btn-primary" id="da-retry">Reintentar</button>';
       $('da-retry').addEventListener('click', function () { box.hidden = true; $('da-list-wrap').hidden = false; loadRows(); });
     }
+    refreshCats();
   }
-  async function persist(method, path, body, prefer) {
-    var r = await fetch(url(path), { method: method, headers: headers({ Prefer: prefer || 'return=minimal' }), body: body ? JSON.stringify(body) : undefined });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r;
-  }
+async function ensureToken() {
+  if (!sb) return;
+  try { var s = await sb.auth.getSession(); token = s && s.data && s.data.session ? s.data.session.access_token : null; } catch (e) { token = null; }
+}
+async function persist(method, path, body, prefer) {
+  await ensureToken();
+  var r = await fetch(url(path), { method: method, headers: headers({ Prefer: prefer || 'return=minimal' }), body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r;
+} 
 
   /* ---------- Render ---------- */
   function filtered() {
@@ -507,10 +526,6 @@
       if (e.key === 'Escape') { closeDrawer(); var p = document.querySelector('.da-pop'); if (p) p.remove(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !$('da-drawer').hidden) { e.preventDefault(); save(); }
     });
-        $('da-publish').addEventListener('click', function () {
-      save();
-      toast('Dato publicado al instante en el laboratorio.');
-    });
   }
 
     function buildActionsSheet() {
@@ -552,6 +567,7 @@
   restoreState();
   build();
   $('da-q').value = q; $('da-cat').value = cat; $('da-sort').value = sort;
+  refreshCats();
   rebuildViews();
   bind();
   buildActionsSheet();

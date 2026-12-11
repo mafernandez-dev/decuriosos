@@ -293,6 +293,11 @@ var DEFAULT_CATEGORIES = [
 ];
 var categories = DEFAULT_CATEGORIES.slice();
 
+function publishCategories() {
+  window.QPS_ADMIN_CATEGORIES = categories.slice();
+  window.dispatchEvent(new CustomEvent('qps:categories'));
+}
+
 function updateCategoryBadge() {
   var el = $('category-count'); if (el) el.textContent = categories.length;
 }
@@ -309,6 +314,7 @@ async function loadCategories() {
   renderCategoryOptions($('article-category') ? $('article-category').value : 'historia');
   paintCategories();
   renderCategoryBars();
+  publishCategories();
 }
 
 function renderCategoryOptions(selected) {
@@ -392,11 +398,15 @@ async function saveCategoryEdit(c, es, en, color) {
     paintCategories(); renderCategoryBars();
     showToast('✏️ Categoría actualizada');
   } catch (e) { showToast(friendlyError(e)); }
+  publishCategories();
 }
 
 async function deleteCategory(c) {
   var n = categoryUsage(c.slug);
   if (n > 0) { showToast('No se puede eliminar: ' + n + ' artículo(s) la usan.'); return; }
+  var nd = 0;
+  try { var rd = await client.from('datos').select('id', { count: 'exact', head: true }).eq('cat', c.slug); nd = rd.count || 0; } catch (e) {}
+  if (nd > 0) { showToast('No se puede eliminar: ' + nd + ' dato(s) inútil(es) la usan.'); return; }
   if (!window.confirm('¿Eliminar la categoría "' + c.label_es + '"?')) return;
   try {
     var r = await client.from('categories').delete().eq('slug', c.slug);
@@ -407,6 +417,7 @@ async function deleteCategory(c) {
     paintCategories(); renderCategoryBars();
     showToast('🗑 Categoría eliminada');
   } catch (e) { showToast(friendlyError(e)); }
+  publishCategories();
 }
 
 async function createCategory(labelEs, labelEn, color) {
@@ -423,6 +434,7 @@ async function createCategory(labelEs, labelEn, color) {
     showToast('🏷 Categoría "' + r.data.label_es + '" creada');
     return r.data.slug;
   } catch (e) { showToast(friendlyError(e)); return null; }
+  publishCategories();
 }
 
 function readCategory() {
