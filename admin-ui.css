@@ -151,3 +151,6 @@
 body.admin-sheet-open{overflow:hidden;overscroll-behavior:none}
 .admin-unified-scrim{touch-action:none}
 .admin-unified-sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+.admin-rich-editor .fact-box>p:first-child{font-size:11px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.18em!important;color:#0E7490!important}
+.admin-rich-editor .verdict-box>p:first-child{font-size:11px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.18em!important;color:#5B21B6!important}

@@ -596,8 +596,19 @@ function fillContent(language, content) {
   var e = $('excerpt-' + language); if (e) e.value = content.excerpt || '';
   var h = $('hook-' + language); if (h) h.value = content.hook || '';
   var tg = $('tags-' + language); if (tg) tg.value = Array.isArray(content.tags) ? content.tags.join(', ') : '';
-  var b = $('body-' + language); if (b) b.innerHTML = content.body || '';
+  var b = $('body-' + language); if (b) b.innerHTML = normalizeLabBoxes(content.body || '');
 }
+
+  function normalizeLabBoxes(html) {
+    var doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
+    var root = doc.body.firstChild;
+    if (!root) return html || '';
+    root.querySelectorAll('.fact-box, .verdict-box').forEach(function (box) {
+      var first = box.querySelector('p');
+      if (first && !first.classList.contains('label')) first.classList.add('label');
+    });
+    return root.innerHTML;
+  }
 
 function selectArticle(article) {
   currentArticle = article;
@@ -643,8 +654,10 @@ function cleanBody(root) {
     var fragment = document.createDocumentFragment();
     Array.prototype.forEach.call(node.childNodes, function (child) { fragment.appendChild(cleanNode(child)); });
     if (!allowed[node.tagName]) return fragment;
-    var clean = document.createElement(node.tagName.toLowerCase());
-    if (node.tagName === 'DIV' || node.tagName === 'SPAN') {
+    var tag = node.tagName.toLowerCase();
+    if (tag === 'b') tag = 'strong';
+    var clean = document.createElement(tag);
+    if (tag === 'div' || tag === 'span' || tag === 'p') {
       var safe = (node.getAttribute('class') || '').split(/\s+/).filter(function (n) { return classes[n]; });
       if (safe.length) clean.className = safe.join(' ');
     }
