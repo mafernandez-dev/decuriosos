@@ -258,9 +258,7 @@
       clearTimeout(tBar);
       tBar = setTimeout(placeBar, 120);
     });
-        document.addEventListener('contextmenu', function (e) {
-      if (e.target.closest && e.target.closest('.admin-rich-editor')) e.preventDefault();
-    });
+    
     document.addEventListener('scroll', hideBar, true);
     bar.addEventListener('pointerdown', function (e) { e.preventDefault(); });
 

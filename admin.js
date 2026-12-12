@@ -786,7 +786,8 @@ function showPreview() {
       es.body +
     '</div>';
   var modal = $('preview-modal'); if (modal) modal.hidden = false;
-  document.body.classList.add('locked');
+document.body.classList.add('locked');
+var cb = $('close-preview-btn'); if (cb) cb.focus();
 }
 
 function closePreview() {
