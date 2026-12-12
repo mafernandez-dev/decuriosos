@@ -68,8 +68,17 @@ body.no-grain::after{content:none}
 .container{max-width:1152px;margin:0 auto;padding:0 16px}
 @media(min-width:768px){.container{padding:0 24px}}
 
-.skip-link{position:absolute;left:16px;top:-80px;z-index:300;background:var(--violet);color:var(--bg);font-weight:700;font-size:14px;padding:16px 24px;border-radius:var(--radius);transition:top .2s ease}
-.skip-link:focus{top:16px}
+.skip-link{
+position:fixed;left:16px;top:16px;z-index:300;
+background:var(--violet);color:var(--bg);font-weight:700;font-size:14px;
+padding:16px 24px;border-radius:var(--radius);
+transform:translateY(-200%);opacity:0;visibility:hidden;pointer-events:none;
+transition:transform .2s ease,opacity .2s ease,visibility 0s linear .2s;
+}
+.skip-link:focus-visible{
+transform:none;opacity:1;visibility:visible;pointer-events:auto;
+transition:transform .2s ease,opacity .2s ease,visibility 0s;
+}
 
 /* ============ BOTONES / CHIPS / BADGES ============ */
 .btn{
@@ -890,6 +899,158 @@ body[data-appview] .read-progress{display:none!important}
 .app-brandbar{cursor:pointer}
 .app-sheet-head .icon-btn{width:36px;height:36px;border-radius:10px}
 .app-sheet-head .icon-btn svg{width:18px;height:18px;display:block}
+
+/* ============ FONDO VIVO: CAMPO DE CHISPAS ============ */
+#bg-sparks{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55}
+
+/* ============ LOADER DE ARRANQUE ============ */
+.site-loader{position:fixed;inset:0;z-index:600;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease,visibility 0s}
+.site-loader.is-done{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.site-loader-inner{display:flex;flex-direction:column;align-items:center;gap:18px}
+.site-loader-logo{height:64px;width:auto;animation:loader-float 1.6s ease-in-out infinite}
+@keyframes loader-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.02)}}
+.site-loader-dots{display:flex;gap:8px}
+.site-loader-dots span{width:9px;height:9px;border-radius:50%;animation:loader-dot 1s ease-in-out infinite}
+.site-loader-dots span:nth-child(1){background:var(--violet)}
+.site-loader-dots span:nth-child(2){background:var(--magenta-bright);animation-delay:.15s}
+.site-loader-dots span:nth-child(3){background:var(--cyan-bright);animation-delay:.3s}
+@keyframes loader-dot{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-7px);opacity:1}}
+
+/* ============ TRANSICIONES ENTRE PÁGINAS ============ */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .26s ease both}
+::view-transition-new(root){animation:vt-in .4s ease both}
+@keyframes vt-out{to{opacity:0;transform:scale(.988)}}
+@keyframes vt-in{from{opacity:0;transform:scale(1.006)}}
+body.page-enter{animation:page-in .4s ease both}
+body.page-leave{animation:page-out .24s ease both;pointer-events:none}
+@keyframes page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes page-out{to{opacity:0;transform:translateY(-6px)}}
+
+/* ============ FONDO VIVO: CAMPO DE CHISPAS ============ */
+#bg-sparks{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55}
+
+/* ============ FONDO VIVO: NEBULOSAS AURORA ============ */
+.bg-aurora{position:fixed;inset:-20%;z-index:-2;pointer-events:none;overflow:hidden}
+.bg-aurora span{
+position:absolute;width:52vmax;height:52vmax;border-radius:50%;
+filter:blur(70px);opacity:.16;will-change:transform;
+animation:aurora-breathe 52s ease-in-out infinite alternate;
+}
+.bg-aurora span:nth-child(1){left:-12vmax;top:-14vmax;background:radial-gradient(circle at 35% 35%,rgba(139,92,246,.55),transparent 65%);animation-duration:52s}
+.bg-aurora span:nth-child(2){right:-16vmax;top:8vmax;background:radial-gradient(circle at 60% 40%,rgba(34,211,238,.45),transparent 65%);animation-duration:64s;animation-delay:-18s}
+.bg-aurora span:nth-child(3){left:18vmax;bottom:-22vmax;background:radial-gradient(circle at 50% 50%,rgba(244,114,182,.40),transparent 65%);animation-duration:74s;animation-delay:-36s}
+@keyframes aurora-breathe{
+0%{transform:translate3d(0,0,0) scale(1)}
+33%{transform:translate3d(6vmax,-4vmax,0) scale(1.12)}
+66%{transform:translate3d(-5vmax,5vmax,0) scale(.94)}
+100%{transform:translate3d(3vmax,2vmax,0) scale(1.06)}
+}
+
+/* ============ BANNER DE APOYO: RESPIRO VISUAL ============ */
+.support-copy{gap:28px}
+.support-copy > p:not(.support-foot){max-width:620px;font-size:16px;line-height:1.65}
+.support-steps{gap:20px}
+.support-steps li{padding:24px;align-items:flex-start}
+.support-steps strong{font-size:15px}
+.support-steps p{margin-top:8px;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.support-rules{gap:12px}
+.support-rules li{font-size:14px;line-height:1.55}
+.support-ctas{margin-top:8px;gap:16px}
+.support-copy > p.support-foot{margin-top:0;font-size:11px}
+
+/* ============ TARJETA DE APOYO: FLOTANTE, COMPACTA Y CON PROFUNDIDAD ============ */
+.support-wrap{margin-top:0}
+.support-banner{
+max-width:880px;margin:0 auto;
+border:1px solid var(--line-soft);
+box-shadow:
+0 32px 80px rgba(109,40,217,.20),
+0 12px 32px rgba(17,17,17,.10),
+0 2px 8px rgba(17,17,17,.06);
+transition:opacity .5s ease,transform .5s ease,box-shadow .25s ease;
+}
+.support-banner:hover{
+box-shadow:
+0 40px 96px rgba(109,40,217,.26),
+0 16px 40px rgba(17,17,17,.12),
+0 2px 8px rgba(17,17,17,.06);
+}
+.support-copy{gap:18px;padding:clamp(24px,4vw,40px)}
+.support-copy h3{font-size:clamp(20px,2.8vw,28px)}
+.support-copy > p:not(.support-foot){font-size:15px;max-width:560px}
+.support-steps{gap:12px}
+.support-steps li{padding:16px;gap:12px}
+.support-step-num{width:30px;height:30px;border-radius:10px;font-size:14px}
+.support-steps strong{font-size:14px}
+.support-steps p{margin-top:4px;font-size:12.5px}
+.support-rules{gap:8px;padding-left:14px}
+.support-rules li{font-size:13px;padding-left:16px}
+.support-ctas{gap:12px}
+.support-ctas .btn{min-height:44px;padding:0 18px;font-size:13px}
+.support-copy > p.support-foot{margin-top:-8px;font-size:10.5px}
+
+/* ============ APOYO: TARJETA MÁS ANCHA + PASOS MINIMALISTAS ============ */
+.support-banner{max-width:1040px}
+.support-copy{gap:26px;padding:clamp(28px,4.5vw,52px)}
+.support-copy > p:not(.support-foot){max-width:640px}
+.support-steps{gap:0;grid-template-columns:1fr}
+.support-steps li{
+border:none;background:none;border-radius:0;
+padding:14px 0;display:flex;gap:14px;align-items:flex-start;
+border-top:1px solid var(--line);
+}
+.support-steps li:first-child{border-top:none;padding-top:4px}
+.support-step-num{width:26px;height:26px;border-radius:50%;font-size:12px;background:var(--violet-soft);color:var(--violet-deep)}
+.support-steps strong{font-size:14px}
+.support-steps p{margin-top:2px;font-size:13px;line-height:1.5}
+@media(min-width:900px){
+.support-steps{grid-template-columns:repeat(3,1fr);gap:32px}
+.support-steps li{border-top:none;padding:0}
+.support-steps li:first-child{padding-top:0}
+}
+.support-rules{gap:6px}
+.support-rules li{font-size:13px}
+.support-ctas{margin-top:4px}
+
+/* ============ BUZÓN: SOLO EL BUZÓN ============ */
+#como-funciona .section-head{display:none!important}
+#steps-mount,.steps{display:none!important}
+#como-funciona{padding:72px 0}
+#como-funciona .buzon{margin-top:0}
+
+/* ============ BANNER DEL LABORATORIO DE DATOS ============ */
+.datos-banner{display:flex;justify-content:center;margin:0 0 8px}
+.datos-banner img{
+width:min(600px,100%);height:auto;display:block;
+filter:drop-shadow(0 10px 26px rgba(109,40,217,.18));
+}
+@media(max-width:767px){
+.datos-banner img{width:min(340px,86%);filter:drop-shadow(0 6px 18px rgba(109,40,217,.14))}
+}
+#comunidad .datos-wrap{margin-top:32px}
+.datos-page .datos-banner{margin-bottom:20px}
+
+/* ============ DATOS MÓVIL: HERO LIMPIO Y MASCOTA CON AIRE ============ */
+@media(max-width:767px){
+/* Fuera el logo del brandbar: la tabbar ya identifica la app */
+body[data-page="datos"] .app-brandbar{display:none!important}
+/* Fuera el botón de volver: la tabbar "Artículos" cumple ese regreso */
+body[data-page="datos"] .page-hero-inner [data-i18n="datos.back"],
+body[data-page="datos"] .page-hero-inner > a.btn{display:none!important}
+/* Ritmo del hero sin los dos elementos retirados */
+body[data-page="datos"] .page-hero{padding:16px 0 32px}
+body[data-page="datos"] .page-hero-inner{gap:18px}
+body[data-page="datos"] .datos-banner{margin-bottom:0}
+/* La mascota deja de flotar pegada al banner: firma centrada con aire */
+body[data-page="datos"] .page-hero-inner .sticker{
+position:relative;inset:auto;align-self:center;
+width:96px;margin:10px auto 0;
+}
+body[data-page="datos"] .page-hero-inner .sticker .sticker-art{
+filter:drop-shadow(0 10px 26px rgba(109,40,217,.22));
+}
+}
 
 /* ============ STICKY DEL ÍNDICE (REGLA FINAL) ============
    Va deliberadamente al final del archivo: los bloques de la

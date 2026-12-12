@@ -36,7 +36,7 @@ window.QPS_CONFIG = {
       darkSurface: '#18181B', darkLine: '#3F3F46', darkText: '#D4D4D8', darkMuted: '#A1A1AA'
     }
   },
-  features: { ads: true, newsletter: true, questionBox: true, languageToggle: true, parallax: true, grain: true },
+  features: { ads: true, newsletter: true, questionBox: true, languageToggle: true, parallax: true, grain: true, sparks: true, loader: true, pageFade: true },
   behavior: { toastMs: 3600, revealThreshold: 0.12, queuePreview: 3, questionMax: 140, questionLimit: 1, questionWindowDays: 7, voteMark: 'tint' },
   storage: { lang: 'qps_lang', questions: 'qps_questions', votes: 'qps_votes', emails: 'qps_emails', consent: 'qps_consent' },
   /* Google Analytics: pon enabled:true y tu measurementId (G-XXXX).
@@ -71,7 +71,7 @@ window.QPS_CONFIG = {
       search: 'Buscar escenarios', email: 'Correo electrónico', question: 'Tu pregunta imposible',
       lang: 'Cambiar idioma', closeArticle: 'Cerrar artículo', deleteQuestion: 'Eliminar pregunta', rating: 'Calificación: 5 de 5'
     },
-    nav: { scenarios: 'Escenarios', how: 'Cómo funciona', community: 'Datos inútiles', faq: 'FAQ', subscribe: 'Suscribirse' },
+    nav: { scenarios: 'Escenarios', how: 'Cómo funciona', community: 'Datos curiosos', faq: 'FAQ', subscribe: 'Suscribirse' },
     hero: {
       badge: 'Laboratorio de caos',
       titleHtml: '¿Qué pasaría si lo imposible tuviera <span class="hl">respuestas épicas</span>?',
@@ -130,7 +130,7 @@ window.QPS_CONFIG = {
       cloudReadError: 'No se pudo cargar la cola compartida. Intenta recargar la página.',
       cloudVoteError: 'No se pudo guardar tu voto. Intenta de nuevo.'
     },  
-    pricing: { title: 'Apoya al laboratorio, pide tu propio caos', sub: 'La lectura seguirá siendo gratuita para siempre. Si apoyas con $99 MXN, investigamos y publicamos tu “¿qué pasaría si…?” con tu nombre en los créditos.' },
+
     faq: { title: 'Preguntas frecuentes', sub: 'Las dudas serias sobre un proyecto poco serio.' },
     cta: {
       badge: 'Newsletter semanal', title: 'Recibe una pregunta ridícula cada semana',
@@ -147,7 +147,7 @@ window.QPS_CONFIG = {
       privacy: 'Privacidad', cookies: 'Cookies', terms: 'Términos', contact: 'Contacto',
       rights: '© {y} DeCuriosos. Todos los multiversos reservados.',
       thanks: 'Agradecimientos',
-      datos: 'Datos inútiles',
+      datos: 'Datos curiosos',
       made: 'Hecho con curiosidad, cafeína y preguntas peligrosas.'
     },
     reader: { share: 'Compartir', random: '🎲 Otro al azar', back: 'Volver a la portada', related: 'Sigue explorando el caos' },
@@ -156,9 +156,9 @@ window.QPS_CONFIG = {
   creditA11y: 'Artículo solicitado por un mecenas',
   cta: '🧪 Solicitar un artículo — $99 MXN',
   ctaSecondary: '☕ Invitar un café sin solicitud',
-  footnote: 'Tu nombre en el artículo y en el',
-  footnoteLink: 'muro',
-  priceNote: 'pago único · Ko-fi',
+footnote: 'Tu nombre en el artículo y en el',
+footnoteLink: 'muro',
+priceNote: 'Ko-fi',
   stepsTitle: 'Cómo funciona',
   rulesTitle: 'Reglas del laboratorio'
 },
@@ -194,15 +194,15 @@ thanks: {
       policy: 'Política de cookies', consentSaved: 'Preferencias guardadas. El multiverso respeta tu decisión.'
     },
     datos: {
-      title: 'Laboratorio de datos inútiles',
+      title: 'Laboratorio de datos curiosos',
       sub: 'Cosas que Chispa investigó para que tú no tengas que hacerlo. Todas suenan falsas. Algunas casi lo son.',
       badge: 'Según Chispa',
       pageSub: 'El archivo completo de verdades a medias, documentadas con cariño y cero rigor periodístico.',
       veredicto: 'Veredicto',
-      seeAll: 'Ver todos los datos inútiles',
+      seeAll: 'Ver todos los datos curiosos',
       back: '← Volver a la portada',
       empty: 'Aún no hay datos en el laboratorio. Chispa está investigando.',
-      metaTitle: 'Laboratorio de datos inútiles — DeCuriosos',
+      metaTitle: 'Laboratorio de datos curiosos — DeCuriosos',
       hintFront: 'Toca para voltear',
       hintBack: 'Toca para volver',
       prev: 'Anterior',
@@ -248,18 +248,18 @@ thanks: {
       { id: 'break', title: 'El laboratorio la rompe', text: 'Cruzamos lógica, historia, ciencia y drama telenovelero hasta que la respuesta se vuelve épica.' },
       { id: 'share', title: 'Comparte el veredicto', text: 'Lo mandas a tu grupo, alguien responde “esto no tiene sentido” y entonces funcionó.' }
     ],
-    support: {
+   support: {
   title: 'Tu pregunta, publicada con tu firma',
-  text: 'Por $99 MXN investigamos, escribimos y publicamos tu “¿qué pasaría si…?” con el estilo absurdo-documentado del laboratorio. Tu nombre aparece en el artículo y en el muro de agradecimientos.',
+  text: 'Investigamos y escribimos tu "¿qué pasaría si…?" con el estilo del laboratorio. Tu nombre va en el artículo y en el muro.',
   steps: [
-    { id: 'pay', title: 'Apoya y escribe tu pregunta', text: 'Entra a Ko-fi, haz tu apoyo de $99 MXN y en el mensaje escribe tu “¿qué pasaría si…?”.' },
-    { id: 'review', title: 'Revisamos en 48 h', text: 'Si encaja con el laboratorio, te confirmamos por correo. Si no encaja, te devolvemos el 100%.' },
-    { id: 'publish', title: 'Publicamos con tu nombre', text: 'En 2–4 semanas el artículo está en portada con el crédito: “solicitado por ti”.' }
+    { id: 'pay', title: 'Apoya y escribe tu pregunta', text: 'Entra a Ko-fi, deja tu apoyo y escribe tu "¿qué pasaría si…?" en el mensaje.' },
+    { id: 'review', title: 'Revisamos en 48 h', text: 'Si encaja, te confirmamos por correo; si no, devolvemos el 100%.' },
+    { id: 'publish', title: 'Publicamos con tu nombre', text: 'En 2–4 semanas tu artículo está en portada con tu crédito.' }
   ],
   rules: [
-    'No aceptamos: política partidista, contenido adulto, difamación ni asesoría médica o legal.',
-    'Si tu solicitud no encaja, devolvemos el 100% del apoyo sin preguntas incómodas.',
-    'El estilo, el veredicto y la decisión final del contenido son del laboratorio; el tema es tuyo.'
+    'Sin política partidista, contenido adulto, difamación ni asesoría médica o legal.',
+    'Si no encaja, devolvemos el 100% sin preguntas incómodas.',
+    'El tema es tuyo; el estilo y el veredicto, del laboratorio.'
   ]
 },
     faq: [

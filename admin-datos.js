@@ -67,7 +67,7 @@
     sec.id = 'datos-view';
     sec.hidden = true;
     sec.innerHTML =
-      '<div class="da-head"><div><h1 class="admin-view-title">Datos inútiles</h1>' +
+      '<div class="da-head"><div><h1 class="admin-view-title">Datos curiosos</h1>' +
       '<p class="da-sub">Verdades a medias, documentadas con cariño. Se publican al instante en el laboratorio.</p></div>' +
       '<div class="da-head-actions"><span class="da-sync" id="da-sync">Conectando…</span>' +
       '<button type="button" class="da-btn da-btn-primary" id="da-new-mobile"><i data-lucide="zap" class="lucide-icon"></i>Acciones</button></div></div>' +
@@ -93,7 +93,7 @@
     document.body.appendChild(scrim);
     var drawer = document.createElement('aside');
     drawer.className = 'da-drawer'; drawer.id = 'da-drawer'; drawer.hidden = true;
-    drawer.setAttribute('aria-label', 'Editor de dato inútil');
+    drawer.setAttribute('aria-label', 'Editor de dato curioso');
     drawer.innerHTML =
       '<div class="da-drawer-head"><h2 id="da-drawer-title">Nuevo dato</h2>' +
       '<button type="button" class="da-icon-btn" id="da-close" aria-label="Cerrar editor"><i data-lucide="x" class="lucide-icon"></i></button></div>' +
@@ -127,12 +127,12 @@
     /* Nav + tab */
     var navBtn = document.createElement('button');
     navBtn.type = 'button'; navBtn.className = 'admin-nav-item'; navBtn.setAttribute('data-view', 'datos');
-    navBtn.innerHTML = '<span class="admin-nav-icon"><i data-lucide="sparkles" class="lucide-icon"></i></span><span>Datos inútiles</span>';
+    navBtn.innerHTML = '<span class="admin-nav-icon"><i data-lucide="sparkles" class="lucide-icon"></i></span><span>Datos curiosos</span>';
     var navAnchor = document.querySelector('.admin-nav-item[data-view="categories"]');
     if (navAnchor && navAnchor.parentNode) navAnchor.parentNode.insertBefore(navBtn, navAnchor.nextSibling);
     else { var nav = document.querySelector('.admin-nav'); if (nav) nav.appendChild(navBtn); }
     var tabBtn = document.createElement('button');
-    tabBtn.type = 'button'; tabBtn.className = 'admin-tab'; tabBtn.setAttribute('data-view', 'datos'); tabBtn.setAttribute('aria-label', 'Datos inútiles');
+    tabBtn.type = 'button'; tabBtn.className = 'admin-tab'; tabBtn.setAttribute('data-view', 'datos'); tabBtn.setAttribute('aria-label', 'Datos curiosos');
     tabBtn.innerHTML = '<i data-lucide="sparkles" class="lucide-icon"></i><span>Datos</span>';
     var tabAnchor = document.querySelector('.admin-tab[data-view="categories"]');
     if (tabAnchor && tabAnchor.parentNode) tabAnchor.parentNode.insertBefore(tabBtn, tabAnchor.nextSibling);
@@ -238,7 +238,7 @@ async function persist(method, path, body, prefer) {
       wrap.hidden = true; empty.hidden = false;
       empty.innerHTML = rows.length
         ? '<strong>Ningún dato coincide</strong><p>Ajusta la búsqueda, la categoría o la vista guardada.</p><button type="button" class="da-btn" id="da-clear-filters">Limpiar filtros</button>'
-        : '<strong>El laboratorio está vacío</strong><p>Crea el primer dato inútil y aparecerá al instante en la portada y en /datos.html.</p><button type="button" class="da-btn da-btn-primary" id="da-empty-new">Crear primer dato</button>';
+        : '<strong>El laboratorio está vacío</strong><p>Crea el primer dato curioso y aparecerá al instante en la portada y en /datos.html.</p><button type="button" class="da-btn da-btn-primary" id="da-empty-new">Crear primer dato</button>';
       var cf = $('da-clear-filters'); if (cf) cf.addEventListener('click', function () { q = ''; cat = 'all'; view = 'all'; $('da-q').value = ''; $('da-cat').value = 'all'; rebuildViews(); render(); persistState(); });
       var en = $('da-empty-new'); if (en) en.addEventListener('click', function () { openDrawer(null); });
     } else {

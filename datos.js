@@ -1,5 +1,5 @@
 /* =========================================================
-   datos.js — LABORATORIO DE DATOS INÚTILES
+   datos.js — LABORATORIO DE DATOS CURIOSOS
    Verdades a medias, documentadas con cariño y cero rigor.
    Cada dato vive en su tarjeta: no hay página individual.
    Imágenes opcionales: img/datos/<id>.png (si no existe,

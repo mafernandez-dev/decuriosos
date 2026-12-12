@@ -28,7 +28,7 @@ window.QPS_I18N = {
       nav: {
         scenarios: 'Scenarios',
         how: 'How it works',
-        community: 'Useless facts',
+        community: 'Curious data',
         faq: 'FAQ',
         subscribe: 'Subscribe'
       },
@@ -134,7 +134,7 @@ window.QPS_I18N = {
        tagline: 'Where curiosity has no limits.',
        rights: '© {y} DeCuriosos. All multiverses reserved.',
        thanks: 'Thanks',
-       datos: 'Useless facts',
+       datos: 'Curious data',
        made: 'Made with curiosity, caffeine and dangerous questions.'
       },
       reader: {
@@ -214,15 +214,15 @@ copied: 'Link copied. Let the chaos spread.',
         langChanged: 'Language switched to English.'
       },
       datos: {
-        title: 'Useless facts laboratory',
+        title: 'Curious facts laboratory',
         sub: 'Things Chispa researched so you don’t have to. All of them sound fake. Some almost are.',
         badge: 'According to Chispa',
         pageSub: 'The complete archive of half-truths, documented with love and zero journalistic rigor.',
         veredicto: 'Verdict',
-        seeAll: 'See all useless facts',
+        seeAll: 'See all curious facts',
         back: '← Back to the front page',
         empty: 'No facts in the lab yet. Chispa is investigating.',
-        metaTitle: 'Useless facts laboratory — DeCuriosos',
+        metaTitle: 'Curious facts laboratory — DeCuriosos',
         hintFront: 'Tap to flip',
         hintBack: 'Tap to flip back',
         prev: 'Previous',

@@ -129,7 +129,7 @@
         btn('file-text', 'Contenido', '', function () { clickNav('articles'); });
         btn('message-circle', 'Preguntas', '', function () { clickNav('questions'); });
         btn('tags', 'Categorías', '', function () { clickNav('categories'); });
-        btn('sparkles', 'Datos inútiles', '', function () { clickNav('datos'); });
+        btn('sparkles', 'Datos curiosos', '', function () { clickNav('datos'); });
       }
       if (vNow === 'datos') {
         group('Acciones rápidas');
@@ -180,7 +180,7 @@
       if (!host || host.querySelector('.admin-content-switch')) return;
       var sw = document.createElement('div');
       sw.className = 'admin-content-switch';
-      sw.innerHTML = '<button type="button" data-cs="articles">Artículos</button><button type="button" data-cs="datos">Datos inútiles</button>';
+      sw.innerHTML = '<button type="button" data-cs="articles">Artículos</button><button type="button" data-cs="datos">Datos curiosos</button>';
       host.insertBefore(sw, host.firstChild);
       sw.querySelectorAll('[data-cs]').forEach(function (b) {
         b.addEventListener('click', function () {
