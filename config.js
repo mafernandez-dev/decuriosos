@@ -351,3 +351,68 @@ community: {
   },
   ads: []
 };
+
+/* ---------- Utilidad: fondo blanco de PNG → transparencia real ----------
+   Flood-fill desde los bordes: elimina el blanco/gris claro conectado al
+   fondo y suaviza el halo; los blancos internos del arte se conservan.
+   Cacheada por ruta: cada imagen se procesa una sola vez. ---------- */
+window.QPS_TRANSPARENTIZE = (function () {
+  var cache = {};
+  return function (src, done) {
+    if (!src || src.indexOf('data:') === 0) { done(src); return; }
+    if (cache[src]) { done(cache[src]); return; }
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var cx = cv.getContext('2d', { willReadFrequently: true });
+        cx.drawImage(img, 0, 0);
+        var id = cx.getImageData(0, 0, w, h), px = id.data;
+        function bg(p) {
+          var i = p * 4, r = px[i], g = px[i + 1], b = px[i + 2];
+          var mn = Math.min(r, g, b), mx = Math.max(r, g, b);
+          return px[i + 3] > 0 && mn > 190 && (mx - mn) < 30;
+        }
+        var seen = new Uint8Array(w * h), stack = [];
+        function push(x, y) {
+          if (x < 0 || y < 0 || x >= w || y >= h) return;
+          var p = y * w + x;
+          if (seen[p] || !bg(p)) return;
+          seen[p] = 1; stack.push(p);
+        }
+        for (var x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+        for (var y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+        var removed = 0;
+        while (stack.length) {
+          var p = stack.pop();
+          px[p * 4 + 3] = 0; removed++;
+          var xx = p % w, yy = (p / w) | 0;
+          push(xx + 1, yy); push(xx - 1, yy); push(xx, yy + 1); push(xx, yy - 1);
+        }
+        if (removed) {
+          for (var q = 0; q < w * h; q++) {
+            var i2 = q * 4;
+            if (!px[i2 + 3]) continue;
+            var r2 = px[i2], g2 = px[i2 + 1], b2 = px[i2 + 2];
+            var mn2 = Math.min(r2, g2, b2), mx2 = Math.max(r2, g2, b2);
+            if (mn2 > 150 && (mx2 - mn2) < 40) {
+              var x2 = q % w, y2 = (q / w) | 0;
+              if ((x2 > 0 && seen[q - 1]) || (x2 < w - 1 && seen[q + 1]) || (y2 > 0 && seen[q - w]) || (y2 < h - 1 && seen[q + w])) {
+                px[i2 + 3] = Math.round(px[i2 + 3] * 0.35);
+              }
+            }
+          }
+          cx.putImageData(id, 0, 0);
+          cache[src] = cv.toDataURL('image/png');
+        } else {
+          cache[src] = src;
+        }
+        done(cache[src]);
+      } catch (e) { cache[src] = src; done(src); }
+    };
+    img.onerror = function () { cache[src] = src; done(src); };
+    img.src = src;
+  };
+})();

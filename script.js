@@ -1494,6 +1494,7 @@ if (q) toggleVote(q);
     }
     initReveals(booted);
     booted = true;
+    transparentizeLogos();
   }
 
   /* ---------- EVENTOS ---------- */
@@ -2026,11 +2027,24 @@ function initSparks() {
   frame();
 }
 
+/* ---------- LOGOS Y BANNER SIN CAJA BLANCA ---------- */
+function transparentizeLogos() {
+  var tk = window.QPS_TRANSPARENTIZE;
+  if (!tk) return;
+  document.querySelectorAll('.logo-img, .app-brandbar-logo, .site-loader-logo, .datos-banner img').forEach(function (im) {
+    if (im.getAttribute('data-tk')) return;
+    im.setAttribute('data-tk', '1');
+    var src = im.getAttribute('src');
+    tk(src, function (url) { if (url && url !== src) im.src = url; });
+  });
+}
+
   /* ---------- ARRANQUE ---------- */
   document.querySelectorAll('#reader, [id^="reader-"], .reader, [class*="reader-"]').forEach(function (n) {
     if (n.parentNode) n.parentNode.removeChild(n);
   });
   initLoader();
+  transparentizeLogos();
   applyTheme();
   renderHeader();
   renderFooter();
