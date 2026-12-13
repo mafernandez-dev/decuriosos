@@ -1076,10 +1076,18 @@ filter:drop-shadow(0 10px 26px rgba(109,40,217,.22));
 .scenario-deck-count{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
 .dato-deck-dots[hidden]{display:none}
 
-/* ============ MODO MANTENIMIENTO ============ */
-.maint-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;text-align:center}
+/* ============ MODO MANTENIMIENTO: ILUSTRACIÓN A PANTALLA COMPLETA ============ */
+.maint-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;text-align:center;overflow:hidden}
+.maint-overlay::before{content:'';position:absolute;inset:-20%;background:
+  radial-gradient(40% 34% at 30% 30%, rgba(139,92,246,.16), transparent 70%),
+  radial-gradient(36% 30% at 72% 66%, rgba(34,211,238,.12), transparent 70%),
+  radial-gradient(30% 26% at 60% 24%, rgba(244,114,182,.12), transparent 70%);
+  filter:blur(10px);animation:maint-drift 14s ease-in-out infinite alternate}
+@keyframes maint-drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+.maint-art{position:relative;width:auto;height:auto;max-width:min(92vw,620px);max-height:82vh;object-fit:contain;filter:drop-shadow(0 18px 44px rgba(109,40,217,.28));animation:maint-bob 5s ease-in-out infinite}
+@keyframes maint-bob{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-10px) rotate(.4deg)}}
+@media (prefers-reduced-motion: reduce){.maint-art,.maint-overlay::before{animation:none}}
 .maint-card{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.maint-logo{width:140px;height:auto}
 .maint-card h1{font-family:var(--font-display);font-size:28px;color:var(--ink)}
 .maint-card p{font-size:15px;line-height:1.6;color:var(--muted)}
 

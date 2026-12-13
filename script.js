@@ -1533,15 +1533,20 @@ if (q) toggleVote(q);
 
   function showMaintenance(msg) {
   document.documentElement.setAttribute('data-maintenance', 'on');
+  var src = 'img/logos/mantenimiento-sitio.png';
+  if (src.charAt(0) !== '/' && !src.startsWith('http') && !src.startsWith('data:')) src = ROOT + '/' + src;
   var m = document.createElement('div');
   m.className = 'maint-overlay';
   m.setAttribute('role', 'alert');
-  m.innerHTML =
-    '<div class="maint-card">' +
-    (CFG.brand.logo ? '<img class="maint-logo" src="' + CFG.brand.logo + '" alt="">' : '') +
-    '<h1>🛠️ En mantenimiento</h1>' +
-    '<p>' + esc(msg || 'Estamos ajustando tuercas en el laboratorio. Volvemos en unos minutos.') + '</p>' +
-    '</div>';
+  var img = document.createElement('img');
+  img.className = 'maint-art';
+  img.src = src;
+  img.alt = msg || 'Estamos en mantenimiento. Volvemos en un momento.';
+  img.addEventListener('error', function () {
+    m.innerHTML = '<div class="maint-card"><h1>🛠️ En mantenimiento</h1><p>' +
+      esc(msg || 'Estamos ajustando tuercas en el laboratorio. Volvemos en unos minutos.') + '</p></div>';
+  });
+  m.appendChild(img);
   document.body.appendChild(m);
   var mr = document.createElement('meta');
   mr.name = 'robots'; mr.content = 'noindex,nofollow';
