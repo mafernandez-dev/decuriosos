@@ -8,13 +8,13 @@ const sb = CFG.supabase || {};
 if (sb.enabled && sb.url) {
   try {
     const u = new URL('/rest/v1/articles', sb.url);
-    u.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,requested_by,image,content_es');
+    u.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,requested_by,image,content_es,sources');
     u.searchParams.set('status', 'eq.published');
     u.searchParams.set('order', 'published_at.desc');
     const r = await fetch(u, { headers: { apikey: sb.publishableKey } });
     if (r.ok) {
       const rows = await r.json();
-      if (rows.length) ART = rows.map(x => ({ slug: x.slug, cat: x.category, filterTags: x.filter_tags || [], grad: x.gradient || 'g-medieval', e1: x.emoji_start || '', e2: x.emoji_end || '', minutes: x.minutes || 5, date: (x.published_at || '').slice(0, 10), req: x.requested_by || '', img: x.image || '', es: x.content_es || {} }));
+      if (rows.length) ART = rows.map(x => ({ slug: x.slug, cat: x.category, filterTags: x.filter_tags || [], grad: x.gradient || 'g-medieval', e1: x.emoji_start || '', e2: x.emoji_end || '', minutes: x.minutes || 5, date: (x.published_at || '').slice(0, 10), req: x.requested_by || '', img: x.image || '', es: x.content_es || {}, sources: x.sources || [] }));
     }
   } catch (e) { console.warn('Supabase no disponible en build; uso articles.js local.', e.message); }
 }
@@ -23,6 +23,11 @@ const domain = CFG.brand.domain.replace(/\/+$/, '');
 const clean = s => domain + '/escenarios/' + s + '/';
 const cover = a => a.img ? domain + '/' + String(a.img).replace(/^\/+/, '') : domain + '/articles/' + a.slug + '.png';
 const card = a => '<article class="scenario-card"><a class="card-hit" href="/escenarios/' + a.slug + '/" aria-label="' + esc(a.es.title) + '"></a><div class="card-media"><img src="/' + (a.img || 'articles/' + a.slug + '.png') + '" width="1600" height="1000" loading="lazy" decoding="async" alt="' + esc(a.es.title) + '"></div><div class="card-body"><p class="card-cat cat-' + a.cat + '">' + esc(a.cat) + '</p><h4 class="card-title">' + esc(a.es.title) + '</h4><p class="card-excerpt">' + esc(a.es.excerpt) + '</p></div></article>';
+function sourcesHtml(a) {
+  if (!a.sources || !a.sources.length) return '';
+  const items = a.sources.map(s => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.note ? ' <span class="src-note">— ' + esc(s.note) + '</span>' : '') + '</li>').join('');
+  return '<aside class="post-sources"><p class="sources-title">📚 Si quieres seguir leyendo sobre esto</p><ul>' + items + '</ul><p class="sources-note">Estas fuentes nos ayudaron a documentar el experimento. Los veredictos, como siempre, son del laboratorio.</p></aside>';
+}
 function articleHtml(a) {
   const v = a.es, i = ART.indexOf(a);
   const prev = ART[(i - 1 + ART.length) % ART.length], next = ART[(i + 1) % ART.length];
@@ -41,7 +46,8 @@ function articleHtml(a) {
     (v.hook ? '<aside class="tldr-box"><p class="tldr-label">Respuesta rápida</p><p>' + esc(v.hook) + '</p></aside>' : '') +
     (v.body || '') +
     (a.req ? '<aside class="post-credit">🙏 Este artículo fue solicitado por ' + esc(a.req) + '.</aside>' : '') +
-    '</div></div>' +
+sourcesHtml(a) +
+'</div></div>' +
     '<nav class="container post-nav" aria-label="Anterior / Siguiente">' +
     '<a class="post-nav-link" href="/escenarios/' + prev.slug + '/"><span>← Anterior</span><strong>' + esc(prev.es.title) + '</strong></a>' +
     '<a class="post-nav-link next" href="/escenarios/' + next.slug + '/"><span>Siguiente →</span><strong>' + esc(next.es.title) + '</strong></a></nav>' +
