@@ -1,258 +1,246 @@
 /* =========================================================
-   admin-translate.js — Traducción automática ES→EN + UX móvil del editor.
-   MyMemory (sin key). Campos cortos auto con debounce; body con botón
-   que trocea por oraciones, preserva HTML y nunca deja el botón pegado.
+   admin-translate.js — Traductor ES → EN endurecido + UI de estado
+   Interfaz que consume admin-ui.js: window.QPS_TRANSLATE_API.body(progress)
+   Añade: botón de traducir por campo, badge "EN desactualizado",
+   toast de resultado, reintentos, caché y proveedor de respaldo.
    ========================================================= */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var API = 'https://api.mymemory.translated.net/get';
-  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
-  /* ---------- Helpers de campo (input / textarea / contenteditable) ---------- */
-  function fieldText(el) {
-    if (!el) return '';
-    return el.isContentEditable ? (el.innerText || '') : (el.value || '');
-  }
-  function isAutoOrEmpty(el) {
-    if (!el) return false;
-    if (!fieldText(el).trim()) return true;
-    return el.getAttribute('data-auto') === '1';
-  }
-  function decodeEntities(s) {
-    var t = document.createElement('textarea'); t.innerHTML = s; return t.value;
-  }
+  var CACHE_KEY = 'qps_translate_cache_v1';
+  var DELAY_MS = 220;
+  var MAX_RETRIES = 3;
 
-  /* ---------- Troceado por oraciones (límite MyMemory ~500 chars) ---------- */
-  function splitChunks(text, max) {
-    max = max || 450;
-    var s = String(text || '').trim();
-    if (!s) return [];
-    if (s.length <= max) return [s];
-    var sentences = s.match(/[^.!?…]+[.!?…]*\s*/g) || [s];
-    var out = [], cur = '';
-    sentences.forEach(function (sent) {
-      if (sent.length > max) {
-        if (cur) { out.push(cur); cur = ''; }
-        for (var i = 0; i < sent.length; i += max) out.push(sent.slice(i, i + max));
-        return;
-      }
-      if ((cur + sent).length > max) { out.push(cur); cur = sent; }
-      else cur += sent;
-    });
-    if (cur) out.push(cur);
+  function loadCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch (e) { return {}; } }
+  function saveCache(c) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {} }
+  var cache = loadCache();
+  var lastTranslated = {};
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function field(id) { return document.getElementById(id); }
+
+  /* ---------- Proveedores ---------- */
+  async function googleTranslate(text) {
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=es&tl=en&dt=t&q=' + encodeURIComponent(text);
+    var res = await fetch(url);
+    if (!res.ok) { var e1 = new Error('HTTP ' + res.status); e1.status = res.status; throw e1; }
+    var data = await res.json();
+    var out = '';
+    (data[0] || []).forEach(function (seg) { if (seg && seg[0]) out += seg[0]; });
     return out;
   }
-
-  /* ---------- Fetch con timeout ---------- */
-  function fetchOnce(q, pair) {
-    var ctrl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
-    var url = API + '?q=' + encodeURIComponent(q) + '&langpair=' + (pair || 'es|en');
-    return fetch(url, ctrl ? { signal: ctrl.signal } : {})
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (timer) clearTimeout(timer);
-        var out = j && j.responseData && j.responseData.translatedText;
-        if (!out || /QUERY LENGTH LIMIT|MYMEMORY WARNING|INVALID LANGUAGE/i.test(out)) return null;
-        return decodeEntities(out);
-      })
-      .catch(function () { if (timer) clearTimeout(timer); return null; });
+  async function myMemoryTranslate(text) {
+    var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=es|en';
+    var res = await fetch(url);
+    if (!res.ok) { var e2 = new Error('HTTP ' + res.status); e2.status = res.status; throw e2; }
+    var data = await res.json();
+    var t = data && data.responseData && data.responseData.translatedText;
+    if (!t) throw new Error('Respuesta vacía');
+    return t;
   }
-  function translateText(text, pair) {
-    var chunks = splitChunks(text, 450);
-    if (!chunks.length) return Promise.resolve('');
-    var acc = [], chain = Promise.resolve();
-    chunks.forEach(function (c) {
-      chain = chain.then(function () { return fetchOnce(c, pair); })
-        .then(function (tr) { acc.push(tr == null ? c : tr); return wait(160); });
-    });
-    return chain.then(function () { return acc.join(' ').replace(/\s+([,.!?;:])/g, '$1'); });
+  async function translateText(text) {
+    if (cache[text]) return cache[text];
+    var lastErr = null;
+    for (var attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        var out = await googleTranslate(text);
+        if (out && out.trim()) { cache[text] = out; saveCache(cache); return out; }
+      } catch (e) { lastErr = e; }
+      var saturated = lastErr && (lastErr.status === 429 || lastErr.status >= 500);
+      await sleep(saturated ? 1200 * Math.pow(2, attempt) : 400);
+    }
+    try {
+      var fb = await myMemoryTranslate(text);
+      if (fb && fb.trim()) { cache[text] = fb; saveCache(cache); return fb; }
+    } catch (e2) { lastErr = e2; }
+    throw new Error('Bloque sin traducir (servicio saturado).');
   }
 
-  /* ---------- Campos cortos: auto con debounce ---------- */
-  var PAIRS = [
-    { es: 'title-es', en: 'title-en' },
-    { es: 'excerpt-es', en: 'excerpt-en' },
-    { es: 'hook-es', en: 'hook-en' }
+  /* ---------- Toast propio ---------- */
+  var toastEl = null, toastTimer = null;
+  function miniToast(msg, isError) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.id = 'qps-tr-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('is-error', !!isError);
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3500);
+  }
+
+  /* ---------- Estilos inyectados ---------- */
+  (function injectStyle() {
+    if (document.getElementById('qps-tr-style')) return;
+    var st = document.createElement('style');
+    st.id = 'qps-tr-style';
+    st.textContent =
+      '.tr-field-btn{margin-left:8px;padding:4px 10px;vertical-align:middle}' +
+      '.tr-stale-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#FDE68A;color:#B45309;font-size:11px;font-weight:700}' +
+      '#qps-tr-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#18181B;color:#F4F4F5;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}' +
+      '#qps-tr-toast.show{opacity:1}' +
+      '#qps-tr-toast.is-error{background:#7F1D1D}';
+    document.head.appendChild(st);
+  })();
+
+  /* ---------- Pares de campos ES → EN ---------- */
+  var FIELD_PAIRS = [
+    ['title-es', 'title-en'],
+    ['excerpt-es', 'excerpt-en'],
+    ['hook-es', 'hook-en'],
+    ['tags-es', 'tags-en']
   ];
-  var timers = {};
-  function wireField(esId, enId) {
-    var es = $(esId), en = $(enId);
+
+  function wrapOf(input) { return input.closest('.admin-form-field') || input.parentElement; }
+
+  function refreshStale(esId, enId) {
+    var es = field(esId), en = field(enId);
     if (!es || !en) return;
-    es.addEventListener('input', function () {
-      clearTimeout(timers[enId]);
-      timers[enId] = setTimeout(function () {
-        if (!isAutoOrEmpty(en)) return;
-        var val = es.value.trim();
-        if (!val) { en.value = ''; en.removeAttribute('data-auto'); return; }
-        translateText(val).then(function (tr) { en.value = tr; en.setAttribute('data-auto', '1'); });
-      }, 1100);
-    });
-    en.addEventListener('input', function () { en.removeAttribute('data-auto'); });
+    var wrap = wrapOf(en);
+    if (!wrap) return;
+    var stale = !!en.value.trim() && lastTranslated[esId] !== undefined && lastTranslated[esId] !== es.value.trim();
+    var badge = wrap.querySelector('.tr-stale-badge');
+    if (stale && !badge) {
+      badge = document.createElement('span');
+      badge.className = 'tr-stale-badge';
+      badge.textContent = 'EN desactualizado';
+      wrap.appendChild(badge);
+    } else if (!stale && badge) { badge.remove(); }
   }
-  function wireTags() {
-    var es = $('tags-es'), en = $('tags-en');
+
+  async function translateField(esId, enId, btn) {
+    var es = field(esId), en = field(enId);
     if (!es || !en) return;
-    es.addEventListener('input', function () {
-      clearTimeout(timers['tags-en']);
-      timers['tags-en'] = setTimeout(function () {
-        if (!isAutoOrEmpty(en)) return;
-        var list = es.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
-        if (!list.length) { en.value = ''; en.removeAttribute('data-auto'); return; }
-        Promise.all(list.map(function (t) { return translateText(t); }))
-          .then(function (out) { en.value = out.join(', '); en.setAttribute('data-auto', '1'); });
-      }, 1100);
-    });
-    en.addEventListener('input', function () { en.removeAttribute('data-auto'); });
-  }
-
-  /* ---------- Body: traducir preservando HTML ---------- */
-  function translateBody(onProgress) {
-    var src = $('body-es'), dst = $('body-en');
-    if (!src || !dst) return Promise.resolve(false);
-    if (fieldText(dst).trim() && dst.getAttribute('data-auto') !== '1') {
-      if (!window.confirm('El contenido en inglés ya tiene texto propio. ¿Sobrescribirlo con la traducción automática?')) return Promise.resolve(false);
+    var text = es.value.trim();
+    if (!text) { miniToast('El campo en español está vacío.', true); return; }
+    var old = btn.innerHTML;
+    btn.disabled = true; btn.textContent = '…';
+    try {
+      var out;
+      if (esId === 'tags-es') {
+        var parts = text.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var outs = [];
+        for (var i = 0; i < parts.length; i++) { outs.push(await translateText(parts[i])); await sleep(DELAY_MS); }
+        out = outs.join(', ');
+      } else {
+        out = await translateText(text);
+      }
+      en.value = out;
+      lastTranslated[esId] = text;
+      btn.textContent = '✓';
+      miniToast('Campo traducido al inglés.');
+      refreshStale(esId, enId);
+    } catch (e) {
+      btn.textContent = '✗';
+      miniToast('No se pudo traducir este campo: ' + e.message, true);
     }
-    var clone = src.cloneNode(true);
-    var walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT, null);
-    var nodes = [];
-    while (walker.nextNode()) { if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode); }
-    if (!nodes.length) { dst.innerHTML = ''; dst.setAttribute('data-auto', '1'); return Promise.resolve(true); }
-    var chain = Promise.resolve(), done = 0;
-    nodes.forEach(function (n) {
-      chain = chain.then(function () { return translateText(n.nodeValue); })
-        .then(function (tr) { n.nodeValue = tr; done++; if (onProgress) onProgress(done, nodes.length); });
-    });
-    return chain.then(function () {
-      dst.innerHTML = clone.innerHTML;
-      dst.setAttribute('data-auto', '1');
-      return true;
-    });
+    setTimeout(function () { btn.disabled = false; btn.innerHTML = old; if (window.lucide) window.lucide.createIcons(); }, 1400);
   }
 
-  function injectTranslateButton(toolbar) {
-    if (!toolbar || toolbar.querySelector('[data-translate]')) return;
-    var btn = document.createElement('button');
-    btn.type = 'button'; btn.setAttribute('data-translate', '');
-    btn.title = 'Traducir contenido desde español';
-    btn.innerHTML = '<i data-lucide="languages" class="lucide-icon"></i><span>Traducir →</span>';
-    btn.addEventListener('click', function () {
-      btn.disabled = true;
-      btn.innerHTML = '<span>Traduciendo…</span>';
-      translateBody(function (done, total) {
-        btn.innerHTML = '<span>Traduciendo… ' + done + '/' + total + '</span>';
-      }).catch(function (err) {
-        window.alert('No se pudo traducir el contenido: ' + ((err && err.message) || err));
-        return false;
-      }).then(function () {
-        btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="languages" class="lucide-icon"></i><span>Traducir →</span>';
-        if (window.lucide) window.lucide.createIcons();
-      });
+  function addFieldButtons() {
+    FIELD_PAIRS.forEach(function (p) {
+      var es = field(p[0]);
+      if (!es || es.dataset.trBtn) return;
+      es.dataset.trBtn = '1';
+      var wrap = wrapOf(es);
+      var lab = wrap ? wrap.querySelector('label') : null;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'admin-button admin-button-light tr-field-btn';
+      btn.title = 'Traducir este campo al inglés';
+      btn.innerHTML = '<i data-lucide="languages" class="lucide-icon"></i>';
+      if (lab && lab.parentElement) lab.parentElement.insertBefore(btn, lab.nextSibling);
+      else if (es.parentElement) es.parentElement.insertBefore(btn, es);
+      btn.addEventListener('click', function () { translateField(p[0], p[1], btn); });
+      es.addEventListener('input', function () { refreshStale(p[0], p[1]); });
     });
-    toolbar.appendChild(btn);
-  }
-
-  /* ---------- Pestañas de idioma en móvil ---------- */
-  function buildLangTabs() {
-    var form = $('article-form');
-    if (!form) return;
-    var sections = Array.prototype.slice.call(form.querySelectorAll('.admin-language-section'));
-    if (sections.length < 2) return;
-    var labels = ['Español', 'English'];
-    var bar = document.createElement('div');
-    bar.className = 'admin-lang-tabs'; bar.hidden = true;
-    sections.forEach(function (s, i) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'admin-lang-tab' + (i === 0 ? ' active' : '');
-      b.textContent = labels[i];
-      b.addEventListener('click', function () {
-        sections.forEach(function (x, j) { x.hidden = j !== i; });
-        bar.querySelectorAll('.admin-lang-tab').forEach(function (t, j) { t.classList.toggle('active', j === i); });
-      });
-      bar.appendChild(b);
-    });
-    form.insertBefore(bar, sections[0]);
-    var mq = window.matchMedia('(max-width:767px)');
-    function sync() {
-      bar.hidden = !mq.matches;
-      sections.forEach(function (x, j) { x.hidden = mq.matches ? j !== 0 : false; });
-      if (mq.matches) bar.querySelectorAll('.admin-lang-tab').forEach(function (t, j) { t.classList.toggle('active', j === 0); });
-    }
-    if (mq.addEventListener) mq.addEventListener('change', sync); else if (mq.addListener) mq.addListener(sync);
-    sync();
-  }
-
-  /* ---------- Campos del editor de Datos ---------- */
-  function wireDatosFields() {
-    [
-      { es: 'da-f-titulo', en: 'da-f-titulo-en' },
-      { es: 'da-f-texto', en: 'da-f-texto-en' },
-      { es: 'da-f-veredicto', en: 'da-f-veredicto-en' }
-    ].forEach(function (p) {
-      var es = $(p.es), en = $(p.en);
-      if (!es || !en) return;
-      es.addEventListener('input', function () {
-        clearTimeout(timers[p.en]);
-        timers[p.en] = setTimeout(function () {
-          if (!isAutoOrEmpty(en)) return;
-          var val = es.value.trim();
-          if (!val) { en.value = ''; en.removeAttribute('data-auto'); return; }
-          translateText(val).then(function (tr) { en.value = tr; en.setAttribute('data-auto', '1'); });
-        }, 1100);
-      });
-      en.addEventListener('input', function () { en.removeAttribute('data-auto'); });
-    });
-  }
-  function buildDatosLangTabs() {
-    var drawer = document.getElementById('da-drawer');
-    if (!drawer) return;
-    var body = drawer.querySelector('.da-drawer-body');
-    if (!body) return;
-    var esFirst = body.querySelector('.da-field:has(#da-f-titulo)');
-    var enFirst = body.querySelector('.da-field:has(#da-f-titulo-en)');
-    if (!esFirst || !enFirst) return;
-    var esFields = [esFirst, esFirst.nextElementSibling, esFirst.nextElementSibling && esFirst.nextElementSibling.nextElementSibling];
-    var enFields = [enFirst, enFirst.nextElementSibling, enFirst.nextElementSibling && enFirst.nextElementSibling.nextElementSibling];
-    var bar = document.createElement('div');
-    bar.className = 'da-lang-tabs';
-    bar.innerHTML = '<button type="button" class="da-lang-tab active" data-lang="es">ES</button><button type="button" class="da-lang-tab" data-lang="en">EN</button>';
-    body.insertBefore(bar, esFirst);
-    var mq = window.matchMedia('(max-width:767px)');
-    function show(lang) {
-      esFields.forEach(function (f) { if (f) f.style.display = lang === 'es' ? '' : 'none'; });
-      enFields.forEach(function (f) { if (f) f.style.display = lang === 'en' ? '' : 'none'; });
-    }
-    function sync() {
-      bar.style.display = mq.matches ? 'flex' : 'none';
-      if (mq.matches) show('es'); else { esFields.forEach(function (f) { if (f) f.style.display = ''; }); enFields.forEach(function (f) { if (f) f.style.display = ''; }); }
-    }
-    bar.querySelectorAll('.da-lang-tab').forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        bar.querySelectorAll('.da-lang-tab').forEach(function (t) { t.classList.toggle('active', t === tab); });
-        show(tab.getAttribute('data-lang'));
-      });
-    });
-    if (mq.addEventListener) mq.addEventListener('change', sync); else if (mq.addListener) mq.addListener(sync);
-    sync();
-  }
-
-    /* ---------- API pública para la burbuja de admin-ui.js ---------- */
-  window.QPS_TRANSLATE_API = { text: translateText, body: translateBody };
-
-  /* ---------- Arranque ---------- */
-  function init() {
-    PAIRS.forEach(function (p) { wireField(p.es, p.en); });
-    wireTags();
-    document.querySelectorAll('.admin-toolbar').forEach(injectTranslateButton);
-    buildLangTabs();
-    wireDatosFields();
-    buildDatosLangTabs();
-    var dst = $('body-en');
-    if (dst) dst.addEventListener('input', function () { dst.removeAttribute('data-auto'); });
     if (window.lucide) window.lucide.createIcons();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+
+    /* ---------- Botón de traducir en la toolbar del contenido ---------- */
+  function addToolbarTranslate() {
+    document.querySelectorAll('.admin-toolbar').forEach(function (bar) {
+      var target = bar.getAttribute('data-toolbar') || '';
+      if (!/-es$/.test(target)) return;          // solo la toolbar del editor en español
+      if (bar.querySelector('[data-tr-all]')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-tr-all', '1');
+      btn.title = 'Traducir todo el contenido al inglés';
+      btn.innerHTML = '<i data-lucide="languages" class="lucide-icon"></i>';
+      bar.appendChild(btn);
+      btn.addEventListener('click', function () {
+        var T = window.QPS_TRANSLATE_API;
+        if (!T || !T.body) { miniToast('El traductor no está disponible.', true); return; }
+        var old = btn.innerHTML;
+        btn.disabled = true;
+        T.body(function (done, total) { btn.textContent = done + '/' + total; })
+          .catch(function (err) { miniToast('No se pudo traducir: ' + ((err && err.message) || err), true); })
+          .then(function () { btn.disabled = false; btn.innerHTML = old; if (window.lucide) window.lucide.createIcons(); });
+      });
+    });
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  /* ---------- HTML preservado ---------- */
+  function collectTextNodes(root) {
+    var nodes = [];
+    (function walk(n) {
+      for (var i = 0; i < n.childNodes.length; i++) {
+        var c = n.childNodes[i];
+        if (c.nodeType === 3) { if (c.nodeValue && c.nodeValue.trim()) nodes.push(c); }
+        else if (c.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(c.tagName)) walk(c);
+      }
+    })(root);
+    return nodes;
+  }
+
+  /* ---------- Traducción completa ---------- */
+  async function runBody(onProgress) {
+    var es = field('body-es'), en = field('body-en');
+    if (!es || !en) throw new Error('No se encontró el editor de contenido.');
+    if (en.innerHTML.trim() && en.innerHTML.trim() !== es.innerHTML.trim()) {
+      if (!window.confirm('El contenido en inglés ya tiene texto. ¿Sobreescribirlo con la traducción?')) return false;
+    }
+    var doc = new DOMParser().parseFromString('<div id="qps-tr-root">' + es.innerHTML + '</div>', 'text/html');
+    var root = doc.getElementById('qps-tr-root');
+    var tasks = [];
+    FIELD_PAIRS.forEach(function (p) {
+      var a = field(p[0]), b = field(p[1]);
+      if (a && b && a.value && a.value.trim()) tasks.push({ type: 'field', id: p[0], to: b, text: a.value.trim(), isTags: p[0] === 'tags-es' });
+    });
+    collectTextNodes(root).forEach(function (n) { tasks.push({ type: 'node', node: n, text: n.nodeValue }); });
+
+    var total = tasks.length, done = 0, failed = 0;
+    if (onProgress) onProgress(0, total);
+    for (var i = 0; i < tasks.length; i++) {
+      var t = tasks[i];
+      try {
+        var out;
+        if (t.isTags) {
+          var parts = t.text.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+          var outs = [];
+          for (var k = 0; k < parts.length; k++) { outs.push(await translateText(parts[k])); await sleep(DELAY_MS); }
+          out = outs.join(', ');
+        } else {
+          out = await translateText(t.text);
+        }
+        if (t.type === 'field') { t.to.value = out; lastTranslated[t.id] = t.text; }
+        else t.node.nodeValue = out;
+      } catch (e) { failed++; console.warn('Bloque sin traducir:', t.text, e); }
+      done++;
+      if (onProgress) onProgress(done, total);
+      await sleep(DELAY_MS);
+    }
+    if (total > 0 && failed === total) throw new Error('El servicio no respondió en ningún bloque. Espera ~1 min y reintenta.');
+    en.innerHTML = root.innerHTML;
+    FIELD_PAIRS.forEach(function (p) { refreshStale(p[0], p[1]); });
+    if (failed > 0) miniToast('Traducción completada con ' + failed + ' bloque(s) sin traducir (ver consola).', true);
+    else miniToast('Traducción completada: ' + done + ' bloque(s).');
+    return true;
+  }
+
+  window.QPS_TRANSLATE_API = { body: function (onProgress) { return runBody(onProgress); } };
+
+  function bootTranslateUI() { addFieldButtons(); addToolbarTranslate(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootTranslateUI);
+  else bootTranslateUI();
 })();
