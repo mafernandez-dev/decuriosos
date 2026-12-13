@@ -343,6 +343,7 @@ support: {
 community: {
   formAnchor: '#buzon'
 },
+deploy: { hook: 'https://api.vercel.com/v1/integrations/deploy/prj_NeYuTugJZcX7L4MLMwn37MWtGPcI/FGLoVZfDAF' },
   /* Clave publicable: puede estar en el navegador. Nunca poner aquí sb_secret_. */
   supabase: {
     enabled: true,

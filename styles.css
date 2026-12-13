@@ -1052,6 +1052,11 @@ filter:drop-shadow(0 10px 26px rgba(109,40,217,.22));
 }
 }
 
+/* ============ TL;DR / RESPUESTA RÁPIDA ============ */
+.tldr-box{border:1px solid var(--line-soft);border-left:4px solid var(--violet);background:var(--violet-faint);border-radius:var(--radius);padding:18px 22px}
+.tldr-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.2em;color:var(--violet-deep)}
+.tldr-box p:last-child{margin-top:6px;font-size:17px;font-weight:600;color:var(--ink)}
+
 /* ============ STICKY DEL ÍNDICE (REGLA FINAL) ============
    Va deliberadamente al final del archivo: los bloques de la
    mascota declaran position:relative más arriba y ganaban la

@@ -725,6 +725,7 @@ async function saveArticle(event, forceStatus) {
     if (result.error) throw result.error;
     currentArticle = result.data;
     showToast(forceStatus === 'published' ? '🚀 Artículo publicado' : '💾 Artículo guardado');
+    if (CFG.deploy && CFG.deploy.hook) { fetch(CFG.deploy.hook, { method: 'POST' }).catch(function () {}); }
     await loadArticles();
     selectArticle(currentArticle);
   } catch (error) {

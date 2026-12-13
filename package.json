@@ -1,0 +1,6 @@
+{
+  "name": "decuriosos",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node scripts/prerender.mjs" }
+}
