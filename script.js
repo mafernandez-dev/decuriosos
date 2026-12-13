@@ -1792,10 +1792,14 @@ closeSpeaking();
 /* ---------- LOADER DE ARRANQUE ---------- */
 function initLoader() {
   if (reduced || CFG.features.loader === false) return;
+  var logoSrcLoader = CFG.brand.logo || 'img/logos/logo-decuriosos.png';
+  if (logoSrcLoader.charAt(0) !== '/' && !logoSrcLoader.startsWith('http') && !logoSrcLoader.startsWith('data:')) {
+    logoSrcLoader = ROOT + '/' + logoSrcLoader;
+  }
   var el = document.createElement('div');
   el.className = 'site-loader'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="site-loader-inner">' +
-    '<img class="site-loader-logo" src="' + (CFG.brand.logo || 'img/logos/logo-decuriosos.png') + '" alt="">' +
+    '<img class="site-loader-logo" src="' + logoSrcLoader + '" alt="">' +
     '<div class="site-loader-dots"><span></span><span></span><span></span></div></div>';
   document.body.insertBefore(el, document.body.firstChild);
   var t0 = performance.now(), done = false;
@@ -1809,7 +1813,7 @@ function initLoader() {
   }
   if (document.readyState === 'complete') finish();
   else window.addEventListener('load', finish);
-  setTimeout(finish, 2600); /* red de seguridad si la red tarda */
+  setTimeout(finish, 2600);
 }
 
 /* ---------- TRANSICIÓN DE SALIDA (respaldo sin View Transitions) ---------- */
