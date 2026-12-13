@@ -456,6 +456,10 @@ if (dbi) {
     els.forEach(function (el) { revealObserver.observe(el); });
   }
 
+  function cardTitle(t) {
+  return String(t || '').replace(/^¿?(Y si|Qué pasaría si|Que pasaría si|What if)\s+/i, '');
+}
+
   /* ---------- TARJETAS ---------- */
   function cardHtml(a) {
     var v = articleView(a);
@@ -465,8 +469,10 @@ if (dbi) {
       '<a class="card-hit" href="' + postUrl(a.slug) + '" aria-label="' + esc(v.title) + '"></a>' +
       '<div class="card-media"><img src="' + coverUrl(a) + '" data-fallback="' + a.slug + '" width="1600" height="1000" loading="lazy" decoding="async" alt="' + esc(v.title) + '" /></div>' +
       '<div class="card-body"><p class="card-cat cat-' + a.cat + '">' + esc(catLabel(a.cat)) + '</p>' +
-      '<h4 class="card-title">' + esc(v.title) + '</h4><p class="card-excerpt">' + esc(v.excerpt) + '</p>' +
-      '<div class="card-meta"><span>' + esc(t('scenarios.minutes', { n: a.minutes })) + '</span><span class="read" aria-hidden="true">' + esc(t('scenarios.read')) + '</span></div></div></article>';
+      '<h4 class="card-title">' + esc(cardTitle(v.title)) + '</h4><p class="card-excerpt">' + esc(v.excerpt) + '</p>' +
+      '<div class="card-meta"><span>' + esc(t('scenarios.minutes', { n: a.minutes })) + '</span><span class="read" aria-hidden="true">' + esc(t('scenarios.read')) + '</span></div></div>' +
+      '<img class="card-brand" src="' + ROOT + '/img/logos/sello-que-pasaria-si.png" alt="" aria-hidden="true">' +
+      '</article>';
   }
 
   /* ---------- SECCIONES DE PORTADA ---------- */
@@ -1525,6 +1531,40 @@ if (q) toggleVote(q);
     update();
   }
 
+  function showMaintenance(msg) {
+  document.documentElement.setAttribute('data-maintenance', 'on');
+  var m = document.createElement('div');
+  m.className = 'maint-overlay';
+  m.setAttribute('role', 'alert');
+  m.innerHTML =
+    '<div class="maint-card">' +
+    (CFG.brand.logo ? '<img class="maint-logo" src="' + CFG.brand.logo + '" alt="">' : '') +
+    '<h1>🛠️ En mantenimiento</h1>' +
+    '<p>' + esc(msg || 'Estamos ajustando tuercas en el laboratorio. Volvemos en unos minutos.') + '</p>' +
+    '</div>';
+  document.body.appendChild(m);
+  var mr = document.createElement('meta');
+  mr.name = 'robots'; mr.content = 'noindex,nofollow';
+  document.head.appendChild(mr);
+}
+async function checkMaintenance() {
+  var sb = CFG.supabase || {};
+  if (!sb.enabled || !sb.url || !window.fetch) return;
+  var bypass = false;
+  try { bypass = localStorage.getItem('qps_maint_bypass') === '1' || /[?&]mant=off/.test(location.search); } catch (e) {}
+  if (bypass) return;
+  try {
+    var u = new URL('/rest/v1/site_settings', sb.url);
+    u.searchParams.set('select', 'value');
+    u.searchParams.set('key', 'eq.maintenance');
+    var r = await fetch(u, { headers: { apikey: sb.publishableKey } });
+    if (!r.ok) return;
+    var rows = await r.json();
+    var val = rows && rows[0] && rows[0].value;
+    if (val && val.on) showMaintenance(val.msg);
+  } catch (e) {}
+}
+
   /* ---------- RENDER GLOBAL ---------- */
   var booted = false;
   function renderAll() {
@@ -2067,6 +2107,7 @@ function transparentizeLogos() {
         .map(function (q) { return parseInt(q.id.slice(1), 10); }).filter(Number.isFinite);
     }
   }
+  checkMaintenance();
   renderAll();
   bindEvents();
     if (isMobileApp()) {

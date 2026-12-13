@@ -120,6 +120,7 @@
         if (window.lucide) window.lucide.createIcons();
         return;
       }
+      
       var vNow = currentAdminView();
       var API = window.QPS_DATOS_API || {};
       var inContent = (vNow === 'articles' || vNow === 'datos' || vNow === 'editor');
@@ -151,7 +152,85 @@
         btn('download', 'Importar JSON', '', function () { clickId('import-articles-btn'); });
         btn('external-link', 'Ver en el sitio', '', function () { window.open('index.html', '_blank'); });
       }
+      group('Sitio');
+      var mb = document.createElement('button');
+      mb.type = 'button'; mb.id = 'maint-toggle-sheet';
+      mb.addEventListener('click', function () { closeSheet(); toggleMaintenance(); });
+      sheet.appendChild(mb);
+      paintMaintenanceControls();
       if (window.lucide) window.lucide.createIcons();
+    }
+
+    var maintOn = false;
+    var maintMsg = 'Estamos ajustando tuercas en el laboratorio. Volvemos en unos minutos.';
+
+    async function refreshMaintenance() {
+      var API = window.QPS_ADMIN_API;
+      if (!API) return;
+      try {
+        var cur = await API.getSetting('maintenance');
+        maintOn = !!(cur && cur.on);
+        if (cur && cur.msg) maintMsg = cur.msg;
+      } catch (e) {}
+      paintMaintenanceControls();
+    }
+
+    function paintMaintenanceControls() {
+      var d = $('maint-toggle-desktop');
+      if (d) {
+        d.className = 'admin-button ' + (maintOn ? 'admin-button-danger' : 'admin-button-light');
+        d.innerHTML = '<i data-lucide="' + (maintOn ? 'construction' : 'shield-check') + '" class="lucide-icon"></i><span>' + (maintOn ? 'Mantenimiento: ON' : 'Mantenimiento: OFF') + '</span>';
+      }
+      var p = $('maint-pill');
+      if (p) { p.hidden = !maintOn; p.textContent = '🛠️ En mantenimiento'; }
+      var s = $('maint-toggle-sheet');
+      if (s) {
+        s.className = 'admin-button ' + (maintOn ? 'admin-button-danger' : 'admin-button-light');
+        s.innerHTML = '<i data-lucide="construction" class="lucide-icon"></i><span>' + (maintOn ? 'Desactivar mantenimiento' : 'Activar mantenimiento') + '</span>';
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function ensureDesktopMaintenance() {
+      var sidebar = $('admin-sidebar');
+      if (sidebar && !$('maint-desktop-section')) {
+        var sec = document.createElement('div');
+        sec.className = 'admin-sidebar-section';
+        sec.id = 'maint-desktop-section';
+        sec.innerHTML = '<h3 class="maint-side-title">Sitio</h3>';
+        var b = document.createElement('button');
+        b.type = 'button'; b.id = 'maint-toggle-desktop';
+        b.style.width = '100%'; b.style.justifyContent = 'center';
+        b.addEventListener('click', function () { toggleMaintenance(); });
+        sec.appendChild(b);
+        sidebar.appendChild(sec);
+      }
+      var theme = $('theme-toggle');
+      if (theme && theme.parentElement && !$('maint-pill')) {
+        var pill = document.createElement('span');
+        pill.id = 'maint-pill'; pill.className = 'maint-pill'; pill.hidden = true;
+        theme.parentElement.insertBefore(pill, theme);
+      }
+    }
+
+    async function toggleMaintenance() {
+      var API = window.QPS_ADMIN_API;
+      if (!API) { window.alert('No hay conexión con el admin.'); return; }
+      try {
+        var on = !maintOn;
+        await API.setSetting('maintenance', { on: on, msg: maintMsg });
+        maintOn = on;
+        try {
+          if (on) localStorage.setItem('qps_maint_bypass', '1');
+          else localStorage.removeItem('qps_maint_bypass');
+        } catch (e) {}
+        paintMaintenanceControls();
+        window.alert(on
+          ? '🛠️ Modo mantenimiento ACTIVADO. El público ve la pantalla de mantenimiento; este navegador sigue viendo el sitio normal.'
+          : '✅ Modo mantenimiento DESACTIVADO. El sitio vuelve a ser visible para todos.');
+      } catch (e) {
+        window.alert('No se pudo cambiar el modo: ' + (e.message || e));
+      }
     }
 
     /* ---------- Cabecera de Artículos: pill + Acciones (sheet corto) ---------- */
@@ -387,6 +466,8 @@
       new MutationObserver(renderQuick).observe(delBtn0, { attributes: true, attributeFilter: ['hidden'] });
     }
     renderQuick();
+    ensureDesktopMaintenance();
+    refreshMaintenance();
 
     if (window.lucide) window.lucide.createIcons();
   }

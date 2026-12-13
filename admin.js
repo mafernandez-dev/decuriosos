@@ -1040,4 +1040,15 @@ client.auth.getSession().then(async function (result) {
 bindToolbar();
 if (window.lucide) lucide.createIcons();
 
+window.QPS_ADMIN_API = {
+  getSetting: async function (key) {
+    var r = await client.from('site_settings').select('value').eq('key', key).maybeSingle();
+    return r.data ? r.data.value : null;
+  },
+  setSetting: async function (key, value) {
+    var r = await client.from('site_settings').upsert({ key: key, value: value }, { onConflict: 'key' });
+    if (r.error) throw r.error;
+  }
+};
+
 })();

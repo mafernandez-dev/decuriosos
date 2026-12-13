@@ -368,3 +368,22 @@ box-shadow:0 -24px 80px rgba(17,17,17,.35);
 .src-row .src-del{position:absolute;top:10px;right:8px;width:32px;height:32px;border-radius:8px;border:1px solid var(--line,#E4E4E7);background:var(--bg,#FAFAFA);color:var(--red,#DC2626);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
 .src-row .src-del:hover{background:var(--red,#DC2626);color:#fff;border-color:var(--red,#DC2626)}
 .src-add{align-self:flex-start;margin-top:4px}
+
+/* ============ MANTENIMIENTO: CONTROL VISIBLE + SHEET DESPLAZABLE ============ */
+.admin-unified-sheet{
+  max-height:min(78vh, 640px);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));
+  scrollbar-width:thin;
+  scrollbar-color:var(--violet-pale,#C4B5FD) transparent;
+}
+.admin-unified-sheet::-webkit-scrollbar{width:8px}
+.admin-unified-sheet::-webkit-scrollbar-track{background:transparent}
+.admin-unified-sheet::-webkit-scrollbar-thumb{background:var(--violet-pale,#C4B5FD);border-radius:999px}
+.admin-unified-sheet::-webkit-scrollbar-thumb:hover{background:var(--violet,#6D28D9)}
+.admin-unified-sheet .admin-button{width:100%}
+.maint-side-title{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#6B7280);margin:0 0 8px}
+#maint-desktop-section{display:flex;flex-direction:column;gap:8px}
+.maint-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#FDE68A;color:#B45309;font-size:12px;font-weight:800;margin-right:8px}
+@media(max-width:1023px){#maint-desktop-section{display:none}}

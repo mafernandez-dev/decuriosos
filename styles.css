@@ -1076,6 +1076,33 @@ filter:drop-shadow(0 10px 26px rgba(109,40,217,.22));
 .scenario-deck-count{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
 .dato-deck-dots[hidden]{display:none}
 
+/* ============ MODO MANTENIMIENTO ============ */
+.maint-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;text-align:center}
+.maint-card{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.maint-logo{width:140px;height:auto}
+.maint-card h1{font-family:var(--font-display);font-size:28px;color:var(--ink)}
+.maint-card p{font-size:15px;line-height:1.6;color:var(--muted)}
+
+/* ============ SELLO DE MARCA: STICKER SOBREPUESTO EN LA ESQUINA ============ */
+.scenario-card{position:relative;overflow:visible}
+.card-media{overflow:hidden}
+img.card-brand{
+  position:absolute;
+  left:-14px;
+  top:-18px;
+  width:clamp(120px, 44%, 210px);
+  height:auto;
+  max-width:none;
+  transform:rotate(-8deg);
+  filter:drop-shadow(0 6px 16px rgba(0,0,0,.35));
+  pointer-events:none;
+  z-index:6;
+  object-fit:contain;
+}
+@media(max-width:767px){
+  img.card-brand{width:clamp(96px, 40%, 150px);left:-8px;top:-12px}
+}
+
 /* ============ STICKY DEL ÍNDICE (REGLA FINAL) ============
    Va deliberadamente al final del archivo: los bloques de la
    mascota declaran position:relative más arriba y ganaban la
