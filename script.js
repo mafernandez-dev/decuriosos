@@ -287,9 +287,13 @@ function syncDatosCats() {
   /* ---------- CHROME COMPARTIDO ---------- */
   function renderHeader() {
     var m = $('header-mount'); if (!m) return;
+        var logoSrc = CFG.brand.logo;
+    if (logoSrc && logoSrc.charAt(0) !== '/' && !logoSrc.startsWith('http') && !logoSrc.startsWith('data:')) {
+      logoSrc = ROOT + '/' + logoSrc;
+    }
     m.innerHTML =
       '<header class="site-header" id="site-header"><div class="header-inner">' +
-      '<a class="logo" href="' + homeUrl('#inicio') + '">' + (CFG.brand.logo ? '<img class="logo-img" src="' + CFG.brand.logo + '" alt="' + esc(CFG.brand.name) + '">' : '<span class="logo-mark" aria-hidden="true">✳</span><span class="logo-text" data-brand-name></span>') + '</a>' +
+      '<a class="logo" href="' + homeUrl('#inicio') + '">' + (logoSrc ? '<img class="logo-img" src="' + logoSrc + '" alt="' + esc(CFG.brand.name) + '">' : '<span class="logo-mark" aria-hidden="true">✳</span><span class="logo-text" data-brand-name></span>') + '</a>' +
       '<nav class="main-nav" aria-label="Principal">' +
       '<a class="nav-link" href="' + homeUrl('#escenarios') + '" data-spy="escenarios" data-i18n="nav.scenarios"></a>' +
       '<a class="nav-link" href="' + homeUrl('#como-funciona') + '" data-spy="como-funciona" data-i18n="nav.how"></a>' +
@@ -316,10 +320,15 @@ function syncDatosCats() {
   document.querySelectorAll('.site-footer').forEach(function (f) { f.remove(); });
   var m = $('footer-mount');
   if (!m) { m = document.createElement('div'); m.id = 'footer-mount'; document.body.appendChild(m); }
+    var logoSrcFooter = CFG.brand.logo;
+  if (logoSrcFooter && logoSrcFooter.charAt(0) !== '/' && !logoSrcFooter.startsWith('http') && !logoSrcFooter.startsWith('data:')) {
+    logoSrcFooter = ROOT + '/' + logoSrcFooter;
+  }
   m.innerHTML =
     '<footer class="site-footer"><div class="container footer-inner">' +
     '<div class="footer-top">' +
-    '<div class="footer-brand"><a class="logo logo-light footer-brand-name" href="' + homeUrl('#inicio') + '"><span class="logo-text" data-brand-name></span></a><p data-i18n="footer.tagline"></p></div>' +
+    '<div class="footer-brand"><a class="logo logo-light footer-brand-name" href="' + homeUrl('#inicio') + '">' + (logoSrcFooter ? '<img class="logo-img" src="' + logoSrcFooter + '" alt="' + esc(CFG.brand.name) + '">' : '<span class="logo-text" data-brand-name></span>') + '</a><p data-i18n="footer.tagline"></p></div>' +
+'<div class="footer-brand"><a class="logo logo-light footer-brand-name" href="' + homeUrl('#inicio') + '">' + (logoSrcFooter ? '<img class="logo-img" src="' + logoSrcFooter + '" alt="' + esc(CFG.brand.name) + '">' : '<span class="logo-text" data-brand-name></span>') + '</a><p data-i18n="footer.tagline"></p></div>' +
     '<nav class="footer-nav" aria-label="Explorar">' +
     '<a class="footer-link" href="' + homeUrl('#escenarios') + '" data-i18n="nav.scenarios"></a>' +
     '<a class="footer-link" href="' + archiveUrl() + '" data-i18n="archive.navArchive"></a>' +
@@ -1435,7 +1444,16 @@ if (q) toggleVote(q);
       if (main && !main.querySelector('.app-brandbar')) {
         var bb = document.createElement('div');
         bb.className = 'app-brandbar';
-        bb.innerHTML = '<img class="app-brandbar-logo" src="' + esc(CFG.brand.logo || 'img/logos/logo-decuriosos.png') + '" alt="' + esc(CFG.brand.name) + '">';
+        var logoSrcBar = CFG.brand.logo || 'img/logos/logo-decuriosos.png';
+if (logoSrcBar.charAt(0) !== '/' && !logoSrcBar.startsWith('http') && !logoSrcBar.startsWith('data:')) {
+  logoSrcBar = ROOT + '/' + logoSrcBar;
+}
+        var logoSrcBar = CFG.brand.logo || 'img/logos/logo-decuriosos.png';
+        if (logoSrcBar.charAt(0) !== '/' && !logoSrcBar.startsWith('http') && !logoSrcBar.startsWith('data:')) {
+          logoSrcBar = ROOT + '/' + logoSrcBar;
+        }
+        bb.innerHTML = '<img class="app-brandbar-logo" src="' + esc(logoSrcBar) + '" alt="' + esc(CFG.brand.name) + '">';
+bb.innerHTML = '<img class="app-brandbar-logo" src="' + esc(logoSrcBar) + '" alt="' + esc(CFG.brand.name) + '">';
         main.insertBefore(bb, main.firstChild);
       }
     }
