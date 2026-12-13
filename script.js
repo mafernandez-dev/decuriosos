@@ -45,10 +45,7 @@ return p ? p[1] : '';
 }
   var SLUG = isArticle ? querySlug() : '';
   var PRERENDER = window.QPS_PRERENDERED || null;
-  var SLUG = isArticle ? querySlug() : '';
-  var PRERENDER = window.QPS_PRERENDERED || null;
   if (isArticle && PRERENDER && PRERENDER.slug === SLUG && !findArticle(SLUG) && PRERENDER.article) ART.push(PRERENDER.article);
-  var CURRENT = isArticle ? findArticle(SLUG) : null;
   var CURRENT = isArticle ? findArticle(SLUG) : null;
   var cloudArticlesResolved = false;
   function cloudPending() { return !cloudArticlesResolved && !!((CFG.supabase || {}).enabled); }
@@ -330,7 +327,6 @@ function syncDatosCats() {
     '<footer class="site-footer"><div class="container footer-inner">' +
     '<div class="footer-top">' +
     '<div class="footer-brand"><a class="logo logo-light footer-brand-name" href="' + homeUrl('#inicio') + '">' + (logoSrcFooter ? '<img class="logo-img" src="' + logoSrcFooter + '" alt="' + esc(CFG.brand.name) + '">' : '<span class="logo-text" data-brand-name></span>') + '</a><p data-i18n="footer.tagline"></p></div>' +
-'<div class="footer-brand"><a class="logo logo-light footer-brand-name" href="' + homeUrl('#inicio') + '">' + (logoSrcFooter ? '<img class="logo-img" src="' + logoSrcFooter + '" alt="' + esc(CFG.brand.name) + '">' : '<span class="logo-text" data-brand-name></span>') + '</a><p data-i18n="footer.tagline"></p></div>' +
     '<nav class="footer-nav" aria-label="Explorar">' +
     '<a class="footer-link" href="' + homeUrl('#escenarios') + '" data-i18n="nav.scenarios"></a>' +
     '<a class="footer-link" href="' + archiveUrl() + '" data-i18n="archive.navArchive"></a>' +
@@ -801,6 +797,11 @@ return !!(a.enabled && a.client && allows('ads'));
     var h = $('more-hint'); if (h) h.textContent = t('archive.moreHint', { n: rem });
   }
 
+    function updateChipScroll() {
+    var row = $('chip-row'); if (!row) return;
+    row.classList.toggle('is-scrollable', row.scrollWidth > row.clientWidth + 4);
+  }
+
   /* ---------- CHIPS / FILTROS ---------- */
   var chips = [], cards = [], query = '', tag = 'all';
 function renderChips() {
@@ -818,6 +819,7 @@ function renderChips() {
     chip.addEventListener('click', function () {
       tag = chip.getAttribute('data-filter');
       chips.forEach(function (c) { var on = c === chip; c.classList.toggle('active', on); c.setAttribute('aria-pressed', String(on)); });
+      updateChipScroll();
       applyFilter();
     });
   });
@@ -830,7 +832,7 @@ function renderChips() {
       grid.innerHTML =
         '<div class="dato-deck dato-deck--home scenario-deck">' +
           '<div class="dato-deck-track scenario-deck-track">' + html + '</div>' +
-          '<div class="dato-deck-nav"><div class="dato-deck-dots scenario-deck-dots"></div></div>' +
+          '<div class="dato-deck-nav"><div class="dato-deck-dots scenario-deck-dots"></div><span class="scenario-deck-count" data-scount hidden></span></div>' +
         '</div>';
     } else {
       grid.className = 'scenario-grid';
@@ -861,8 +863,14 @@ function renderChips() {
     if (!list.length) { scenActive = 0; return; }
     if (scenActive >= list.length) scenActive = 0;
     var dotsBox = deck.querySelector('.scenario-deck-dots');
-    if (dotsBox) dotsBox.innerHTML = list.map(function (x, i) { return '<button type="button" class="dato-dot" data-i="' + i + '" aria-label="' + (i + 1) + '"></button>'; }).join('');
-    var dots = Array.prototype.slice.call(deck.querySelectorAll('.dato-dot'));
+    var countEl = deck.querySelector('[data-scount]');
+    var useDots = list.length <= 7;
+    if (dotsBox) {
+      dotsBox.hidden = !useDots;
+      if (useDots) dotsBox.innerHTML = list.map(function (x, i) { return '<button type="button" class="dato-dot" data-i="' + i + '" aria-label="' + (i + 1) + '"></button>'; }).join('');
+    }
+    if (countEl) { countEl.hidden = useDots; countEl.textContent = (scenActive + 1) + ' / ' + list.length; }
+    var dots = (useDots && dotsBox) ? Array.prototype.slice.call(dotsBox.querySelectorAll('.dato-dot')) : [];
     cards.forEach(function (card) {
       var idx = list.indexOf(card);
       if (idx === -1) { card.style.transform = ''; card.style.opacity = ''; card.style.zIndex = ''; card.style.pointerEvents = ''; return; }
@@ -877,6 +885,7 @@ function renderChips() {
     dots.forEach(function (d, i) {
       d.classList.toggle('active', i === scenActive);
       d.addEventListener('click', function () { scenActive = parseInt(d.getAttribute('data-i'), 10); paintScenarioDeck(); });
+          if (countEl && !countEl.hidden) countEl.textContent = (scenActive + 1) + ' / ' + list.length;
     });
   }
   function randomArticle() {
@@ -1461,15 +1470,10 @@ if (q) toggleVote(q);
         var bb = document.createElement('div');
         bb.className = 'app-brandbar';
         var logoSrcBar = CFG.brand.logo || 'img/logos/logo-decuriosos.png';
-if (logoSrcBar.charAt(0) !== '/' && !logoSrcBar.startsWith('http') && !logoSrcBar.startsWith('data:')) {
-  logoSrcBar = ROOT + '/' + logoSrcBar;
-}
-        var logoSrcBar = CFG.brand.logo || 'img/logos/logo-decuriosos.png';
         if (logoSrcBar.charAt(0) !== '/' && !logoSrcBar.startsWith('http') && !logoSrcBar.startsWith('data:')) {
           logoSrcBar = ROOT + '/' + logoSrcBar;
         }
         bb.innerHTML = '<img class="app-brandbar-logo" src="' + esc(logoSrcBar) + '" alt="' + esc(CFG.brand.name) + '">';
-bb.innerHTML = '<img class="app-brandbar-logo" src="' + esc(logoSrcBar) + '" alt="' + esc(CFG.brand.name) + '">';
         main.insertBefore(bb, main.firstChild);
       }
     }
@@ -1804,6 +1808,13 @@ closeSpeaking();
       if (isHome) setAppView('inicio');
       else location.href = homeUrl();
     });
+        var chipRow = $('chip-row');
+    if (chipRow) {
+      chipRow.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { chipRow.scrollLeft += e.deltaY; e.preventDefault(); }
+      }, { passive: false });
+      window.addEventListener('resize', updateChipScroll);
+    }
   }
 
 /* ---------- LOADER DE ARRANQUE ---------- */

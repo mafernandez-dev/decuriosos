@@ -197,7 +197,10 @@ transition:transform .2s ease,opacity .2s ease,visibility 0s;
 }
 .search-input::placeholder{color:var(--faint)}
 .search-input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(109,40,217,.18)}
-.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip-row{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;scrollbar-width:none}
+.chip-row::-webkit-scrollbar{display:none}
+.chip-row .chip{flex:0 0 auto;scroll-snap-align:start}
+.chip-row.is-scrollable{mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 56px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 56px),transparent 100%)}
 
 .hero-visual{position:relative}
 .float-badge{
@@ -1069,6 +1072,9 @@ filter:drop-shadow(0 10px 26px rgba(109,40,217,.22));
 .dato-sources{margin-top:10px;font-size:11px;line-height:1.5;color:var(--muted)}
 .dato-sources a{color:var(--cyan);text-decoration:none}
 .dato-sources a:hover{text-decoration:underline}
+
+.scenario-deck-count{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.dato-deck-dots[hidden]{display:none}
 
 /* ============ STICKY DEL ÍNDICE (REGLA FINAL) ============
    Va deliberadamente al final del archivo: los bloques de la
