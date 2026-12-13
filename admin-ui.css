@@ -356,3 +356,15 @@ box-shadow:0 -24px 80px rgba(17,17,17,.35);
 .admin-preview-content img{max-width:100%;height:auto}
 .admin-preview-content pre,.admin-preview-content table{max-width:100%;overflow-x:auto}
 }
+
+/* ============ EDITOR DE FUENTES ============ */
+.src-editor{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.src-rows{display:flex;flex-direction:column;gap:10px}
+.src-row{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px;padding-right:44px;border:1px solid var(--line,#E4E4E7);border-radius:12px;background:var(--surface,#FCFCFD)}
+.src-row input{width:100%;padding:8px 12px;border:1px solid var(--line,#E4E4E7);border-radius:8px;font-size:14px;background:var(--bg,#FAFAFA);color:var(--ink,#111)}
+.src-row input:focus{outline:none;border-color:var(--violet,#6D28D9);box-shadow:0 0 0 3px rgba(109,40,217,.1)}
+.src-row .src-url{font-family:ui-monospace,monospace;font-size:13px}
+.src-row .src-note{color:var(--muted,#6B7280);font-size:13px}
+.src-row .src-del{position:absolute;top:10px;right:8px;width:32px;height:32px;border-radius:8px;border:1px solid var(--line,#E4E4E7);background:var(--bg,#FAFAFA);color:var(--red,#DC2626);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.src-row .src-del:hover{background:var(--red,#DC2626);color:#fff;border-color:var(--red,#DC2626)}
+.src-add{align-self:flex-start;margin-top:4px}

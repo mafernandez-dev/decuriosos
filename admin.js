@@ -614,6 +614,9 @@ function selectArticle(article) {
   if (editorEmpty) editorEmpty.hidden = true;
   if (form) form.hidden = false;
 
+  // Crear editor de fuentes si no existe
+  ensureSourcesEditor();
+
   var set = function (id, val) { var el = $(id); if (el) el.value = val; };
   set('article-slug', article ? article.slug : '');
     renderCategoryOptions(article ? article.category : 'historia');
@@ -627,10 +630,23 @@ function selectArticle(article) {
   set('article-requested-by', article && article.requested_by ? article.requested_by : '');
   set('article-image', article && article.image ? article.image : '');
 
-  fillContent('es', article && article.content_es);
+    // Limpiar editor de fuentes al abrir artículo nuevo o existente
+  var sourcesEditor = $('sources-editor');
+  if (sourcesEditor && window.QPS_SOURCES) {
+    window.QPS_SOURCES.render(sourcesEditor, (article && article.sources) || []);
+  }
+
+    fillContent('es', article && article.content_es);
   var bodyEs = $('body-es'); if (bodyEs) bodyEs.setAttribute('spellcheck', 'false');
   var bodyEn = $('body-en'); if (bodyEn) bodyEn.setAttribute('spellcheck', 'false');
   fillContent('en', article && article.content_en);
+
+  // Fuentes de investigación
+  ensureSourcesEditor();
+  var sourcesEditor = $('sources-editor');
+  if (sourcesEditor && window.QPS_SOURCES) {
+    window.QPS_SOURCES.render(sourcesEditor, (article && article.sources) || []);
+  }
 
   switchView('editor');
   status(saveStatus, '');
@@ -695,6 +711,9 @@ function updateFromForm() {
   var gradients = ['g-medieval', 'g-gatos', 'g-luna', 'g-playlist', 'g-egipto', 'g-memes'];
   var emojiPool = ['📱', '🏰', '🌙', '🎵', '🐱', '🚀', '🔥', '🎲', '🧠', '🌊', '🏛️', '🎭'];
   
+  var sourcesEditor = $('sources-editor');
+  var sources = (sourcesEditor && window.QPS_SOURCES) ? window.QPS_SOURCES.collect(sourcesEditor) : [];
+
   return {
     slug: g('article-slug').trim(),
     category: readCategory(),
@@ -709,6 +728,7 @@ function updateFromForm() {
     content_en: en,
     requested_by: g('article-requested-by').trim() || null,
     image: g('article-image').trim() || null,
+    sources: sources,
     updated_at: new Date().toISOString()
   };
 }
@@ -955,6 +975,16 @@ document.querySelectorAll('[data-jump]').forEach(function (card) {
     }
   });
 });
+
+function ensureSourcesEditor() {
+  var form = $('article-form');
+  if (!form || $('sources-editor-wrap')) return;
+  var wrap = document.createElement('div');
+  wrap.className = 'admin-form-field admin-form-field-wide';
+  wrap.id = 'sources-editor-wrap';
+  wrap.innerHTML = '<label>Fuentes de investigación (título, URL y nota opcional)</label><div id="sources-editor" class="src-editor"></div>';
+  form.insertBefore(wrap, form.querySelector('.admin-form-actions'));
+}
 
 var themeToggle = $('theme-toggle');
 function setThemeIcon() {

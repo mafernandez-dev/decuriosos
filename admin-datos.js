@@ -115,6 +115,7 @@
       '<div class="da-field"><label for="da-f-titulo-en">Title</label><input class="da-input" id="da-f-titulo-en" type="text"></div>' +
       '<div class="da-field"><label for="da-f-texto-en">Documentary text</label><textarea id="da-f-texto-en"></textarea></div>' +
       '<div class="da-field"><label for="da-f-veredicto-en">Verdict</label><input class="da-input" id="da-f-veredicto-en" type="text"></div>' +
+      '<div class="da-field"><label>Fuentes de investigación</label><div id="dato-sources-editor" class="src-editor"></div></div>' +
       '</form></div>' +
       '<div class="da-drawer-foot"><button type="button" class="da-btn" id="da-cancel">Cancelar</button>' +
       '<button type="button" class="da-btn da-btn-primary" id="da-save"><i data-lucide="save" class="lucide-icon"></i>Guardar y publicar</button></div>';
@@ -294,11 +295,14 @@ async function persist(method, path, body, prefer) {
 
   /* ---------- Drawer ---------- */
   function readForm() {
+    var sourcesEditor = $('dato-sources-editor');
+    var sources = (sourcesEditor && window.QPS_SOURCES) ? window.QPS_SOURCES.collect(sourcesEditor) : [];
     return {
       id: slug($('da-f-id').value), cat: $('da-f-cat').value, img: $('da-f-img').value.trim(),
       sort_order: parseInt($('da-f-order').value, 10) || 1,
       titulo: $('da-f-titulo').value.trim(), texto: $('da-f-texto').value.trim(), veredicto: $('da-f-veredicto').value.trim(),
-      titulo_en: $('da-f-titulo-en').value.trim(), texto_en: $('da-f-texto-en').value.trim(), veredicto_en: $('da-f-veredicto-en').value.trim()
+      titulo_en: $('da-f-titulo-en').value.trim(), texto_en: $('da-f-texto-en').value.trim(), veredicto_en: $('da-f-veredicto-en').value.trim(),
+      sources: sources
     };
   }
   function previewHtml(v) {
@@ -333,6 +337,13 @@ async function persist(method, path, body, prefer) {
     $('da-f-titulo-en').value = r ? (r.titulo_en || '') : '';
     $('da-f-texto-en').value = r ? (r.texto_en || '') : '';
     $('da-f-veredicto-en').value = r ? (r.veredicto_en || '') : '';
+    
+    // Inicializar editor de fuentes
+    var sourcesEditor = $('dato-sources-editor');
+    if (sourcesEditor && window.QPS_SOURCES) {
+      window.QPS_SOURCES.render(sourcesEditor, (r && r.sources) || []);
+    }
+    
     $('da-scrim').hidden = false; $('da-drawer').hidden = false;
     requestAnimationFrame(function () { $('da-scrim').classList.add('is-open'); $('da-drawer').classList.add('is-open'); });
     renderPreview();

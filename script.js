@@ -134,6 +134,7 @@ return p ? p[1] : '';
           date: row.published_at.slice(0, 10),
           req: row.requested_by || '',
           img: row.image || '',
+          sources: row.sources || [],
           es: row.content_es || {}
         };
       });
@@ -163,6 +164,7 @@ return p ? p[1] : '';
         return {
           id: row.id, cat: row.cat, img: row.img,
           titulo: row.titulo, texto: row.texto, veredicto: row.veredicto,
+          sources: row.sources || [],
           titulo_en: row.titulo_en || '', texto_en: row.texto_en || '', veredicto_en: row.veredicto_en || ''
         };
       })));
@@ -508,30 +510,31 @@ if (dbi) {
     return { titulo: d.titulo, texto: d.texto, veredicto: d.veredicto };
   }
     function datoCard(d) {
-    var c = DATOS_CATS[d.cat] || { emoji: '🧪', es: d.cat, en: d.cat };
-    var v = pickDato(d);
-    var catLabel = lang === 'en' ? (c.en || c.es) : c.es;
-    return '<article class="dato-card reveal" tabindex="0" role="button" aria-expanded="false" data-dato="' + d.id + '">' +
-      '<div class="dato-flip">' +
-        '<div class="dato-face dato-front">' +
-          '<div class="dato-media"><img src="' + ROOT + '/' + d.img + '" data-datofb="' + d.id + '" width="800" height="500" loading="lazy" decoding="async" alt="' + esc(v.titulo) + '"></div>' +
-          '<div class="dato-front-overlay">' +
-            '<h4 class="dato-title">' + esc(v.titulo) + '</h4>' +
-            '<p class="dato-hint"><span class="dato-hint-icon" aria-hidden="true">↻</span>' + esc(t('datos.hintFront')) + '</p>' +
-          '</div>' +
-        '</div>' +
-        '<div class="dato-face dato-back">' +
-          '<div class="dato-back-body">' +
-            '<p class="dato-cat">' + c.emoji + ' ' + esc(catLabel) + '</p>' +
-            '<h4 class="dato-title">' + esc(v.titulo) + '</h4>' +
-            '<p class="dato-text">' + esc(v.texto) + '</p>' +
-            '<p class="dato-verdict"><strong>' + esc(t('datos.veredicto')) + ':</strong> ' + esc(v.veredicto) + '</p>' +
-            '<p class="dato-hint-back">' + esc(t('datos.hintBack')) + '</p>' +
-          '</div>' +
+  var c = DATOS_CATS[d.cat] || { emoji: '🧪', es: d.cat, en: d.cat };
+  var v = pickDato(d);
+  var catLabel = lang === 'en' ? (c.en || c.es) : c.es;
+  return '<article class="dato-card reveal" tabindex="0" role="button" aria-expanded="false" data-dato="' + d.id + '">' +
+    '<div class="dato-flip">' +
+      '<div class="dato-face dato-front">' +
+        '<div class="dato-media"><img src="' + ROOT + '/' + d.img + '" data-datofb="' + d.id + '" width="800" height="500" loading="lazy" decoding="async" alt="' + esc(v.titulo) + '"></div>' +
+        '<div class="dato-front-overlay">' +
+          '<h4 class="dato-title">' + esc(v.titulo) + '</h4>' +
+          '<p class="dato-hint"><span class="dato-hint-icon" aria-hidden="true">↻</span>' + esc(t('datos.hintFront')) + '</p>' +
         '</div>' +
       '</div>' +
-    '</article>';
-  }
+      '<div class="dato-face dato-back">' +
+        '<div class="dato-back-body">' +
+          '<p class="dato-cat">' + c.emoji + ' ' + esc(catLabel) + '</p>' +
+          '<h4 class="dato-title">' + esc(v.titulo) + '</h4>' +
+          '<p class="dato-text">' + esc(v.texto) + '</p>' +
+          '<p class="dato-verdict"><strong>' + esc(t('datos.veredicto')) + ':</strong> ' + esc(v.veredicto) + '</p>' +
+          (d.sources && d.sources.length ? '<p class="dato-sources">📚 ' + d.sources.slice(0, 3).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'; }).join(' · ') + '</p>' : '') +
+          '<p class="dato-hint-back">' + esc(t('datos.hintBack')) + '</p>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
   var datosMQ = window.matchMedia ? window.matchMedia('(max-width:767px)') : null;
     var APP_HASH_VIEW = {
     '#inicio': 'inicio', '#escenarios': 'inicio', '#solucion': 'inicio',
@@ -683,6 +686,18 @@ function renderSupport() {
         '<p class="support-foot">' + esc(t('support.footnote')) + ' <a href="' + thanksUrl() + '">' + esc(t('support.footnoteLink')) + '</a> · ' + esc(t('support.priceNote')) + '</p>' +
       '</div>' +
     '</article>';
+}
+
+function sourcesHtml(a) {
+  if (!a || !a.sources || !a.sources.length) return '';
+  var items = a.sources.map(function (s) {
+    return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.note ? ' <span class="src-note">— ' + esc(s.note) + '</span>' : '') + '</li>';
+  }).join('');
+  return '<aside class="post-sources" aria-label="Fuentes de investigación">' +
+    '<p class="sources-title">📚 Si quieres seguir leyendo sobre esto</p>' +
+    '<ul>' + items + '</ul>' +
+    '<p class="sources-note">Estas fuentes nos ayudaron a documentar el experimento. Los veredictos, como siempre, son del laboratorio.</p>' +
+    '</aside>';
 }
 function creditHtml(a) {
   if (!a || !a.req) return '';
@@ -919,6 +934,7 @@ function renderChips() {
       '<aside class="post-aside"><div><p class="toc-title">' + esc(t('post.toc')) + '</p><nav class="toc-list" id="toc-list" aria-label="' + esc(t('post.toc')) + '"></nav></div></aside>' +
       '<div class="post-body article-content" id="article-body">' + tldrHtml(v) + v.body + '</div>' +
       creditHtml(CURRENT) +
+      sourcesHtml(CURRENT) +
       '</div>' +
       '<nav class="container post-nav" aria-label="' + esc(t('post.prev')) + ' / ' + esc(t('post.next')) + '">' +
       '<a class="post-nav-link" href="' + postUrl(prev.slug) + '"><span>← ' + esc(t('post.prev')) + '</span><strong>' + esc(articleView(prev).title) + '</strong></a>' +
@@ -1691,9 +1707,10 @@ closeSpeaking();
     var appLang = $('app-lang');
     if (appLang) appLang.addEventListener('click', function () { closeSheet(); toggleLang(); });
 
-            document.addEventListener('click', function (e) {
+      document.addEventListener('click', function (e) {
       var card = e.target.closest('.dato-card');
       if (!card) return;
+      if (e.target.closest('a')) return;
       var deck = card.closest('.dato-deck');
       if (deck) {
         if (!card.classList.contains('is-center')) {

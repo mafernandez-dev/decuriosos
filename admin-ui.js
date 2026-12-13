@@ -393,4 +393,42 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  /* ---------- Editor de fuentes reutilizable (artículos y datos) ---------- */
+window.QPS_SOURCES = (function () {
+  function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function row(s) {
+    s = s || {};
+    return '<div class="src-row">' +
+      '<input type="text" class="src-title" placeholder="Título (ej. NIH – Understanding Sleep)" value="' + e(s.title) + '">' +
+      '<input type="url" class="src-url" placeholder="https://…" value="' + e(s.url) + '">' +
+      '<input type="text" class="src-note" placeholder="Nota breve (opcional): qué aporta esta fuente" value="' + e(s.note) + '">' +
+      '<button type="button" class="src-del" aria-label="Quitar fuente">✕</button>' +
+      '</div>';
+  }
+  function render(mount, list) {
+    if (!mount) return;
+    mount.innerHTML = '<div class="src-rows">' + (list || []).map(row).join('') + '</div>' +
+      '<button type="button" class="admin-button admin-button-light src-add">＋ Añadir fuente</button>';
+    mount.querySelector('.src-add').addEventListener('click', function () {
+      mount.querySelector('.src-rows').insertAdjacentHTML('beforeend', row({}));
+    });
+    mount.addEventListener('click', function (ev) {
+      var d = ev.target.closest('.src-del');
+      if (d) d.closest('.src-row').remove();
+    });
+  }
+  function collect(mount) {
+    var out = [];
+    if (!mount) return out;
+    mount.querySelectorAll('.src-row').forEach(function (r) {
+      var t = r.querySelector('.src-title').value.trim();
+      var u = r.querySelector('.src-url').value.trim();
+      var n = r.querySelector('.src-note').value.trim();
+      if (t && u) out.push({ title: t, url: u, note: n });
+    });
+    return out;
+  }
+  return { render: render, collect: collect };
+})();
 })();
