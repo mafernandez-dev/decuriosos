@@ -1248,7 +1248,7 @@ btn.removeAttribute('aria-label');
     }
   }
 function podiumSrc(rank) {
-return (CFG.mascot.podiumPattern || 'img/mascota-podio-{rank}.png').replace('{rank}', rank);
+return assetUrl((CFG.mascot.podiumPattern || 'img/mascota-podio-{rank}.png').replace('{rank}', rank));
 }
 function closeSpeaking() {
 document.querySelectorAll('.rank-hero.speaking').forEach(function (b) {
@@ -1307,8 +1307,13 @@ if (q) toggleVote(q);
   }
 
   /* ---------- MASCOTA / STICKERS (PNG por convención) ---------- */
+  function assetUrl(p) {
+    p = String(p || '');
+    if (p.charAt(0) === '/' || p.startsWith('http') || p.startsWith('data:')) return p;
+    return ROOT + '/' + p;
+  }
   function mascotSrc(pose) {
-    return (CFG.mascot.filePattern || 'assets/img/mascota-{pose}.png').replace('{pose}', pose);
+    return assetUrl((CFG.mascot.filePattern || 'assets/img/mascota-{pose}.png').replace('{pose}', pose));
   }
   function setPose(sticker, pose) {
     var img = sticker.querySelector('img.sticker-art');
