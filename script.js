@@ -1531,9 +1531,14 @@ if (q) toggleVote(q);
     update();
   }
 
-/* ---------- MODO MANTENIMIENTO: sin flash y sin scroll ---------- */
+/* ---------- MODO MANTENIMIENTO: primeiro paint sin loader, sin scroll ---------- */
 var maintResolve;
 var maintGate = new Promise(function (r) { maintResolve = r; });
+var MAINT_CACHE_KEY = 'qps_maint_state_v1';
+
+function maintCacheRead() { try { return JSON.parse(localStorage.getItem(MAINT_CACHE_KEY) || 'null'); } catch (e) { return null; } }
+function maintCacheWrite(on, msg) { try { localStorage.setItem(MAINT_CACHE_KEY, JSON.stringify({ on: !!on, msg: msg || null, ts: Date.now() })); } catch (e) {} }
+function maintBypass() { try { return localStorage.getItem('qps_maint_bypass') === '1' || /[?&]mant=off/.test(location.search); } catch (e) { return false; } }
 
 function lockMaintenanceScroll() {
   var y = window.scrollY || 0;
@@ -1547,6 +1552,7 @@ function lockMaintenanceScroll() {
 }
 
 function showMaintenance(msg) {
+  if (document.querySelector('.maint-overlay')) return;
   document.documentElement.setAttribute('data-maintenance', 'on');
   lockMaintenanceScroll();
   var ld = document.querySelector('.site-loader'); if (ld) ld.remove();
@@ -1574,10 +1580,8 @@ function showMaintenance(msg) {
 
 async function checkMaintenance() {
   var sb = CFG.supabase || {};
-  var bypass = false;
-  try { bypass = localStorage.getItem('qps_maint_bypass') === '1' || /[?&]mant=off/.test(location.search); } catch (e) {}
-  if (bypass || !sb.enabled || !sb.url || !window.fetch) { maintResolve('off'); return; }
-  var decision = 'off';
+  if (maintBypass() || !sb.enabled || !sb.url || !window.fetch) { maintResolve('off'); return; }
+  var decision = 'off', msg = null;
   try {
     var u = new URL('/rest/v1/site_settings', sb.url);
     u.searchParams.set('select', 'value');
@@ -1589,9 +1593,12 @@ async function checkMaintenance() {
     if (r.ok) {
       var rows = await r.json();
       var val = rows && rows[0] && rows[0].value;
-      if (val && val.on) { decision = 'on'; showMaintenance(val.msg); }
+      if (val && val.on) { decision = 'on'; msg = val.msg; }
     }
   } catch (e) {}
+  maintCacheWrite(decision === 'on', msg);
+  if (decision === 'on') { showMaintenance(msg); }
+  else if (document.querySelector('.maint-overlay')) { location.reload(); return; }
   maintResolve(decision);
 }
 
@@ -2121,6 +2128,12 @@ function transparentizeLogos() {
   document.querySelectorAll('#reader, [id^="reader-"], .reader, [class*="reader-"]').forEach(function (n) {
     if (n.parentNode) n.parentNode.removeChild(n);
   });
+  var cachedMaint = maintCacheRead();
+  if (cachedMaint && cachedMaint.on && !maintBypass()) {
+    showMaintenance(cachedMaint.msg);
+    checkMaintenance();
+    return;
+  }
   initLoader();
   transparentizeLogos();
   applyTheme();
