@@ -1125,3 +1125,7 @@ img.card-brand{
 .grad-espacio{background:linear-gradient(135deg,#CFFAFE 0%,#BFDBFE 60%,#93C5FD 100%)}
 .grad-musica{background:linear-gradient(135deg,#FDE68A 0%,#FBCFE8 60%,#F9A8D4 100%)}
 .grad-internet{background:linear-gradient(135deg,#A7F3D0 0%,#CFFAFE 60%,#99F6E4 100%)}
+
+/* ============ MANTENIMIENTO: BLOQUEO DE SCROLL Y CAPA SUPERIOR ============ */
+html.maint-locked, html.maint-locked body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
+.maint-overlay{z-index:100000;touch-action:none}

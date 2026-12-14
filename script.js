@@ -1531,8 +1531,25 @@ if (q) toggleVote(q);
     update();
   }
 
-  function showMaintenance(msg) {
+/* ---------- MODO MANTENIMIENTO: sin flash y sin scroll ---------- */
+var maintResolve;
+var maintGate = new Promise(function (r) { maintResolve = r; });
+
+function lockMaintenanceScroll() {
+  var y = window.scrollY || 0;
+  document.documentElement.classList.add('maint-locked');
+  var b = document.body;
+  b.setAttribute('data-maint-y', String(y));
+  b.style.position = 'fixed';
+  b.style.top = (-y) + 'px';
+  b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
+  b.style.overflow = 'hidden';
+}
+
+function showMaintenance(msg) {
   document.documentElement.setAttribute('data-maintenance', 'on');
+  lockMaintenanceScroll();
+  var ld = document.querySelector('.site-loader'); if (ld) ld.remove();
   var src = 'img/logos/mantenimiento-sitio.png';
   if (src.charAt(0) !== '/' && !src.startsWith('http') && !src.startsWith('data:')) src = ROOT + '/' + src;
   var m = document.createElement('div');
@@ -1547,27 +1564,35 @@ if (q) toggleVote(q);
       esc(msg || 'Estamos ajustando tuercas en el laboratorio. Volvemos en unos minutos.') + '</p></div>';
   });
   m.appendChild(img);
+  m.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+  m.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
   document.body.appendChild(m);
   var mr = document.createElement('meta');
   mr.name = 'robots'; mr.content = 'noindex,nofollow';
   document.head.appendChild(mr);
 }
+
 async function checkMaintenance() {
   var sb = CFG.supabase || {};
-  if (!sb.enabled || !sb.url || !window.fetch) return;
   var bypass = false;
   try { bypass = localStorage.getItem('qps_maint_bypass') === '1' || /[?&]mant=off/.test(location.search); } catch (e) {}
-  if (bypass) return;
+  if (bypass || !sb.enabled || !sb.url || !window.fetch) { maintResolve('off'); return; }
+  var decision = 'off';
   try {
     var u = new URL('/rest/v1/site_settings', sb.url);
     u.searchParams.set('select', 'value');
     u.searchParams.set('key', 'eq.maintenance');
-    var r = await fetch(u, { headers: { apikey: sb.publishableKey } });
-    if (!r.ok) return;
-    var rows = await r.json();
-    var val = rows && rows[0] && rows[0].value;
-    if (val && val.on) showMaintenance(val.msg);
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 1200);
+    var r = await fetch(u, { headers: { apikey: sb.publishableKey }, signal: ctrl ? ctrl.signal : undefined });
+    clearTimeout(to);
+    if (r.ok) {
+      var rows = await r.json();
+      var val = rows && rows[0] && rows[0].value;
+      if (val && val.on) { decision = 'on'; showMaintenance(val.msg); }
+    }
   } catch (e) {}
+  maintResolve(decision);
 }
 
   /* ---------- RENDER GLOBAL ---------- */
@@ -1878,11 +1903,13 @@ function initLoader() {
   var t0 = performance.now(), done = false;
   function finish() {
     if (done) return; done = true;
-    var wait = Math.max(0, 650 - (performance.now() - t0));
-    setTimeout(function () {
-      el.classList.add('is-done');
-      setTimeout(function () { el.remove(); }, 500);
-    }, wait);
+    maintGate.then(function () {
+      var wait = Math.max(0, 650 - (performance.now() - t0));
+      setTimeout(function () {
+        el.classList.add('is-done');
+        setTimeout(function () { el.remove(); }, 500);
+      }, wait);
+    });
   }
   if (document.readyState === 'complete') finish();
   else window.addEventListener('load', finish);
