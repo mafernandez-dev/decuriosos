@@ -9,7 +9,7 @@
   'use strict';
 
   var CFG = window.QPS_CONFIG;
-  var ART = window.QPS_ARTICLES || [];
+  var ART = [];
   var EN = (window.QPS_I18N && window.QPS_I18N.en) || { texts: {}, content: {}, articles: {} };
   var DATOS = window.QPS_DATOS || [];
   var DATOS_CATS = window.QPS_DATOS_CATS || {};
@@ -865,7 +865,7 @@ function renderChips() {
       grid.innerHTML = [0, 1, 2, 3, 4, 5].map(function () {
         return '<div class="scenario-card skeleton"><div class="card-media skeleton-shimmer"></div><div class="card-body"><div class="skeleton-line skeleton-shimmer" style="width:40%"></div><div class="skeleton-line skeleton-shimmer" style="width:70%"></div><div class="skeleton-line skeleton-shimmer" style="width:55%"></div></div></div>';
       }).join('');
-      scenTrack = null; scenCards = [];
+      cards = []; scenActive = 0;
       return;
     }
     var html = pageArticles().map(function (a) { return cardHtml(a); }).join('');
