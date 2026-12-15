@@ -50,7 +50,11 @@ return p ? p[1] : '';
   var cloudArticlesResolved = false;
   function cloudPending() { return !cloudArticlesResolved && !!((CFG.supabase || {}).enabled); }
 
-  var postUrl = function (slug) { return ROOT + '/escenarios/' + encodeURIComponent(slug) + '/'; };
+  var isLocalPreview = /^(127\.|localhost|::1)/.test(location.hostname) || location.protocol === 'file:';
+  var postUrl = function (slug) {
+    if (isLocalPreview) return ROOT + '/articulo.html?slug=' + encodeURIComponent(slug);
+    return ROOT + '/escenarios/' + encodeURIComponent(slug) + '/';
+  };
   var imgUrl = function (slug) { return ROOT + '/' + IMG_BASE + '/' + slug + '.' + IMG_EXT; };
     var coverUrl = function (a) {
     if (a && a.img) return ROOT + '/' + String(a.img).replace(/^\/+/, '');
@@ -450,10 +454,16 @@ if (dbi) {
     if (instant || reduced || !('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
     if (!revealObserver) {
       revealObserver = new IntersectionObserver(function (en) {
-        en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); revealObserver.unobserve(x.target); } });
+        en.forEach(function (x) {
+          if (x.isIntersecting) {
+            x.target.style.transitionDelay = (x.target.getAttribute('data-reveal-delay') || 0) + 'ms';
+            x.target.classList.add('in');
+            revealObserver.unobserve(x.target);
+          }
+        });
       }, { threshold: CFG.behavior.revealThreshold });
     }
-    els.forEach(function (el) { revealObserver.observe(el); });
+    els.forEach(function (el, i) { el.setAttribute('data-reveal-delay', String((i % 6) * 60)); revealObserver.observe(el); });
   }
 
   function cardTitle(t) {
@@ -464,11 +474,13 @@ if (dbi) {
   function cardHtml(a) {
     var v = articleView(a);
     var enArt = EN.articles[a.slug] || {};
+    var dstr = a.date || String(a.published_at || '').slice(0, 10);
+    var isNew = !!dstr && (Date.now() - new Date(dstr + 'T00:00:00').getTime()) < 14 * 86400000;
     var search = normalize([a.es.title, a.es.excerpt, enArt.title || '', enArt.excerpt || '', a.filterTags.join(' '), catLabel(a.cat)].join(' '));
     return '<article class="scenario-card reveal" data-slug="' + a.slug + '" data-tags="' + a.filterTags.join(' ') + '" data-search="' + esc(search) + '">' +
       '<a class="card-hit" href="' + postUrl(a.slug) + '" aria-label="' + esc(v.title) + '"></a>' +
       '<div class="card-media"><img src="' + coverUrl(a) + '" data-fallback="' + a.slug + '" width="1600" height="1000" loading="lazy" decoding="async" alt="' + esc(v.title) + '" /></div>' +
-      '<div class="card-body"><p class="card-cat cat-' + a.cat + '">' + esc(catLabel(a.cat)) + '</p>' +
+      '<div class="card-body"><p class="card-cat cat-' + a.cat + '">' + esc(catLabel(a.cat)) + (isNew ? '<span class="card-new-badge">Nuevo</span>' : '') + '</p>' +
       '<h4 class="card-title">' + esc(cardTitle(v.title)) + '</h4><p class="card-excerpt">' + esc(v.excerpt) + '</p>' +
       '<div class="card-meta"><span>' + esc(t('scenarios.minutes', { n: a.minutes })) + '</span><span class="read" aria-hidden="true">' + esc(t('scenarios.read')) + '</span></div></div>' +
       '<img class="card-brand" src="' + ROOT + '/img/logos/sello-que-pasaria-si.png" alt="" aria-hidden="true">' +
@@ -832,12 +844,20 @@ function renderChips() {
 }
   function renderCards() {
     var grid = $('scenario-grid'); if (!grid) return;
+    if (cloudPending() && !pageArticles().length) {
+      grid.className = 'scenario-grid';
+      grid.innerHTML = [0, 1, 2, 3, 4, 5].map(function () {
+        return '<div class="scenario-card skeleton"><div class="card-media skeleton-shimmer"></div><div class="card-body"><div class="skeleton-line skeleton-shimmer" style="width:40%"></div><div class="skeleton-line skeleton-shimmer" style="width:70%"></div><div class="skeleton-line skeleton-shimmer" style="width:55%"></div></div></div>';
+      }).join('');
+      scenTrack = null; scenCards = [];
+      return;
+    }
     var html = pageArticles().map(function (a) { return cardHtml(a); }).join('');
     if (datosMQ && datosMQ.matches) {
       grid.className = 'scenario-grid scenario-grid--deck';
       grid.innerHTML =
         '<div class="dato-deck dato-deck--home scenario-deck">' +
-          '<div class="dato-deck-track scenario-deck-track">' + html + '</div>' +
+          '<div class="dato-deck-track scenario-deck-track" style="padding:0 14%">' + html + '</div>' +
           '<div class="dato-deck-nav"><div class="dato-deck-dots scenario-deck-dots"></div><span class="scenario-deck-count" data-scount hidden></span></div>' +
         '</div>';
     } else {
@@ -884,7 +904,7 @@ function renderChips() {
       var abs = Math.abs(off);
       card.classList.toggle('is-center', off === 0);
       card.style.zIndex = String(10 - abs);
-      card.style.transform = 'translateX(' + (off * 58) + '%) scale(' + (1 - Math.min(abs, 2) * 0.12) + ')';
+      card.style.transform = 'translateX(' + (off * 72) + '%) scale(' + (1 - Math.min(abs, 2) * 0.14) + ')';
       card.style.opacity = abs > 1 ? '0' : (off === 0 ? '1' : '.45');
       card.style.pointerEvents = abs > 1 ? 'none' : 'auto';
     });
@@ -983,6 +1003,20 @@ function renderChips() {
     var done = Math.min(Math.max(-rect.top + 160, 0), Math.max(total, 1));
     bar.style.width = (total > 0 ? (done / total) * 100 : 100) + '%';
   }
+
+    function mountShareFab() {
+    if (document.querySelector('.share-fab')) return;
+    if (!isArticle) return;
+    var fab = document.createElement('button');
+    fab.type = 'button'; fab.className = 'share-fab'; fab.setAttribute('aria-label', 'Compartir artículo');
+    fab.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+    fab.addEventListener('click', shareCurrent);
+    document.body.appendChild(fab);
+    var onScroll = function () { fab.classList.toggle('visible', window.scrollY > 400); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
     function shareCurrent() {
     if (!CURRENT) return;
     var v = articleView(CURRENT);
@@ -2160,6 +2194,7 @@ function transparentizeLogos() {
   checkMaintenance();
   renderAll();
   bindEvents();
+  mountShareFab();
     if (isMobileApp()) {
     var v0 = initialAppView();
     if (isHome) setAppView(v0, APP_HASH_VIEW[location.hash] ? location.hash : undefined);
