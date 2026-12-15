@@ -317,6 +317,7 @@ function syncDatosCats() {
       '<a class="nav-link" href="' + homeUrl('#faq') + '" data-spy="faq" data-i18n="nav.faq"></a>' +
       '<a class="nav-link' + (isArchive ? ' active' : '') + '" href="' + archiveUrl() + '" data-i18n="archive.navArchive"></a>' +
       '</nav><div class="header-actions">' +
+      '<button class="btn btn-light install-btn" id="install-btn" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="pwa.install"></span></button>' +
       '<button class="lang-btn" id="lang-btn" type="button" data-i18n-aria="a11y.lang">EN</button>' +
       '<a class="btn btn-primary header-cta" href="' + homeUrl('#suscripcion') + '" data-i18n="nav.subscribe"></a>' +
       '<button class="icon-btn menu-btn" id="menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu">' +
@@ -1520,6 +1521,7 @@ if (q) toggleVote(q);
       '<a href="' + legalUrl('terminos') + '" data-i18n="footer.terms">Términos</a>' +
       '<a href="' + legalUrl('contacto') + '" data-i18n="footer.contact">Contacto</a>' +
       '</nav></div>' +
+      '<button type="button" class="app-sheet-row" id="app-install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="pwa.install">Instalar app</span></button>' +
       '<button type="button" class="app-sheet-row" id="app-consent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg><span data-i18n="legal.manage">Preferencias de cookies</span></button>' +
       '</div>';
     document.body.appendChild(scrim);
@@ -1656,6 +1658,61 @@ async function checkMaintenance() {
   else if (document.querySelector('.maint-overlay')) { location.reload(); return; }
   maintResolve(decision);
 }
+
+  /* ---------- INSTALACIÓN PWA ---------- */
+  var deferredInstall = null;
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  function isIOS() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function paintInstallEntries() {
+    var show = !isStandalone();
+    var row = $('app-install'); if (row) row.hidden = !show;
+    var hb = $('install-btn'); if (hb) hb.hidden = !show;
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+    paintInstallEntries();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredInstall = null;
+    paintInstallEntries();
+    toast(t('pwa.installed'));
+  });
+  function closeInstallHelp() { var el = $('install-help'); if (el) el.remove(); }
+  function openInstallHelp() {
+    closeInstallHelp();
+    var ios = isIOS();
+    var el = document.createElement('div');
+    el.id = 'install-help'; el.className = 'install-help';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('pwa.helpTitle'));
+    var steps = ios
+      ? [t('pwa.helpIos1'), t('pwa.helpIos2'), t('pwa.helpIos3')]
+      : [t('pwa.helpOther1'), t('pwa.helpOther2'), t('pwa.helpOther3')];
+    el.innerHTML = '<div class="install-help-card">' +
+      '<button type="button" class="install-help-close" aria-label="✕">✕</button>' +
+      '<h3>📲 ' + esc(t('pwa.helpTitle')) + '</h3>' +
+      '<ol>' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+      '<p class="install-help-note">' + esc(t('pwa.helpNote')) + '</p>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.querySelector('.install-help-close').addEventListener('click', closeInstallHelp);
+    el.addEventListener('click', function (ev) { if (ev.target === el) closeInstallHelp(); });
+  }
+  async function installApp() {
+    if (isStandalone()) { toast(t('pwa.already')); return; }
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      var choice = await deferredInstall.userChoice;
+      deferredInstall = null;
+      paintInstallEntries();
+      return;
+    }
+    openInstallHelp();
+  }
 
   /* ---------- RENDER GLOBAL ---------- */
   var booted = false;
@@ -1932,7 +1989,40 @@ closeSpeaking();
     if (sheetScrim) sheetScrim.addEventListener('click', closeSheet);
     var appConsent = $('app-consent');
     if (appConsent) appConsent.addEventListener('click', function () { closeSheet(); openConsent(); });
+    var appInstall = $('app-install');
+    if (appInstall) appInstall.addEventListener('click', function () { closeSheet(); installApp(); });
+    var headInstall = $('install-btn');
+    if (headInstall) headInstall.addEventListener('click', function () { installApp(); });
     if (sheet) sheet.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeSheet); });
+    (function initSheetSwipe() {
+      if (!sheet) return;
+      var sY = null, sX = null, dragging = false;
+      sheet.addEventListener('touchstart', function (e) {
+        if (sheet.hidden || e.touches.length !== 1) return;
+        var body = sheet.querySelector('.app-sheet-body');
+        if (body && body.scrollTop > 0) return;
+        sY = e.touches[0].clientY; sX = e.touches[0].clientX; dragging = false;
+      }, { passive: true });
+      sheet.addEventListener('touchmove', function (e) {
+        if (sY === null) return;
+        var dy = e.touches[0].clientY - sY, dx = e.touches[0].clientX - sX;
+        if (!dragging) {
+          if (dy > 8 && Math.abs(dy) > Math.abs(dx)) dragging = true;
+          else if (Math.abs(dx) > Math.abs(dy)) { sY = null; return; }
+          else return;
+        }
+        e.preventDefault();
+        sheet.style.transition = 'none';
+        sheet.style.transform = 'translateY(' + dy + 'px)';
+      }, { passive: false });
+      sheet.addEventListener('touchend', function () {
+        if (sY === null) return;
+        var dy = parseFloat((sheet.style.transform || '').replace('translateY(', '')) || 0;
+        sheet.style.transition = ''; sheet.style.transform = '';
+        if (dragging && dy > 110) closeSheet();
+        sY = null; dragging = false;
+      }, { passive: true });
+    })();
 
         document.addEventListener('click', function (e) {
       var bb = e.target.closest('.app-brandbar');
@@ -2180,6 +2270,51 @@ function transparentizeLogos() {
   });
 }
 
+/* ---------- PULL-TO-REFRESH (gesto nativo) ---------- */
+function initPullToRefresh() {
+  if (!('ontouchstart' in window)) return;
+  var ind = document.createElement('div');
+  ind.className = 'ptr-indicator'; ind.setAttribute('aria-hidden', 'true');
+  ind.innerHTML = '<span class="ptr-spin"></span>';
+  document.body.appendChild(ind);
+  var startY = null, startX = null, pulling = false, refreshing = false;
+  function reset() { ind.classList.remove('show', 'ready'); ind.style.transform = ''; startY = null; pulling = false; }
+  document.addEventListener('touchstart', function (e) {
+    if (refreshing) return;
+    if (window.scrollY > 4) return;
+    if (BODY.classList.contains('locked')) return;
+    if (document.querySelector('.maint-overlay')) return;
+    if (e.target.closest && e.target.closest('.app-sheet, .consent, .maint-overlay')) return;
+    if (e.touches.length !== 1) return;
+    startY = e.touches[0].clientY; startX = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (startY === null || refreshing) return;
+    var dy = e.touches[0].clientY - startY, dx = e.touches[0].clientX - startX;
+    if (!pulling) {
+      if (dy > 10 && Math.abs(dy) > Math.abs(dx) * 1.4 && window.scrollY <= 0) pulling = true;
+      else if (Math.abs(dx) > Math.abs(dy)) { startY = null; return; }
+      else return;
+    }
+    if (window.scrollY > 0) { reset(); return; }
+    e.preventDefault();
+    var p = Math.min(dy, 140);
+    ind.classList.add('show');
+    ind.style.transform = 'translateY(' + (p - 56) + 'px)';
+    ind.classList.toggle('ready', p > 96);
+  }, { passive: false });
+  document.addEventListener('touchend', function () {
+    if (startY === null) return;
+    if (pulling && ind.classList.contains('ready')) {
+      refreshing = true;
+      ind.classList.add('refreshing');
+      setTimeout(function () { location.reload(); }, 260);
+      return;
+    }
+    reset();
+  }, { passive: true });
+}
+
   /* ---------- ARRANQUE ---------- */
   document.querySelectorAll('#reader, [id^="reader-"], .reader, [class*="reader-"]').forEach(function (n) {
     if (n.parentNode) n.parentNode.removeChild(n);
@@ -2196,6 +2331,7 @@ function transparentizeLogos() {
   renderHeader();
   renderFooter();
   renderAppChrome();
+  paintInstallEntries();
   initSparks();
   initPageFade();
   initTabbarAutoHide();
@@ -2212,6 +2348,7 @@ function transparentizeLogos() {
   renderAll();
   bindEvents();
   mountShareFab();
+  initPullToRefresh();
   if (window.matchMedia) {
     var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
     var onScheme = function () { syncStatusBar(); };
@@ -2232,6 +2369,11 @@ function transparentizeLogos() {
     if (document.activeElement === sk) sk.blur();
   });
 })();
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !isLocalPreview) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
   loadPublishedArticles();
   loadSiteCategories();
   loadDatos();

@@ -209,6 +209,19 @@ thanks: {
       next: 'Siguiente',
       metaDesc: 'Datos absurdamente documentados que suenan falsos pero se sienten ciertos. Cortesía de Chispa y su equipo de investigación imaginaria.'
     },
+    pwa: {
+      install: 'Instalar app',
+      installed: '🎉 App instalada. Nos vemos en tu pantalla de inicio.',
+      already: 'Ya estás usando la app instalada.',
+      helpTitle: 'Instalar DeCuriosos',
+      helpIos1: 'Toca el botón Compartir de Safari.',
+      helpIos2: 'Elige "Agregar a pantalla de inicio".',
+      helpIos3: 'Confirma con Agregar.',
+      helpOther1: 'Abre el menú del navegador (⋮ o ⋯).',
+      helpOther2: 'Elige "Instalar app" o "Añadir a pantalla de inicio".',
+      helpOther3: 'Confirma la instalación.',
+      helpNote: 'La app se abre sin barras del navegador y funciona incluso sin conexión.'
+    },
     toasts: {
       copied: 'Enlace copiado. Que el caos se propague.', filtersCleared: 'Filtros limpios. El caos vuelve a estar completo.',
       questionAdded: '📮 Pregunta lanzada al laboratorio. Ya está en la cola.', questionRemoved: 'Pregunta retirada del laboratorio.',

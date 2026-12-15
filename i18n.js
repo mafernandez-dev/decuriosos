@@ -203,6 +203,19 @@ manage: 'Cookie preferences',
 policy: 'Cookie policy',
 consentSaved: 'Preferences saved. The multiverse respects your choice.'
 },
+    pwa: {
+      install: 'Install app',
+      installed: '🎉 App installed. See you on your home screen.',
+      already: 'You are already using the installed app.',
+      helpTitle: 'Install DeCuriosos',
+      helpIos1: 'Tap the Share button in Safari.',
+      helpIos2: 'Choose "Add to Home Screen".',
+      helpIos3: 'Confirm with Add.',
+      helpOther1: 'Open the browser menu (⋮ or ⋯).',
+      helpOther2: 'Choose "Install app" or "Add to Home Screen".',
+      helpOther3: 'Confirm the installation.',
+      helpNote: 'The app opens without browser bars and works even offline.'
+    },
 toasts: {
 copied: 'Link copied. Let the chaos spread.',
         filtersCleared: 'Filters cleared. The chaos is whole again.',
