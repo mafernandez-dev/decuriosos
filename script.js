@@ -1461,6 +1461,34 @@ if (q) toggleVote(q);
     if (typeof window.gtag !== 'function') return;
     try { window.gtag('event', name, params || {}); } catch (e) {}
   }
+  function trackCardClick(e) {
+    if (!e.target || !e.target.closest) return;
+    var hit = e.target.closest('.card-hit');
+    if (hit) {
+      var card = hit.closest('.scenario-card'); if (!card) return;
+      var slug = card.getAttribute('data-slug') || '';
+      var title = hit.getAttribute('aria-label') || '';
+      var ctx = isArchive ? 'archive' : (card.closest('.post-related') ? 'related' : (card.closest('.scenario-deck') ? 'deck' : 'home'));
+      var sibs = Array.prototype.slice.call(card.parentElement.children).filter(function (c) {
+        return c.classList.contains('scenario-card') && c.style.display !== 'none';
+      });
+      track('card_click', {
+        article_slug: slug, article_title: title, card_context: ctx,
+        card_position: sibs.indexOf(card) + 1, transport_type: 'beacon'
+      });
+      return;
+    }
+    var feat = e.target.closest('.featured-card a[href]');
+    if (feat) {
+      var fm = (feat.getAttribute('href') || '').match(/\/escenarios\/([\w-]+)\/?/);
+      var fcard = feat.closest('.featured-card');
+      var ftitle = fcard && fcard.querySelector('.featured-title') ? fcard.querySelector('.featured-title').textContent : '';
+      track('card_click', {
+        article_slug: fm ? fm[1] : '', article_title: ftitle,
+        card_context: 'featured', card_position: 1, transport_type: 'beacon'
+      });
+    }
+  }
   function applyConsent() { loadAnalytics(); renderAds(); }
   function closeConsent() { var b = $('consent-banner'); if (b) b.remove(); }
   function chooseConsent(all) {
@@ -1766,6 +1794,7 @@ async function checkMaintenance() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { if (isArticle) updateProgress(); }, { passive: true });
     onScroll();
+    document.addEventListener('click', trackCardClick);
 
     if ('IntersectionObserver' in window && !isArticle) {
       var spy = new IntersectionObserver(function (entries) {
