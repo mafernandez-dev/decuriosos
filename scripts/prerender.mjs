@@ -66,6 +66,9 @@ function page(a) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="${CFG.brand.name}">
+<link rel="icon" type="image/png" sizes="48x48" href="/img/logos/favicon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/logos/pwa-192.png">
 <title>${esc(v.title)} — ${CFG.brand.name}</title>
 <meta name="description" content="${esc(v.excerpt)}">
 <link rel="canonical" id="canonical" href="${clean(a.slug)}">
