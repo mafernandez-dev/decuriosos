@@ -3,7 +3,7 @@ import path from 'node:path';
 const root = process.cwd();
 const load = f => { const w = {}; new Function('window', fs.readFileSync(path.join(root, f), 'utf8'))(w); return w; };
 const CFG = load('config.js').QPS_CONFIG;
-let ART = load('articles.js').QPS_ARTICLES || [];
+let ART = [];
 const sb = CFG.supabase || {};
 if (sb.enabled && sb.url) {
   try {
