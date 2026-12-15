@@ -1157,3 +1157,17 @@ html.maint-locked, html.maint-locked body{overflow:hidden!important;height:100%!
 .share-fab:hover{background:#5B21B6;transform:scale(1.08)}
 @media(max-width:767px){.share-fab{right:16px;bottom:88px;width:50px;height:50px}}
 .scenario-deck-track{padding:0 14%}
+
+/* ============ APP NATIVA: SAFE AREAS + FEEL ============ */
+html{-webkit-text-size-adjust:100%}
+html,body{overscroll-behavior-y:none}
+*{-webkit-tap-highlight-color:transparent}
+button,a,.chip,.app-tab,.dato-card{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.site-header{padding-top:env(safe-area-inset-top,0px)}
+.app-tabbar{padding-bottom:env(safe-area-inset-bottom,0px)}
+.app-sheet{padding-bottom:max(16px, env(safe-area-inset-bottom,0px))}
+.share-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+@media(max-width:767px){.share-fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+.toast{margin-bottom:env(safe-area-inset-bottom,0px)}
+.consent{margin-bottom:env(safe-area-inset-bottom,0px)}
+.maint-overlay{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}

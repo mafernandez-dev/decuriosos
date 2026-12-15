@@ -256,6 +256,19 @@ function syncDatosCats() {
       l.id = 'qps-fonts'; l.rel = 'stylesheet'; l.href = CFG.theme.fontImportUrl;
       document.head.appendChild(l);
     }
+    syncStatusBar();
+  }
+  function syncStatusBar() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) { meta = document.createElement('meta'); meta.setAttribute('name', 'theme-color'); document.head.appendChild(meta); }
+    var c = CFG.theme.colors || {};
+    var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    meta.setAttribute('content', dark ? (c.footer || '#0B0B0D') : (c.bg || '#FAFAFA'));
+  }
+  function haptic(ms) {
+    if (reduced) return;
+    if (CFG.features && CFG.features.haptics === false) return;
+    if (navigator.vibrate) { try { navigator.vibrate(ms || 12); } catch (e) {} }
   }
 
   /* ---------- IMÁGENES CON RESPALDO ---------- */
@@ -565,6 +578,7 @@ if (dbi) {
   }
   function isMobileApp() { return !!(datosMQ && datosMQ.matches); }
     function setAppView(view, hash) {
+    haptic(10);
     BODY.setAttribute('data-appview', view);
     document.querySelectorAll('.app-tab[data-appview]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-appview') === view);
@@ -1019,6 +1033,7 @@ function renderChips() {
 
     function shareCurrent() {
     if (!CURRENT) return;
+    haptic(12);
     var v = articleView(CURRENT);
     var url = CFG.brand.domain + '/escenarios/' + SLUG + '/';
     if (navigator.share) { navigator.share({ title: v.title, text: v.title, url: url }).catch(function () {}); return; }
@@ -1221,6 +1236,7 @@ btn.removeAttribute('aria-label');
       }
       if (i === -1) { votedIds.push(q.id); q.votes += 1; }
       else { votedIds.splice(i, 1); q.votes = Math.max(0, q.votes - 1); }
+      haptic(18);
       q._pop = true;
       saveVotes(votedIds);
       if (!isCloudQueueEnabled()) saveQuestions(questions);
@@ -1839,6 +1855,7 @@ closeSpeaking();
           return;
         }
       }
+      haptic(14);
       card.classList.toggle('flipped');
       card.setAttribute('aria-expanded', String(card.classList.contains('flipped')));
     });
@@ -2195,6 +2212,12 @@ function transparentizeLogos() {
   renderAll();
   bindEvents();
   mountShareFab();
+  if (window.matchMedia) {
+    var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+    var onScheme = function () { syncStatusBar(); };
+    if (mqDark.addEventListener) mqDark.addEventListener('change', onScheme);
+    else if (mqDark.addListener) mqDark.addListener(onScheme);
+  }
     if (isMobileApp()) {
     var v0 = initialAppView();
     if (isHome) setAppView(v0, APP_HASH_VIEW[location.hash] ? location.hash : undefined);

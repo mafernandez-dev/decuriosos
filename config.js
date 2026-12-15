@@ -36,7 +36,7 @@ window.QPS_CONFIG = {
       darkSurface: '#18181B', darkLine: '#3F3F46', darkText: '#D4D4D8', darkMuted: '#A1A1AA'
     }
   },
-  features: { ads: true, newsletter: true, questionBox: true, languageToggle: true, parallax: true, grain: true, sparks: true, loader: true, pageFade: true },
+  features: { ads: true, newsletter: true, questionBox: true, languageToggle: true, parallax: true, grain: true, sparks: true, loader: true, pageFade: true, haptics: true },
   behavior: { toastMs: 3600, revealThreshold: 0.12, queuePreview: 3, questionMax: 140, questionLimit: 1, questionWindowDays: 7, voteMark: 'tint' },
   storage: { lang: 'qps_lang', questions: 'qps_questions', votes: 'qps_votes', emails: 'qps_emails', consent: 'qps_consent' },
   /* Google Analytics: pon enabled:true y tu measurementId (G-XXXX).
