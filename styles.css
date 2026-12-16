@@ -1189,3 +1189,11 @@ button,a,.chip,.app-tab,.dato-card{-webkit-user-select:none;user-select:none;tou
 .install-help-note{font-size:12px;color:var(--muted);line-height:1.5}
 .install-help-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-weight:700;cursor:pointer}
 .install-help-close:hover{color:var(--ink);border-color:var(--violet)}
+
+/* ============ RESCATE DE CARGA ============ */
+.load-rescue{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:100002;display:flex;justify-content:center}
+.load-rescue-card{width:100%;max-width:460px;background:var(--surface,#fff);border:1px solid var(--amber,#F59E0B);border-radius:var(--radius,16px);padding:18px;box-shadow:var(--shadow-lg,0 24px 80px rgba(109,40,217,.18))}
+.load-rescue-card strong{font-family:var(--font-display);font-size:16px;color:var(--ink)}
+.load-rescue-card p{margin:8px 0 14px;font-size:13px;line-height:1.5;color:var(--muted)}
+.load-rescue-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(min-width:1024px){.load-rescue{bottom:24px}}

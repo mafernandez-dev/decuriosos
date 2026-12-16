@@ -1559,6 +1559,7 @@ if (q) toggleVote(q);
       '<a href="' + legalUrl('contacto') + '" data-i18n="footer.contact">Contacto</a>' +
       '</nav></div>' +
       '<button type="button" class="app-sheet-row" id="app-install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="pwa.install">Instalar app</span></button>' +
+      '<button type="button" class="app-sheet-row" id="app-repair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Reparar carga</span></button>' +
       '<button type="button" class="app-sheet-row" id="app-consent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg><span data-i18n="legal.manage">Preferencias de cookies</span></button>' +
       '</div>';
     document.body.appendChild(scrim);
@@ -2033,6 +2034,8 @@ closeSpeaking();
     if (appConsent) appConsent.addEventListener('click', function () { closeSheet(); openConsent(); });
     var appInstall = $('app-install');
     if (appInstall) appInstall.addEventListener('click', function () { closeSheet(); installApp(); });
+    var appRepair = $('app-repair');
+    if (appRepair) appRepair.addEventListener('click', function () { closeSheet(); repairLoad(); });
     var headInstall = $('install-btn');
     if (headInstall) headInstall.addEventListener('click', function () { installApp(); });
     if (sheet) sheet.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeSheet); });
@@ -2081,6 +2084,42 @@ closeSpeaking();
       window.addEventListener('resize', updateChipScroll);
     }
   }
+
+  /* ---------- REPARACIÓN DE CARGA (cachés/SW obsoletos) ---------- */
+function repairLoad() {
+  var jobs = [];
+  if (window.caches) jobs.push(caches.keys().then(function (ks) {
+    return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+  }).catch(function () {}));
+  if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+    return Promise.all(rs.map(function (r) { return r.unregister(); }));
+  }).catch(function () {}));
+  Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+}
+function showLoadRescue() {
+  if ($('load-rescue')) return;
+  var el = document.createElement('div');
+  el.id = 'load-rescue'; el.className = 'load-rescue';
+  el.setAttribute('role', 'alert');
+  el.innerHTML =
+    '<div class="load-rescue-card">' +
+    '<strong>🧰 La carga se quedó a medias</strong>' +
+    '<p>Puede haber quedado una versión antigua guardada en este dispositivo. Repáralo en un toque, sin borrar nada más.</p>' +
+    '<div class="load-rescue-actions">' +
+    '<button type="button" class="btn btn-primary" data-rescue="repair">Reparar y recargar</button>' +
+    '<button type="button" class="btn btn-ghost" data-rescue="retry">Solo recargar</button>' +
+    '</div></div>';
+  document.body.appendChild(el);
+  el.querySelector('[data-rescue="repair"]').addEventListener('click', repairLoad);
+  el.querySelector('[data-rescue="retry"]').addEventListener('click', function () { location.reload(); });
+}
+function initLoadRescue() {
+  if (!isHome) return;
+  setTimeout(function () {
+    var grid = $('scenario-grid');
+    if (grid && grid.querySelector('.skeleton')) showLoadRescue();
+  }, 6000);
+}
 
 /* ---------- LOADER DE ARRANQUE ---------- */
 function initLoader() {
@@ -2391,6 +2430,7 @@ function initPullToRefresh() {
   bindEvents();
   mountShareFab();
   initPullToRefresh();
+  initLoadRescue();
   if (window.matchMedia) {
     var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
     var onScheme = function () { syncStatusBar(); };
@@ -2413,7 +2453,19 @@ function initPullToRefresh() {
 })();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !isLocalPreview) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        reg.update().catch(function () {});
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) reg.update().catch(function () {});
+        });
+      }).catch(function () {});
+    });
+    var hadController = !!navigator.serviceWorker.controller;
+    var swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || swReloaded) return;
+      swReloaded = true;
+      location.reload();
     });
   }
   loadPublishedArticles();
