@@ -1197,3 +1197,6 @@ button,a,.chip,.app-tab,.dato-card{-webkit-user-select:none;user-select:none;tou
 .load-rescue-card p{margin:8px 0 14px;font-size:13px;line-height:1.5;color:var(--muted)}
 .load-rescue-actions{display:flex;gap:10px;flex-wrap:wrap}
 @media(min-width:1024px){.load-rescue{bottom:24px}}
+
+.dato-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.dxe-translate{align-self:flex-start}

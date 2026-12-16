@@ -238,7 +238,10 @@
     return true;
   }
 
-  window.QPS_TRANSLATE_API = { body: function (onProgress) { return runBody(onProgress); } };
+  window.QPS_TRANSLATE_API = { 
+    body: function (onProgress) { return runBody(onProgress); },
+    text: translateText
+  };
 
   function bootTranslateUI() { addFieldButtons(); addToolbarTranslate(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootTranslateUI);

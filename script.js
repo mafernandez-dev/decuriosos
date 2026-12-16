@@ -157,6 +157,7 @@ return p ? p[1] : '';
     try {
       var endpoint = new URL('/rest/v1/datos', sb.url);
       endpoint.searchParams.set('select', '*');
+      endpoint.searchParams.set('status', 'eq.published');
       endpoint.searchParams.set('order', 'sort_order.asc,created_at.asc');
       var response = await fetch(endpoint.toString(), { headers: { apikey: sb.publishableKey } });
       if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -557,6 +558,7 @@ if (dbi) {
           '<h4 class="dato-title">' + esc(v.titulo) + '</h4>' +
           '<p class="dato-text">' + esc(v.texto) + '</p>' +
           '<p class="dato-verdict"><strong>' + esc(t('datos.veredicto')) + ':</strong> ' + esc(v.veredicto) + '</p>' +
+(d.tags && d.tags.length ? '<p class="dato-tags">' + d.tags.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</p>' : '') +
           (d.sources && d.sources.length ? '<p class="dato-sources">📚 ' + d.sources.slice(0, 3).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'; }).join(' · ') + '</p>' : '') +
           '<p class="dato-hint-back">' + esc(t('datos.hintBack')) + '</p>' +
         '</div>' +
