@@ -118,11 +118,12 @@
       '<div class="da-field"><label for="da-f-titulo-en">Title</label><input class="da-input" id="da-f-titulo-en" type="text"></div>' +
       '<div class="da-field"><label for="da-f-texto-en">Documentary text</label><textarea id="da-f-texto-en"></textarea></div>' +
       '<div class="da-field"><label for="da-f-veredicto-en">Verdict</label><input class="da-input" id="da-f-veredicto-en" type="text"></div>' +
+      '<div class="da-field"><label for="da-f-tags-en">Tags (separadas por coma)</label><input class="da-input" id="da-f-tags-en" type="text" placeholder="dinosaurs, feathers, science"></div>' +
       '<div class="da-field"><label>Fuentes de investigación</label><div id="dato-sources-editor" class="src-editor"></div></div>' +
       '</form></div>' +
       '<div class="da-drawer-foot"><button type="button" class="da-btn" id="da-cancel">Cancelar</button>' +
-      '<button type="button" class="da-btn" id="da-save-draft"><i data-lucide="file-clock" class="lucide-icon"></i>Guardar borrador</button>' +
-      '<button type="button" class="da-btn da-btn-primary" id="da-save"><i data-lucide="save" class="lucide-icon"></i>Guardar y publicar</button></div>';
+      '<button type="button" class="da-btn" id="da-save-draft"><i data-lucide="file-clock" class="lucide-icon"></i><span class="da-lbl-full">Guardar borrador</span><span class="da-lbl-short">Borrador</span></button>' +
+      '<button type="button" class="da-btn da-btn-primary" id="da-save"><i data-lucide="save" class="lucide-icon"></i><span class="da-lbl-full">Guardar y publicar</span><span class="da-lbl-short">Publicar</span></button></div>';
     document.body.appendChild(drawer);
     var toast = document.createElement('div');
     toast.className = 'da-toast'; toast.id = 'da-toast'; toast.hidden = true;
@@ -312,6 +313,7 @@ async function persist(method, path, body, prefer) {
       titulo_en: $('da-f-titulo-en').value.trim(), texto_en: $('da-f-texto-en').value.trim(), veredicto_en: $('da-f-veredicto-en').value.trim(),
       status: $('da-f-status').value === 'draft' ? 'draft' : 'published',
       tags: $('da-f-tags').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean),
+      tags_en: $('da-f-tags-en').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean),
       sources: sources
     };
   }
@@ -351,6 +353,7 @@ async function persist(method, path, body, prefer) {
     $('da-f-veredicto-en').value = r ? (r.veredicto_en || '') : '';
     $('da-f-status').value = r ? (r.status || 'published') : 'published';
     $('da-f-tags').value = r && r.tags ? r.tags.join(', ') : '';
+    $('da-f-tags-en').value = r && r.tags_en ? r.tags_en.join(', ') : '';
     
     // Inicializar editor de fuentes
     var sourcesEditor = $('dato-sources-editor');
@@ -467,6 +470,7 @@ async function persist(method, path, body, prefer) {
               titulo_en: d.titulo_en || '', texto_en: d.texto_en || '', veredicto_en: d.veredicto_en || '',
               status: d.status === 'draft' ? 'draft' : 'published',
               tags: Array.isArray(d.tags) ? d.tags : [],
+              tags_en: Array.isArray(d.tags_en) ? d.tags_en : [],
               sources: Array.isArray(d.sources) ? d.sources : [],
               sort_order: Number(d.sort_order) || (rows.length + 1)
             };
@@ -489,15 +493,30 @@ async function persist(method, path, body, prefer) {
     var T = window.QPS_TRANSLATE_API;
     var fn = T && T.text ? T.text : null;
     if (!fn) { toast('El traductor no está disponible. Revisa admin-translate.js.', null, null, true); return; }
-    var pairs = [['da-f-titulo', 'da-f-titulo-en'], ['da-f-texto', 'da-f-texto-en'], ['da-f-veredicto', 'da-f-veredicto-en']];
+    var pairs = [
+      { es: 'da-f-titulo', en: 'da-f-titulo-en' },
+      { es: 'da-f-texto', en: 'da-f-texto-en' },
+      { es: 'da-f-veredicto', en: 'da-f-veredicto-en' },
+      { es: 'da-f-tags', en: 'da-f-tags-en', tags: true }
+    ];
     var btn = $('da-translate'); var old = btn.innerHTML; btn.disabled = true;
     var done = 0, failed = 0;
     for (var i = 0; i < pairs.length; i++) {
-      var src = $(pairs[i][0]).value.trim();
+      var p = pairs[i];
+      var src = $(p.es).value.trim();
       if (!src) continue;
       btn.textContent = (i + 1) + '/' + pairs.length;
-      try { $(pairs[i][1]).value = await fn(src); done++; }
-      catch (e) { failed++; }
+      try {
+        if (p.tags) {
+          var parts = src.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+          var outs = [];
+          for (var k = 0; k < parts.length; k++) outs.push(await fn(parts[k]));
+          $(p.en).value = outs.join(', ');
+        } else {
+          $(p.en).value = await fn(src);
+        }
+        done++;
+      } catch (e) { failed++; }
     }
     btn.disabled = false; btn.innerHTML = old; icons();
     renderPreview();

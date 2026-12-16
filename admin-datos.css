@@ -205,3 +205,14 @@
 .da-tag-chip{padding:2px 8px;border-radius:999px;background:var(--violet-faint,#F5F3FF);color:var(--violet,#6D28D9);font-size:11px;font-weight:700}
 #da-translate{align-self:flex-start}
 .da-drawer-foot{flex-wrap:wrap;gap:8px}
+
+/* ============ PIE COMPACTO EN MÓVIL ============ */
+.da-lbl-short{display:none}
+@media(max-width:640px){
+  .da-lbl-full{display:none}
+  .da-lbl-short{display:inline}
+  .da-drawer-foot{flex-wrap:nowrap;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  .da-drawer-foot .da-btn{flex:1 1 0;min-width:0;padding:10px 6px;font-size:12px;gap:5px;justify-content:center;white-space:nowrap}
+  .da-drawer-foot .da-btn svg{width:15px;height:15px;flex:0 0 auto}
+  .da-drawer-foot #da-cancel{flex:0 0 auto;padding:10px 12px}
+}
