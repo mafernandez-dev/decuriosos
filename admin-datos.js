@@ -107,17 +107,21 @@
       Object.keys(CATS).map(function (k) { return '<option value="' + k + '">' + CATS[k].emoji + ' ' + esc(CATS[k].es) + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="da-field"><label for="da-f-img">Ruta de imagen (2:3, ej. datos/trex-plumas.png)</label><input class="da-input" id="da-f-img" type="text" placeholder="datos/mi-dato.png"></div>' +
       '<div class="da-field"><label for="da-f-order">Orden manual</label><input class="da-input" id="da-f-order" type="number" min="1" step="1" value="1"></div>' +
+      '<div class="da-field-row"><div class="da-field"><label for="da-f-status">Estado</label><select class="da-input" id="da-f-status"><option value="published">Publicado</option><option value="draft">Borrador</option></select></div>' +
+      '<div class="da-field"><label for="da-f-tags">Etiquetas (separadas por coma)</label><input class="da-input" id="da-f-tags" type="text" placeholder="dinosauros, plumas, ciencia"></div></div>' +
       '<span class="da-lang-tag">ES · obligatorio</span>' +
       '<div class="da-field"><label for="da-f-titulo">Título</label><input class="da-input" id="da-f-titulo" type="text" placeholder="El T-Rex tenía plumas"></div>' +
       '<div class="da-field"><label for="da-f-texto">Texto documental</label><textarea id="da-f-texto" placeholder="En 2016, varios estudios confirmaron…"></textarea></div>' +
       '<div class="da-field"><label for="da-f-veredicto">Veredicto</label><input class="da-input" id="da-f-veredicto" type="text" placeholder="Jurassic Park no era terror…"></div>' +
       '<span class="da-lang-tag">EN · opcional</span>' +
+      '<div class="da-field"><button type="button" class="da-btn" id="da-translate"><i data-lucide="languages" class="lucide-icon"></i>Traducir ES → EN</button></div>' +
       '<div class="da-field"><label for="da-f-titulo-en">Title</label><input class="da-input" id="da-f-titulo-en" type="text"></div>' +
       '<div class="da-field"><label for="da-f-texto-en">Documentary text</label><textarea id="da-f-texto-en"></textarea></div>' +
       '<div class="da-field"><label for="da-f-veredicto-en">Verdict</label><input class="da-input" id="da-f-veredicto-en" type="text"></div>' +
       '<div class="da-field"><label>Fuentes de investigación</label><div id="dato-sources-editor" class="src-editor"></div></div>' +
       '</form></div>' +
       '<div class="da-drawer-foot"><button type="button" class="da-btn" id="da-cancel">Cancelar</button>' +
+      '<button type="button" class="da-btn" id="da-save-draft"><i data-lucide="file-clock" class="lucide-icon"></i>Guardar borrador</button>' +
       '<button type="button" class="da-btn da-btn-primary" id="da-save"><i data-lucide="save" class="lucide-icon"></i>Guardar y publicar</button></div>';
     document.body.appendChild(drawer);
     var toast = document.createElement('div');
@@ -206,6 +210,8 @@ async function persist(method, path, body, prefer) {
     var list = rows.filter(function (r) {
       if (cat !== 'all' && r.cat !== cat) return false;
       if (view === 'untranslated' && r.texto_en) return false;
+      if (view === 'drafts' && r.status !== 'draft') return false;
+      if (view === 'published' && r.status === 'draft') return false;
       if (q) {
         var hay = norm([r.titulo, r.texto, r.veredicto, r.id, r.titulo_en].join(' '));
         if (hay.indexOf(norm(q)) === -1) return false;
@@ -251,7 +257,9 @@ async function persist(method, path, body, prefer) {
           '<span class="da-grip" title="Arrastrar para reordenar"><i data-lucide="grip-vertical" class="lucide-icon"></i></span>' +
           thumbHtml(r) +
           '<div class="da-row-main"><p class="da-row-title">' + esc(r.titulo) + '</p>' +
-          '<p class="da-row-meta"><span class="da-cat-badge">' + c.emoji + ' ' + esc(c.es) + '</span><span>act. ' + esc(fmt(r.updated_at)) + '</span>' +
+          '<p class="da-row-meta"><span class="da-cat-badge">' + c.emoji + ' ' + esc(c.es) + '</span>' +
+          '<span class="' + (r.status === 'draft' ? 'da-status-draft' : 'da-status-pub') + '">' + (r.status === 'draft' ? 'Borrador' : 'Publicado') + '</span>' +
+          '<span>act. ' + esc(fmt(r.updated_at)) + '</span>' +
           '<span class="' + (r.texto_en ? 'da-lang-ok' : 'da-lang-no') + '">' + (r.texto_en ? 'EN ✓' : 'EN —') + '</span></p></div>' +
           '<div class="da-row-actions"><button type="button" class="da-icon-btn" data-edit="' + esc(r.id) + '" aria-label="Editar ' + esc(r.titulo) + '"><i data-lucide="pencil" class="lucide-icon"></i></button>' +
           '<button type="button" class="da-icon-btn da-danger" data-del="' + esc(r.id) + '" aria-label="Eliminar ' + esc(r.titulo) + '"><i data-lucide="trash-2" class="lucide-icon"></i></button></div></div>';
@@ -269,7 +277,7 @@ async function persist(method, path, body, prefer) {
   function rebuildViews() {
     var sel = $('da-views');
     var saved = savedViews();
-    sel.innerHTML = '<option value="all">Vista: todos</option><option value="untranslated">Vista: sin traducir</option>' +
+    sel.innerHTML = '<option value="all">Vista: todos</option><option value="drafts">Vista: borradores</option><option value="published">Vista: publicados</option><option value="untranslated">Vista: sin traducir</option>' +
       Object.keys(saved).map(function (n) { return '<option value="saved:' + esc(n) + '">★ ' + esc(n) + '</option>'; }).join('');
     sel.value = view;
     if (sel.value !== view) { sel.value = 'all'; view = 'all'; }
@@ -302,6 +310,8 @@ async function persist(method, path, body, prefer) {
       sort_order: parseInt($('da-f-order').value, 10) || 1,
       titulo: $('da-f-titulo').value.trim(), texto: $('da-f-texto').value.trim(), veredicto: $('da-f-veredicto').value.trim(),
       titulo_en: $('da-f-titulo-en').value.trim(), texto_en: $('da-f-texto-en').value.trim(), veredicto_en: $('da-f-veredicto-en').value.trim(),
+      status: $('da-f-status').value === 'draft' ? 'draft' : 'published',
+      tags: $('da-f-tags').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean),
       sources: sources
     };
   }
@@ -313,7 +323,9 @@ async function persist(method, path, body, prefer) {
       '<div class="da-face da-back"><div class="da-back-body"><p class="da-back-cat">' + c.emoji + ' ' + esc(c.es) + '</p>' +
       '<p class="da-back-title">' + esc(v.titulo || 'Título del dato') + '</p>' +
       '<p class="da-back-text">' + esc(v.texto || 'El texto documental aparecerá aquí mientras escribes.') + '</p>' +
-      '<p class="da-back-verdict"><strong>Veredicto:</strong> ' + esc(v.veredicto || '…') + '</p></div></div></div>';
+      '<p class="da-back-verdict"><strong>Veredicto:</strong> ' + esc(v.veredicto || '…') + '</p>' +
+      (v.tags && v.tags.length ? '<p class="da-back-tags">' + v.tags.map(function (x) { return '<span class="da-tag-chip">' + esc(x) + '</span>'; }).join('') + '</p>' : '') +
+      '</div></div></div>';
   }
   function renderPreview() {
     var box = $('da-preview');
@@ -337,6 +349,8 @@ async function persist(method, path, body, prefer) {
     $('da-f-titulo-en').value = r ? (r.titulo_en || '') : '';
     $('da-f-texto-en').value = r ? (r.texto_en || '') : '';
     $('da-f-veredicto-en').value = r ? (r.veredicto_en || '') : '';
+    $('da-f-status').value = r ? (r.status || 'published') : 'published';
+    $('da-f-tags').value = r && r.tags ? r.tags.join(', ') : '';
     
     // Inicializar editor de fuentes
     var sourcesEditor = $('dato-sources-editor');
@@ -356,12 +370,14 @@ async function persist(method, path, body, prefer) {
     setTimeout(function () { d.hidden = true; s.hidden = true; }, 300);
     editingId = null;
   }
-  async function save() {
+  async function save(forceStatus) {
+    if (forceStatus) $('da-f-status').value = forceStatus;
     var v = readForm();
-    if (!v.titulo || !v.texto || !v.veredicto) { toast('Faltan campos obligatorios en español (título, texto y veredicto).', null, null, true); return; }
+    var isDraft = v.status === 'draft';
+    if (!v.titulo || (!isDraft && (!v.texto || !v.veredicto))) { toast(isDraft ? 'El borrador necesita al menos un título.' : 'Faltan campos obligatorios en español (título, texto y veredicto).', null, null, true); return; }
     if (!v.id) { toast('El identificador no puede quedar vacío.', null, null, true); return; }
     if (!editingId && rows.some(function (r) { return r.id === v.id; })) { toast('Ese identificador ya existe: elige otro.', null, null, true); return; }
-    var btn = $('da-save'); btn.disabled = true;
+    var btn = $('da-save'); var btnD = $('da-save-draft'); btn.disabled = true; if (btnD) btnD.disabled = true;
     var snapshot = rows.slice();
     try {
       if (editingId) {
@@ -369,18 +385,18 @@ async function persist(method, path, body, prefer) {
         rows[i] = Object.assign({}, rows[i], v);
         render();
         await persist('PATCH', 'datos?id=eq.' + encodeURIComponent(editingId), v);
-        toast('Dato actualizado. Ya está en el sitio.');
+        toast(isDraft ? 'Borrador guardado. No es visible en el sitio.' : 'Dato actualizado. Ya está en el sitio.');
       } else {
         rows.push(v);
         render();
         await persist('POST', 'datos', v);
-        toast('Dato creado. Aparece en portada y en /datos.html.');
+        toast(isDraft ? 'Borrador creado. Publícalo cuando esté listo.' : 'Dato creado. Aparece en portada y en /datos.html.');
       }
       closeDrawer();
     } catch (e) {
       rows = snapshot; render();
       toast('No se pudo guardar (' + e.message + '). Se revirtió el cambio.', null, null, true);
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = false; if (btnD) btnD.disabled = false; }
   }
   function removeIds(ids) {
     var removed = [];
@@ -449,6 +465,9 @@ async function persist(method, path, body, prefer) {
               id: String(d.id || slug(d.titulo || '')), cat: d.cat || 'historia', img: d.img || '',
               titulo: d.titulo || '', texto: d.texto || '', veredicto: d.veredicto || '',
               titulo_en: d.titulo_en || '', texto_en: d.texto_en || '', veredicto_en: d.veredicto_en || '',
+              status: d.status === 'draft' ? 'draft' : 'published',
+              tags: Array.isArray(d.tags) ? d.tags : [],
+              sources: Array.isArray(d.sources) ? d.sources : [],
               sort_order: Number(d.sort_order) || (rows.length + 1)
             };
           }).filter(function (d) { return d.id && d.titulo; });
@@ -463,6 +482,27 @@ async function persist(method, path, body, prefer) {
       reader.readAsText(file);
     });
     input.click();
+  }
+
+    /* ---------- Traducción ES → EN del dato ---------- */
+  async function translateDato() {
+    var T = window.QPS_TRANSLATE_API;
+    var fn = T && T.text ? T.text : null;
+    if (!fn) { toast('El traductor no está disponible. Revisa admin-translate.js.', null, null, true); return; }
+    var pairs = [['da-f-titulo', 'da-f-titulo-en'], ['da-f-texto', 'da-f-texto-en'], ['da-f-veredicto', 'da-f-veredicto-en']];
+    var btn = $('da-translate'); var old = btn.innerHTML; btn.disabled = true;
+    var done = 0, failed = 0;
+    for (var i = 0; i < pairs.length; i++) {
+      var src = $(pairs[i][0]).value.trim();
+      if (!src) continue;
+      btn.textContent = (i + 1) + '/' + pairs.length;
+      try { $(pairs[i][1]).value = await fn(src); done++; }
+      catch (e) { failed++; }
+    }
+    btn.disabled = false; btn.innerHTML = old; icons();
+    renderPreview();
+    if (failed) toast('Traducción parcial: ' + failed + ' campo(s) sin traducir.', null, null, true);
+    else toast(done ? 'Dato traducido al inglés (' + done + ' campos).' : 'No hay texto en español que traducir.', null, null, !done);
   }
 
   /* ---------- Eventos ---------- */
@@ -562,7 +602,9 @@ async function persist(method, path, body, prefer) {
     $('da-close').addEventListener('click', closeDrawer);
     $('da-cancel').addEventListener('click', closeDrawer);
     $('da-scrim').addEventListener('click', closeDrawer);
-    $('da-save').addEventListener('click', save);
+    $('da-save').addEventListener('click', function () { save('published'); });
+    $('da-save-draft').addEventListener('click', function () { save('draft'); });
+    $('da-translate').addEventListener('click', translateDato);
     $('da-flip').addEventListener('click', function () { previewFlipped = !previewFlipped; renderPreview(); });
     $('da-form').addEventListener('input', function (e) {
       if (e.target.id === 'da-f-id') idTouched = true;
