@@ -108,7 +108,7 @@
       '<div class="da-field"><label for="da-f-img">Ruta de imagen (2:3, ej. datos/trex-plumas.png)</label><input class="da-input" id="da-f-img" type="text" placeholder="datos/mi-dato.png"></div>' +
       '<div class="da-field"><label for="da-f-order">Orden manual</label><input class="da-input" id="da-f-order" type="number" min="1" step="1" value="1"></div>' +
       '<div class="da-field-row"><div class="da-field"><label for="da-f-status">Estado</label><select class="da-input" id="da-f-status"><option value="published">Publicado</option><option value="draft">Borrador</option></select></div>' +
-      '<div class="da-field"><label for="da-f-tags">Etiquetas (separadas por coma)</label><input class="da-input" id="da-f-tags" type="text" placeholder="dinosauros, plumas, ciencia"></div></div>' +
+      '<div class="da-field"><label for="da-f-tags">Etiquetas</label><input class="da-input" id="da-f-tags" type="text" placeholder="dinosauros, plumas, ciencia"></div></div>' +
       '<span class="da-lang-tag">ES · obligatorio</span>' +
       '<div class="da-field"><label for="da-f-titulo">Título</label><input class="da-input" id="da-f-titulo" type="text" placeholder="El T-Rex tenía plumas"></div>' +
       '<div class="da-field"><label for="da-f-texto">Texto documental</label><textarea id="da-f-texto" placeholder="En 2016, varios estudios confirmaron…"></textarea></div>' +
