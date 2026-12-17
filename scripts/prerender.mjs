@@ -8,21 +8,21 @@ const sb = CFG.supabase || {};
 if (sb.enabled && sb.url) {
   try {
     const u = new URL('/rest/v1/articles', sb.url);
-    u.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,requested_by,image,content_es,sources');
+    u.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,requested_by,image,content_es,sources,seo_title_es,seo_desc_es,seo_title_en,seo_desc_en');
     u.searchParams.set('status', 'eq.published');
     u.searchParams.set('order', 'published_at.desc');
     const r = await fetch(u, { headers: { apikey: sb.publishableKey } });
     if (r.ok) {
       const rows = await r.json();
-      if (rows.length) ART = rows.map(x => ({ slug: x.slug, cat: x.category, filterTags: x.filter_tags || [], grad: x.gradient || 'g-medieval', e1: x.emoji_start || '', e2: x.emoji_end || '', minutes: x.minutes || 5, date: (x.published_at || '').slice(0, 10), req: x.requested_by || '', img: x.image || '', es: x.content_es || {}, sources: x.sources || [] }));
+      if (rows.length) ART = rows.map(x => ({ slug: x.slug, cat: x.category, filterTags: x.filter_tags || [], grad: x.gradient || 'g-medieval', e1: x.emoji_start || '', e2: x.emoji_end || '', minutes: x.minutes || 5, date: (x.published_at || '').slice(0, 10), req: x.requested_by || '', img: x.image || '', es: x.content_es || {}, sources: x.sources || [], seo_title_es: x.seo_title_es || '', seo_desc_es: x.seo_desc_es || '', seo_title_en: x.seo_title_en || '', seo_desc_en: x.seo_desc_en || '' }));
     }
   } catch (e) { console.warn('Supabase no disponible en build; uso articles.js local.', e.message); }
 }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const domain = CFG.brand.domain.replace(/\/+$/, '');
-const clean = s => domain + '/escenarios/' + s + '/';
+const clean = s => domain + '/escenarios/' + s;
 const cover = a => a.img ? domain + '/' + String(a.img).replace(/^\/+/, '') : domain + '/articles/' + a.slug + '.png';
-const card = a => '<article class="scenario-card"><a class="card-hit" href="/escenarios/' + a.slug + '/" aria-label="' + esc(a.es.title) + '"></a><div class="card-media"><img src="/' + (a.img || 'articles/' + a.slug + '.png') + '" width="1600" height="1000" loading="lazy" decoding="async" alt="' + esc(a.es.title) + '"></div><div class="card-body"><p class="card-cat cat-' + a.cat + '">' + esc(a.cat) + '</p><h4 class="card-title">' + esc(a.es.title) + '</h4><p class="card-excerpt">' + esc(a.es.excerpt) + '</p></div></article>';
+const card = a => '<article class="scenario-card"><a class="card-hit" href="/escenarios/' + a.slug + '" aria-label="' + esc(a.es.title) + '"></a><div class="card-media"><img src="/' + (a.img || 'articles/' + a.slug + '.png') + '" width="1600" height="1000" loading="lazy" decoding="async" alt="' + esc(a.es.title) + '"></div><div class="card-body"><p class="card-cat cat-' + a.cat + '">' + esc(a.cat) + '</p><h4 class="card-title">' + esc(a.es.title) + '</h4><p class="card-excerpt">' + esc(a.es.excerpt) + '</p></div></article>';
 function sourcesHtml(a) {
   if (!a.sources || !a.sources.length) return '';
   const items = a.sources.map(s => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.note ? ' <span class="src-note">— ' + esc(s.note) + '</span>' : '') + '</li>').join('');
@@ -38,7 +38,7 @@ function articleHtml(a) {
     '<h1 class="post-title">' + esc(v.title) + '</h1>' +
     '<p class="post-dek">' + esc(v.excerpt) + '</p>' +
     '<div class="post-meta"><span>' + esc(a.date) + '</span><span>' + a.minutes + ' min</span></div>' +
-    '<div class="post-actions"><button class="btn btn-primary" type="button" id="post-share">Compartir</button><button class="btn btn-ghost" type="button" id="post-random">🎲 Otro al azar</button><a class="btn btn-light" href="/articulos.html">Ver todos</a></div>' +
+    '<div class="post-actions"><button class="btn btn-primary" type="button" id="post-share">Compartir</button><button class="btn btn-ghost" type="button" id="post-random">🎲 Otro al azar</button><a class="btn btn-light" href="/articulos">Ver todos</a></div>' +
     '</div></header>' +
     '<div class="container post-layout">' +
     '<aside class="post-aside"><div><p class="toc-title">En este experimento</p><nav class="toc-list" id="toc-list" aria-label="En este experimento"></nav></div></aside>' +
@@ -49,12 +49,16 @@ function articleHtml(a) {
 sourcesHtml(a) +
 '</div></div>' +
     '<nav class="container post-nav" aria-label="Anterior / Siguiente">' +
-    '<a class="post-nav-link" href="/escenarios/' + prev.slug + '/"><span>← Anterior</span><strong>' + esc(prev.es.title) + '</strong></a>' +
-    '<a class="post-nav-link next" href="/escenarios/' + next.slug + '/"><span>Siguiente →</span><strong>' + esc(next.es.title) + '</strong></a></nav>' +
+    '<a class="post-nav-link" href="/escenarios/' + prev.slug + '"><span>← Anterior</span><strong>' + esc(prev.es.title) + '</strong></a>' +
+    '<a class="post-nav-link next" href="/escenarios/' + next.slug + '"><span>Siguiente →</span><strong>' + esc(next.es.title) + '</strong></a></nav>' +
     '<section class="container post-related"><h2>Sigue explorando el caos</h2><div class="scenario-grid" style="margin-top:32px">' + rel.map(card).join('') + '</div></section>';
 }
 function page(a) {
   const v = a.es;
+  const trim = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const c = s.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); return (i > n * 0.5 ? c.slice(0, i + 1) : c.slice(0, n - 1).trim() + '…'); };
+  const ovT = a.seo_title_es || '', ovD = a.seo_desc_es || '';
+  const seoTitle = ovT ? trim(ovT, 60) : (v.title.length <= 45 ? v.title + ' | ' + CFG.brand.name : trim(v.title, 60));
+  const seoDesc = trim(ovD || v.excerpt, 155);
   const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: v.title, description: v.excerpt, image: cover(a), datePublished: a.date, inLanguage: 'es', author: { '@type': 'Organization', name: CFG.brand.name }, publisher: { '@type': 'Organization', name: CFG.brand.name }, mainEntityOfPage: clean(a.slug) });
   return `<!DOCTYPE html>
 <html lang="es">
@@ -69,12 +73,14 @@ function page(a) {
 <link rel="icon" type="image/png" sizes="48x48" href="/img/logos/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/img/logos/pwa-192.png">
-<title>${esc(v.title)} — ${CFG.brand.name}</title>
-<meta name="description" content="${esc(v.excerpt)}">
+<title>${esc(seoTitle)}</title>
+<meta name="description" content="${esc(seoDesc)}">
+<meta name="twitter:title" content="${esc(seoTitle)}">
+<meta name="twitter:description" content="${esc(seoDesc)}">
 <link rel="canonical" id="canonical" href="${clean(a.slug)}">
 <meta property="og:type" content="article">
-<meta property="og:title" id="og-title" content="${esc(v.title)} — ${CFG.brand.name}">
-<meta property="og:description" id="og-desc" content="${esc(v.excerpt)}">
+<meta property="og:title" id="og-title" content="${esc(seoTitle)}">
+<meta property="og:description" id="og-desc" content="${esc(seoDesc)}">
 <meta property="og:image" id="og-image" content="${cover(a)}">
 <meta property="og:url" id="og-url" content="${clean(a.slug)}">
 <meta name="twitter:card" content="summary_large_image">
@@ -92,7 +98,6 @@ function page(a) {
 <div id="footer-mount"></div>
 <div class="toast" id="toast"><span id="toast-msg"></span><button id="toast-action" hidden></button></div>
 <script src="../../config.js"></script>
-<script src="../../articles.js"></script>
 <script src="../../i18n.js"></script>
 <script src="../../datos.js"></script>
 <script src="../../script.js"></script>
@@ -107,15 +112,15 @@ for (const a of ART) {
   fs.writeFileSync(path.join(dir, 'index.html'), page(a));
   n++;
 }
-const statics = ['/', '/articulos.html', '/datos.html', '/agradecimientos.html', '/legal.html?page=privacidad', '/legal.html?page=cookies', '/legal.html?page=terminos', '/legal.html?page=contacto'];
-const urls = statics.concat(ART.map(a => '/escenarios/' + a.slug + '/'));
+const statics = ['/', '/articulos', '/datos', '/agradecimientos', '/legal?page=privacidad', '/legal?page=cookies', '/legal?page=terminos', '/legal?page=contacto'];
+const urls = statics.concat(ART.map(a => '/escenarios/' + a.slug));
 fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(u => '  <url><loc>' + domain + u + '</loc></url>').join('\n') + '\n</urlset>\n');
-fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: ' + domain + '/sitemap.xml\n');
+fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /admin\n\nSitemap: ' + domain + '/sitemap.xml\n');
 const adminPath = path.join(root, 'admin.html');
 if (fs.existsSync(adminPath)) {
   let h = fs.readFileSync(adminPath, 'utf8');
   if (!/name="robots"/.test(h)) h = h.replace('</head>', '<meta name="robots" content="noindex,nofollow">\n</head>');
   fs.writeFileSync(adminPath, h);
 }
-fs.writeFileSync(path.join(root, 'articulo.html'), '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Redirigiendo… — ' + CFG.brand.name + '</title><noscript><meta http-equiv="refresh" content="0;url=/articulos.html"></noscript><script>var m=location.search.match(/[?&]slug=([\\w-]+)/);location.replace(m?("/escenarios/"+m[1]+"/"):"/articulos.html");</script></head><body><p>Este artículo se mudó a <a href="/articulos.html">/escenarios/</a>.</p></body></html>');
+fs.writeFileSync(path.join(root, 'articulo.html'), '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Redirigiendo… — ' + CFG.brand.name + '</title><noscript><meta http-equiv="refresh" content="0;url=/articulos"></noscript><script>var m=location.search.match(/[?&]slug=([\\w-]+)/);location.replace(m?("/escenarios/"+m[1]):"/articulos");</script></head><body><p>Este artículo se mudó a <a href="/articulos">/escenarios/</a>.</p></body></html>');
 console.log('✅ Pre-render: ' + n + ' artículos en /escenarios/, sitemap.xml, robots.txt, admin noindex, articulo.html→redirect.');
