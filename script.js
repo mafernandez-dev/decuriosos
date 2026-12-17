@@ -50,6 +50,22 @@ return p ? p[1] : '';
   var cloudArticlesResolved = false;
   var trackedArticle = false;
   function cloudPending() { return !cloudArticlesResolved && !!((CFG.supabase || {}).enabled); }
+  var NEW_ART = {}, NEW_DATO = {};
+  function refreshNewSets() {
+    var days = (CFG.behavior && CFG.behavior.newBadgeDays) || 7;
+    var max = (CFG.behavior && CFG.behavior.newBadgeMax) || 3;
+    var cutoff = Date.now() - days * 86400000;
+    NEW_ART = {};
+    ART.slice().sort(function (x, y) { return String(y.date || y.published_at || '').localeCompare(String(x.date || x.published_at || '')); })
+      .filter(function (x) { var d = new Date(x.date || x.published_at); return !isNaN(d.getTime()) && d.getTime() >= cutoff; })
+      .slice(0, max)
+      .forEach(function (x) { NEW_ART[x.slug] = true; });
+    NEW_DATO = {};
+    DATOS.slice().sort(function (x, y) { return String(y.created_at || '').localeCompare(String(x.created_at || '')); })
+      .filter(function (x) { var d = new Date(x.created_at); return !isNaN(d.getTime()) && d.getTime() >= cutoff; })
+      .slice(0, max)
+      .forEach(function (x) { NEW_DATO[x.id] = true; });
+  }
 
   var isLocalPreview = /^(127\.|localhost|::1)/.test(location.hostname) || location.protocol === 'file:';
   var postUrl = function (slug) {
@@ -143,10 +159,12 @@ return p ? p[1] : '';
       ART.splice.apply(ART, [0, ART.length].concat(fromCloud));
       CURRENT = isArticle ? findArticle(SLUG) : null;
       cloudArticlesResolved = true;
+      refreshNewSets();
       renderAll();
     } catch (error) {
       console.warn('No se pudieron cargar los artículos de Supabase; se conserva el contenido local.', error);
       cloudArticlesResolved = true;
+      refreshNewSets();
       renderAll();
     }
   }
@@ -167,11 +185,13 @@ return p ? p[1] : '';
         return {
           id: row.id, cat: row.cat, img: row.img,
           titulo: row.titulo, texto: row.texto, veredicto: row.veredicto,
+          created_at: row.created_at || '',
           sources: row.sources || [],
           titulo_en: row.titulo_en || '', texto_en: row.texto_en || '', veredicto_en: row.veredicto_en || ''
         };
       })));
       syncDatosCats();
+      refreshNewSets();
       renderAll();
     } catch (error) {
       console.warn('No se pudieron cargar los datos de Supabase; se conservan los locales.', error);
@@ -463,6 +483,26 @@ if (dbi) {
   }
   function hideToast() { if (toastEl) toastEl.classList.remove('show'); }
 
+  /* ---------- BURBUJA "PRÓXIMAMENTE" EN REDES ---------- */
+  var soonEl = null, soonTimer = null;
+  function showSocialSoon(btn) {
+    if (!soonEl) {
+      soonEl = document.createElement('div');
+      soonEl.className = 'social-soon';
+      soonEl.setAttribute('role', 'status');
+      document.body.appendChild(soonEl);
+      window.addEventListener('scroll', hideSocialSoon, { passive: true });
+    }
+    soonEl.textContent = pick('footer.soon', '✨ Próximamente', '✨ Coming soon');
+    var r = btn.getBoundingClientRect();
+    soonEl.style.left = (r.left + r.width / 2) + 'px';
+    soonEl.style.top = r.top + 'px';
+    soonEl.classList.add('show');
+    clearTimeout(soonTimer);
+    soonTimer = setTimeout(hideSocialSoon, 1800);
+  }
+  function hideSocialSoon() { if (soonEl) soonEl.classList.remove('show'); }
+
   /* ---------- REVEAL ---------- */
   var revealObserver = null;
   function initReveals(instant) {
@@ -490,8 +530,7 @@ if (dbi) {
   function cardHtml(a) {
     var v = articleView(a);
     var enArt = EN.articles[a.slug] || {};
-    var dstr = a.date || String(a.published_at || '').slice(0, 10);
-    var isNew = !!dstr && (Date.now() - new Date(dstr + 'T00:00:00').getTime()) < 14 * 86400000;
+    var isNew = !!NEW_ART[a.slug];
     var search = normalize([a.es.title, a.es.excerpt, enArt.title || '', enArt.excerpt || '', a.filterTags.join(' '), catLabel(a.cat)].join(' '));
     return '<article class="scenario-card reveal" data-slug="' + a.slug + '" data-tags="' + a.filterTags.join(' ') + '" data-search="' + esc(search) + '">' +
       '<a class="card-hit" href="' + postUrl(a.slug) + '" aria-label="' + esc(v.title) + '"></a>' +
@@ -542,13 +581,15 @@ if (dbi) {
     function datoCard(d) {
   var c = DATOS_CATS[d.cat] || { emoji: '🧪', es: d.cat, en: d.cat };
   var v = pickDato(d);
-  var tgs = (lang === 'en' && d.tags_en && d.tags_en.length) ? d.tags_en : (d.tags || []);
   var catLabel = lang === 'en' ? (c.en || c.es) : c.es;
+  var isNew = !!NEW_DATO[d.id];
+  var tgs = (lang === 'en' && d.tags_en && d.tags_en.length) ? d.tags_en : (d.tags || []);
   return '<article class="dato-card reveal" tabindex="0" role="button" aria-expanded="false" data-dato="' + d.id + '">' +
     '<div class="dato-flip">' +
       '<div class="dato-face dato-front">' +
         '<div class="dato-media"><img src="' + ROOT + '/' + d.img + '" data-datofb="' + d.id + '" width="800" height="500" loading="lazy" decoding="async" alt="' + esc(v.titulo) + '"></div>' +
         '<div class="dato-front-overlay">' +
+          (isNew ? '<span class="dato-new-badge">' + esc(pick('datos.new', 'Nuevo', 'New')) + '</span>' : '') +
           '<h4 class="dato-title">' + esc(v.titulo) + '</h4>' +
           '<p class="dato-hint"><span class="dato-hint-icon" aria-hidden="true">↻</span>' + esc(t('datos.hintFront')) + '</p>' +
         '</div>' +
@@ -560,7 +601,7 @@ if (dbi) {
           '<p class="dato-text">' + esc(v.texto) + '</p>' +
           '<p class="dato-verdict"><strong>' + esc(t('datos.veredicto')) + ':</strong> ' + esc(v.veredicto) + '</p>' +
           (tgs.length ? '<p class="dato-tags">' + tgs.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</p>' : '') +
-          (d.sources && d.sources.length ? '<p class="dato-sources">📚 ' + d.sources.slice(0, 3).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'; }).join(' · ') + '</p>' : '') +
+          (d.sources && d.sources.length ? '<div class="dato-sources"><span class="dato-sources-label">📚 ' + esc(pick('datos.sources', 'Fuentes', 'Sources')) + '</span>' + d.sources.slice(0, 3).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'; }).join('') + (d.sources.length > 3 ? '<span class="dato-sources-more">+' + (d.sources.length - 3) + '</span>' : '') + '</div>' : '') +
           '<p class="dato-hint-back">' + esc(t('datos.hintBack')) + '</p>' +
         '</div>' +
       '</div>' +
@@ -599,11 +640,9 @@ if (dbi) {
   }
   function renderDatos() {
     var m = $('datos-mount'); if (!m) return;
-    var picks = [];
-    Object.keys(DATOS_CATS).forEach(function (k) {
-      var d = DATOS.filter(function (x) { return x.cat === k; })[0];
-      if (d) picks.push(d);
-    });
+    var picks = DATOS.slice()
+      .sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); })
+      .slice(0, 4);
     if (!picks.length) { m.innerHTML = ''; return; }
     var cta = '<div class="datos-cta"><a class="btn btn-ghost" href="' + datosUrl() + '">' + esc(t('datos.seeAll')) + '</a></div>';
     if (datosMQ && datosMQ.matches) {
@@ -635,34 +674,155 @@ if (dbi) {
     if (datosMQ.addEventListener) datosMQ.addEventListener('change', onDatosMQ);
     else if (datosMQ.addListener) datosMQ.addListener(onDatosMQ);
   }
-    function renderDatosPage() {
+  /* ---------- Carrusel cover-flow de datos ---------- */
+  var flowCat = 'all', flowActive = 0;
+  var pillsResizeBound = false;
+  function updatePillsScroll() {
+    var row = $('datos-pills'); if (!row) return;
+    row.classList.toggle('is-scrollable', row.scrollWidth > row.clientWidth + 4);
+  }
+  function flowList() {
+    return DATOS.filter(function (d) { return flowCat === 'all' || d.cat === flowCat; })
+      .sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); });
+  }
+  function renderDatosPills() {
+    var box = $('datos-pills'); if (!box) return;
+    var cats = Object.keys(DATOS_CATS).filter(function (k) { return DATOS.some(function (x) { return x.cat === k; }); });
+    var html = '<button type="button" class="chip' + (flowCat === 'all' ? ' active' : '') + '" data-dcat="all">' + esc(pick('datos.pillAll', 'Todas', 'All')) + '</button>';
+    cats.forEach(function (k) {
+      var c = DATOS_CATS[k];
+      html += '<button type="button" class="chip' + (flowCat === k ? ' active' : '') + '" data-dcat="' + k + '">' + c.emoji + ' ' + esc(lang === 'en' ? (c.en || c.es) : c.es) + '</button>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('[data-dcat]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        flowCat = b.getAttribute('data-dcat'); flowActive = 0;
+        renderDatosPills(); renderFlowCards();
+      });
+    });
+    box.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+    if (!pillsResizeBound) { pillsResizeBound = true; window.addEventListener('resize', updatePillsScroll); }
+    updatePillsScroll();
+  }
+  function renderFlowCards() {
+    var stage = $('datos-flow-stage'); if (!stage) return;
+    var list = flowList();
+    if (flowActive >= list.length) flowActive = 0;
+    stage.innerHTML = list.map(datoCard).join('');
+    paintFlow();
+  }
+  function paintFlow() {
+    var stage = $('datos-flow-stage'); if (!stage) return;
+    var cards = Array.prototype.slice.call(stage.children);
+    var n = cards.length;
+    if (flowActive >= n) flowActive = 0;
+    var circular = n >= 4;
+    var depth = circular ? Math.max(1, Math.min(3, Math.floor((n - 2) / 2))) : Math.min(3, n - 1);
+    cards.forEach(function (card, i) {
+      var off = i - flowActive;
+      if (circular) {
+        if (off > n / 2) off -= n;
+        else if (off < -n / 2) off += n;
+      }
+      var abs = Math.abs(off);
+      var hidden = abs > depth;
+      card.style.zIndex = String(30 - abs);
+      card.style.opacity = hidden ? '0' : (off === 0 ? '1' : String(Math.max(0.14, 0.58 - abs * 0.16)));
+      card.style.pointerEvents = hidden ? 'none' : 'auto';
+      card.style.filter = off === 0
+        ? 'drop-shadow(0 16px 36px rgba(109,40,217,.30))'
+        : (abs === 1 ? 'saturate(.6) brightness(.9)' : 'saturate(.45) brightness(.85) blur(1.5px)');
+      card.classList.toggle('is-center', off === 0);
+      if (off !== 0 && card.classList.contains('flipped')) {
+        card.classList.remove('flipped');
+        card.setAttribute('aria-expanded', 'false');
+      }
+      card.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+      card.style.transform = 'translateX(' + (off * 58) + '%) translateZ(' + (-abs * 150) + 'px) rotateY(' + (off === 0 ? 0 : (off < 0 ? 26 : -26)) + 'deg) scale(' + (off === 0 ? 1.05 : (1 - Math.min(abs, 3) * 0.08)) + ')';
+    });
+    var dots = $('datos-flow-dots'), count = $('datos-flow-count');
+    var useDots = n <= 7;
+    if (dots) {
+      dots.hidden = !useDots;
+      if (useDots) dots.innerHTML = cards.map(function (x, i) { return '<button type="button" class="dato-dot' + (i === flowActive ? ' active' : '') + '" data-i="' + i + '" aria-label="' + (i + 1) + '"></button>'; }).join('');
+    }
+    if (count) { count.hidden = useDots; count.textContent = (flowActive + 1) + ' / ' + n; }
+  }
+  function bindFlow() {
+    var stage = $('datos-flow-stage'); if (!stage) return;
+    var prev = $('datos-flow-prev'), next = $('datos-flow-next');
+    function go(n) { var len = flowList().length; if (!len) return; flowActive = (n + len) % len; paintFlow(); }
+    if (prev) prev.addEventListener('click', function () { go(flowActive - 1); });
+    if (next) next.addEventListener('click', function () { go(flowActive + 1); });
+    var dots = $('datos-flow-dots');
+    if (dots) dots.addEventListener('click', function (e) {
+      var d = e.target.closest('.dato-dot');
+      if (d) { flowActive = parseInt(d.getAttribute('data-i'), 10); paintFlow(); }
+    });
+    stage.addEventListener('click', function (e) {
+      var card = e.target.closest('.dato-card'); if (!card) return;
+      if (card.classList.contains('is-center')) return; /* el handler global la voltea */
+      e.stopPropagation();
+      var idx = Array.prototype.indexOf.call(stage.children, card);
+      if (idx !== -1) { flowActive = idx; paintFlow(); }
+    });
+    var x0 = null;
+    stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) go(flowActive + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+  function renderDatosPage() {
     var m = $('datos-page-mount'); if (!m) return;
     m.className = 'datos-page';
-    var html = '';
-    Object.keys(DATOS_CATS).forEach(function (k) {
-      var list = DATOS.filter(function (x) { return x.cat === k; });
-      if (!list.length) return;
-      var c = DATOS_CATS[k];
-      html += '<section class="datos-page-section">' +
-        '<div class="datos-section-head"><span class="datos-section-emoji" aria-hidden="true">' + c.emoji + '</span>' +
-        '<h2 class="datos-section-title">' + esc(lang === 'en' ? (c.en || c.es) : c.es) + '</h2>' +
-        '<span class="dato-deck-count" data-count></span></div>' +
-        '<div class="dato-deck" data-cat="' + k + '">' +
-          '<div class="dato-deck-track">' + list.map(datoCard).join('') + '</div>' +
-          '<div class="dato-deck-nav">' +
-            '<button type="button" class="dato-deck-btn dato-deck-prev" aria-label="' + esc(t('datos.prev')) + '">←</button>' +
-            '<div class="dato-deck-dots">' + list.map(function (x, i) { return '<button type="button" class="dato-dot" data-i="' + i + '" aria-label="' + (i + 1) + '"></button>'; }).join('') + '</div>' +
-            '<button type="button" class="dato-deck-btn dato-deck-next" aria-label="' + esc(t('datos.next')) + '">→</button>' +
-          '</div>' +
-        '</div></section>';
-    });
-    m.innerHTML = html || '<div class="empty-state"><strong>🧪</strong><p>' + esc(t('datos.empty')) + '</p></div>';
-    m.querySelectorAll('.dato-deck').forEach(initDeck);
+    var total = DATOS.length;
+    var cats = Object.keys(DATOS_CATS).filter(function (k) { return DATOS.some(function (x) { return x.cat === k; }); });
+    if (!total) { m.innerHTML = '<div class="empty-state"><strong>🧪</strong><p>' + esc(t('datos.empty')) + '</p></div>'; return; }
+    m.innerHTML =
+      '<div class="datos-page-lead">' +
+        '<span class="badge">' + esc(pick('datos.pageBadge', 'Laboratorio abierto', 'Open lab')) + '</span>' +
+        '<p class="datos-page-sub">' + esc(pick('datos.pageSub', 'Cada tarjeta es un dato verificado con fuentes. Tócala para voltearla y leer la historia completa, su veredicto y de dónde salió.', 'Each card is a verified fact with sources. Tap to flip it and read the full story, its verdict and where it came from.')) + '</p>' +
+        '<div class="datos-page-stats">' +
+          '<span class="datos-stat"><strong>' + total + '</strong> ' + esc(pick('datos.statDatos', 'datos publicados', 'published facts')) + '</span>' +
+          '<span class="datos-stat"><strong>' + cats.length + '</strong> ' + esc(pick('datos.statCats', 'categorías', 'categories')) + '</span>' +
+          '<span class="datos-stat"><strong>📚</strong> ' + esc(pick('datos.statFuentes', 'todos con fuentes', 'all with sources')) + '</span>' +
+        '</div></div>' +
+      '<div class="datos-pills" id="datos-pills"></div>' +
+      '<div class="datos-flow" id="datos-flow">' +
+        '<div class="datos-flow-stage" id="datos-flow-stage"></div>' +
+        '<div class="datos-flow-nav">' +
+          '<button type="button" class="dato-deck-btn" id="datos-flow-prev" aria-label="' + esc(t('datos.prev')) + '">←</button>' +
+          '<div class="datos-flow-dots" id="datos-flow-dots"></div>' +
+          '<span class="dato-deck-count" id="datos-flow-count" hidden></span>' +
+          '<button type="button" class="dato-deck-btn" id="datos-flow-next" aria-label="' + esc(t('datos.next')) + '">→</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="datos-page-cta"><h3>' + esc(pick('datos.ctaTitle', '¿Conoces un dato que merezca estar aquí?', 'Know a fact that belongs here?')) + '</h3>' +
+      '<p>' + esc(pick('datos.ctaSub', 'Mándalo al buzón y lo investigamos con el rigor que no merece.', 'Send it to the box and we will research it with the rigor it does not deserve.')) + '</p>' +
+      '<a class="btn btn-primary" href="' + homeUrl('#buzon') + '">' + esc(pick('datos.ctaBtn', 'Enviar al buzón', 'Send to the box')) + '</a></div>';
+    renderDatosPills();
+    renderFlowCards();
+    bindFlow();
   }
   function initDeck(deck) {
     var cards = Array.prototype.slice.call(deck.querySelectorAll('.dato-card'));
+    var dotsWrap = deck.querySelector('.dato-deck-dots');
     var dots = Array.prototype.slice.call(deck.querySelectorAll('.dato-dot'));
-    var count = deck.querySelector('[data-count]');
+    var nav = deck.querySelector('.dato-deck-nav');
+    var count = deck.querySelector('.dato-deck-nav [data-count]');
+    var useDots = cards.length <= 7;
+    if (!count && nav) {
+      count = document.createElement('span');
+      count.className = 'dato-deck-count';
+      count.setAttribute('data-count', '');
+      if (dotsWrap) nav.insertBefore(count, dotsWrap); else nav.appendChild(count);
+    }
+    if (dotsWrap) dotsWrap.hidden = !useDots;
+    if (count) count.hidden = useDots;
     var prev = deck.querySelector('.dato-deck-prev');
     var next = deck.querySelector('.dato-deck-next');
     var active = 0;
@@ -1262,8 +1422,18 @@ btn.removeAttribute('aria-label');
     var list = $('queue-list'); if (!list) return;
     var preview = CFG.behavior.queuePreview || 3;
     var total = questions.length;
-    $('queue-count').textContent = total;
-    $('queue-empty').hidden = total !== 0;
+    var countEl = $('queue-count');
+    var headLine = countEl ? countEl.parentNode : null;
+    if (headLine) {
+      headLine.innerHTML = total === 0
+        ? '<span class="queue-head-alt">' + esc(pick('buzon.queueHeadEmpty', 'Tu pregunta puede estrenar el buzón', 'Your question could be the first in the queue')) + '</span><span id="queue-count" hidden>0</span>'
+        : '<span class="queue-head-label">' + esc(pick('buzon.queueHeadNow', 'En la cola ahora', 'In the queue now')) + '</span><span class="queue-head-sep" aria-hidden="true">·</span><span id="queue-count">' + total + '</span>';
+    }
+    var emptyBox = $('queue-empty');
+    if (emptyBox) {
+      emptyBox.hidden = total !== 0;
+      if (total === 0) emptyBox.innerHTML = '<p>' + esc(pick('buzon.queueEmptyInvite', 'La comunidad está reuniendo sus mejores preguntas. Lanza la tuya y abre la cola del laboratorio.', 'The community is gathering its best questions. Send yours and open the lab queue.')) + '</p>';
+    }
     list.innerHTML = '';
     list.classList.toggle('queue--expanded', queueExpanded);
     (queueExpanded ? questions : questions.slice(0, preview)).forEach(function (q) {
@@ -1496,17 +1666,27 @@ if (q) toggleVote(q);
   function closeConsent() { var b = $('consent-banner'); if (b) b.remove(); }
   function chooseConsent(all) {
     saveConsent({ essential: true, analytics: all, ads: all, ts: Date.now() });
-    closeConsent(); applyConsent(); toast(t('legal.consentSaved'));
+    closeConsent(); applyConsent();
+    toast(all
+      ? pick('legal.consentThanks', '✨ El universo te lo agradece.', '✨ The universe thanks you.')
+      : pick('legal.consentRespect', '🌌 El universo respeta tu decisión.', '🌌 The universe respects your choice.'));
   }
   function openConsent() {
     closeConsent();
     var el = document.createElement('div');
     el.id = 'consent-banner'; el.className = 'consent';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', t('legal.consentTitle'));
-    el.innerHTML = '<div class="consent-inner"><p class="consent-title">' + esc(t('legal.consentTitle')) + '</p>' +
-      '<p class="consent-text">' + esc(t('legal.consentText')) + ' <a class="consent-link" href="' + legalUrl('cookies') + '">' + esc(t('legal.policy')) + '</a></p>' +
-      '<div class="consent-actions"><button class="btn btn-primary" type="button" data-consent="all">' + esc(t('legal.accept')) + '</button>' +
-      '<button class="btn btn-ghost" type="button" data-consent="essential">' + esc(t('legal.reject')) + '</button></div></div>';
+    el.innerHTML = '<div class="consent-inner">' +
+      '<a class="consent-copy-link" href="' + legalUrl('cookies') + '">' +
+      '<span class="consent-ico" aria-hidden="true">🍪</span>' +
+      '<span class="consent-copy-full">' + esc(pick('legal.consentShort', 'Usamos cookies propias y, con tu permiso, de medición y publicidad.', 'We use our own cookies and, with your permission, analytics and ads.')) + '</span>' +
+      '<span class="consent-copy-short">' + esc(pick('legal.consentTiny', 'Usamos cookies', 'We use cookies')) + '</span>' +
+      '</a>' +
+      '<a class="consent-link" href="' + legalUrl('cookies') + '">' + esc(t('legal.policy')) + '</a>' +
+      '<div class="consent-actions">' +
+      '<button class="btn btn-ghost" type="button" data-consent="essential"><span class="c-full">' + esc(t('legal.reject')) + '</span><span class="c-short">' + esc(pick('legal.rejectShort', 'Necesarias', 'Essential')) + '</span></button>' +
+      '<button class="btn btn-primary" type="button" data-consent="all"><span class="c-full">' + esc(t('legal.accept')) + '</span><span class="c-short">' + esc(pick('legal.acceptShort', 'Aceptar', 'Accept')) + '</span></button>' +
+      '</div></div>';
     document.body.appendChild(el);
     el.querySelectorAll('[data-consent]').forEach(function (b) {
       b.addEventListener('click', function () { chooseConsent(b.getAttribute('data-consent') === 'all'); });
@@ -1522,7 +1702,26 @@ if (q) toggleVote(q);
       mb.addEventListener('click', openConsent);
       fb.appendChild(mb);
     }
-    if (!consent) openConsent(); else applyConsent();
+    if (consent) { applyConsent(); return; }
+    var t0 = Date.now(), shown = false, acc = 0, lastY = window.scrollY || 0, fallback = null;
+    function show() {
+      if (shown) return;
+      if (document.querySelector('.maint-overlay')) { if (fallback) clearInterval(fallback); return; }
+      shown = true;
+      openConsent();
+      window.removeEventListener('scroll', onScroll);
+      if (fallback) clearInterval(fallback);
+    }
+    function onScroll() {
+      var y = window.scrollY || 0;
+      acc += Math.abs(y - lastY); lastY = y;
+      if (Date.now() - t0 > 2000 && (y > 220 || acc > 700)) show();
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    fallback = setInterval(function () {
+      if (shown) { clearInterval(fallback); return; }
+      if (Date.now() - t0 > 25000) show();
+    }, 1000);
   }
 
     function renderAppChrome() {
@@ -1621,6 +1820,7 @@ if (q) toggleVote(q);
         hidden = false;
         bar.classList.remove('is-hidden');
       }
+      BODY.classList.toggle('tabbar-hidden', hidden);
     }
     window.addEventListener('scroll', function () {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
@@ -1836,6 +2036,14 @@ async function checkMaintenance() {
     });
 
     var rh = $('random-hero'); if (rh) rh.addEventListener('click', randomArticle);
+    document.addEventListener('click', function (e) {
+      var s = e.target.closest ? e.target.closest('[data-social]') : null;
+      if (!s) { hideSocialSoon(); return; }
+      var url = (CFG.brand.social || {})[s.getAttribute('data-social')];
+      if (url && url !== '#') { hideSocialSoon(); return; }
+      e.preventDefault();
+      showSocialSoon(s);
+    });
 
     function stickerFrom(e) { return e.target && e.target.closest ? e.target.closest('.sticker') : null; }
     function withinSticker(node, s) { return !!(node && s && (node === s || s.contains(node))); }
@@ -1966,6 +2174,7 @@ closeSpeaking();
       var card = e.target.closest('.dato-card');
       if (!card) return;
       if (card.closest('.dato-deck') && !card.classList.contains('is-center')) return;
+      if (card.closest('.datos-flow-stage') && !card.classList.contains('is-center')) return;
       e.preventDefault();
       card.classList.toggle('flipped');
       card.setAttribute('aria-expanded', String(card.classList.contains('flipped')));
@@ -2429,6 +2638,7 @@ function initPullToRefresh() {
     }
   }
   checkMaintenance();
+  refreshNewSets();
   renderAll();
   bindEvents();
   mountShareFab();

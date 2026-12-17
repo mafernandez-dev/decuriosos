@@ -10,9 +10,9 @@ window.QPS_CONFIG = {
     logo: 'img/logos/logo-decuriosos.png',
     domain: 'https://decuriosos.com',
     social: {
-      instagram: 'https://instagram.com/decuriosos',
-      tiktok: 'https://tiktok.com/@decuriosos',
-      x: 'https://x.com/decuriosos'
+      instagram: '',
+      tiktok: '',
+      x: ''
     }
   },
   assets: { imageBase: '/articles', imageExt: 'png', articlePage: 'articulo.html' },
@@ -37,7 +37,7 @@ window.QPS_CONFIG = {
     }
   },
   features: { ads: true, newsletter: true, questionBox: true, languageToggle: true, parallax: true, grain: true, sparks: true, loader: true, pageFade: true, haptics: true },
-  behavior: { toastMs: 3600, revealThreshold: 0.12, queuePreview: 3, questionMax: 140, questionLimit: 1, questionWindowDays: 7, voteMark: 'tint' },
+  behavior: { toastMs: 3600, revealThreshold: 0.12, queuePreview: 3, questionMax: 140, questionLimit: 1, questionWindowDays: 7, voteMark: 'tint', newBadgeDays: 7, newBadgeMax: 3 },
   storage: { lang: 'qps_lang', questions: 'qps_questions', votes: 'qps_votes', emails: 'qps_emails', consent: 'qps_consent' },
   /* Google Analytics: pon enabled:true y tu measurementId (G-XXXX).
      El script SOLO se carga si el usuario aceptó cookies de medición. */
