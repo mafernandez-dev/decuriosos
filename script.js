@@ -70,7 +70,7 @@ return p ? p[1] : '';
   var isLocalPreview = /^(127\.|localhost|::1)/.test(location.hostname) || location.protocol === 'file:';
   var postUrl = function (slug) {
     if (isLocalPreview) return ROOT + '/articulo.html?slug=' + encodeURIComponent(slug);
-    return ROOT + '/escenarios/' + encodeURIComponent(slug) + '/';
+    return ROOT + '/escenarios/' + encodeURIComponent(slug);
   };
   var imgUrl = function (slug) { return ROOT + '/' + IMG_BASE + '/' + slug + '.' + IMG_EXT; };
     var coverUrl = function (a) {
@@ -81,11 +81,15 @@ return p ? p[1] : '';
     if (a && a.img) return CFG.brand.domain + '/' + String(a.img).replace(/^\/+/, '');
     return CFG.brand.domain + '/' + IMG_BASE.replace(/^\/+/, '') + '/' + (a ? a.slug : SLUG) + '.' + IMG_EXT;
   };
-  var homeUrl = function (hash) { return ROOT + '/index.html' + (hash || ''); };
-  var archiveUrl = function () { return ROOT + '/articulos.html'; };
-  var thanksUrl = function () { return ROOT + '/agradecimientos.html'; };
-  var datosUrl = function () { return ROOT + '/datos.html'; };
-  var legalUrl = function (p) { return ROOT + '/legal.html?page=' + p; };
+var pageHref = function (file, suffix) {
+  if (isLocalPreview) return ROOT + '/' + file + (suffix || '');
+  return ROOT + '/' + file.replace(/\.html$/, '') + (suffix || '');
+};
+var homeUrl = function (hash) { return isLocalPreview ? ROOT + '/index.html' + (hash || '') : ROOT + '/' + (hash || ''); };
+var archiveUrl = function () { return pageHref('articulos.html'); };
+var thanksUrl = function () { return pageHref('agradecimientos.html'); };
+var datosUrl = function () { return pageHref('datos.html'); };
+var legalUrl = function (p) { return pageHref('legal.html', '?page=' + p); };
 
   function featuredCount() { var n = parseInt(CFG.content.featuredCount, 10); return isNaN(n) ? 3 : n; }
   function pageArticles() { var n = featuredCount(); return isHome ? ART.slice(0, n) : ART.slice(); }
@@ -127,17 +131,21 @@ return p ? p[1] : '';
     var sb = CFG.supabase || {};
     if (!sb.enabled || !sb.url || !sb.publishableKey || !window.fetch) return;
     try {
-      var endpoint = new URL('/rest/v1/articles', sb.url);
-      endpoint.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,requested_by,image,content_es,content_en');
-      endpoint.searchParams.set('status', 'eq.published');
-      endpoint.searchParams.set('published_at', 'lte.' + new Date().toISOString());
-      endpoint.searchParams.set('order', 'published_at.desc');
-      var response = await fetch(endpoint.toString(), {
-        headers: { apikey: sb.publishableKey }
-      });
+      var baseSelect = 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,requested_by,image,sources,content_es,content_en';
+      var selects = [baseSelect + ',seo_title_es,seo_desc_es,seo_title_en,seo_desc_en', baseSelect];
+      var response = null;
+      for (var si = 0; si < selects.length; si++) {
+        var endpoint = new URL('/rest/v1/articles', sb.url);
+        endpoint.searchParams.set('select', selects[si]);
+        endpoint.searchParams.set('status', 'eq.published');
+        endpoint.searchParams.set('published_at', 'lte.' + new Date().toISOString());
+        endpoint.searchParams.set('order', 'published_at.desc');
+        response = await fetch(endpoint.toString(), { headers: { apikey: sb.publishableKey } });
+        if (response.ok || response.status !== 400) break;
+      }
       if (!response.ok) throw new Error('HTTP ' + response.status);
       var rows = await response.json();
-      if (!Array.isArray(rows) || !rows.length) return;
+      if (!Array.isArray(rows) || !rows.length) { cloudArticlesResolved = true; renderAll(); return; }
       var fromCloud = rows.map(function (row) {
         if (row.content_en && row.content_en.title) EN.articles[row.slug] = row.content_en;
         else delete EN.articles[row.slug];
@@ -153,7 +161,9 @@ return p ? p[1] : '';
           req: row.requested_by || '',
           img: row.image || '',
           sources: row.sources || [],
-          es: row.content_es || {}
+          es: row.content_es || {}, en: row.content_en || {},
+          seo_title_es: row.seo_title_es || '', seo_desc_es: row.seo_desc_es || '',
+          seo_title_en: row.seo_title_en || '', seo_desc_en: row.seo_desc_en || ''
         };
       });
       ART.splice.apply(ART, [0, ART.length].concat(fromCloud));
@@ -173,11 +183,15 @@ return p ? p[1] : '';
     var sb = CFG.supabase || {};
     if (!sb.enabled || !sb.url || !sb.publishableKey || !window.fetch) return;
     try {
-      var endpoint = new URL('/rest/v1/datos', sb.url);
-      endpoint.searchParams.set('select', '*');
-      endpoint.searchParams.set('status', 'eq.published');
-      endpoint.searchParams.set('order', 'sort_order.asc,created_at.asc');
-      var response = await fetch(endpoint.toString(), { headers: { apikey: sb.publishableKey } });
+      var response = null;
+      for (var withStatus = 1; withStatus >= 0; withStatus--) {
+        var endpoint = new URL('/rest/v1/datos', sb.url);
+        endpoint.searchParams.set('select', '*');
+        if (withStatus) endpoint.searchParams.set('status', 'eq.published');
+        endpoint.searchParams.set('order', 'sort_order.asc,created_at.asc');
+        response = await fetch(endpoint.toString(), { headers: { apikey: sb.publishableKey } });
+        if (response.ok || response.status !== 400) break;
+      }
       if (!response.ok) throw new Error('HTTP ' + response.status);
       var rows = await response.json();
       if (!Array.isArray(rows) || !rows.length) return;
@@ -186,6 +200,7 @@ return p ? p[1] : '';
           id: row.id, cat: row.cat, img: row.img,
           titulo: row.titulo, texto: row.texto, veredicto: row.veredicto,
           created_at: row.created_at || '',
+          tags: row.tags || [], tags_en: row.tags_en || [],
           sources: row.sources || [],
           titulo_en: row.titulo_en || '', texto_en: row.texto_en || '', veredicto_en: row.veredicto_en || ''
         };
@@ -398,13 +413,13 @@ function syncDatosCats() {
     var title = v ? v.title + ' — ' + CFG.brand.name : t(isArchive ? 'archive.metaTitle' : (isThanks ? 'thanks.metaTitle' : (isDatos ? 'datos.metaTitle' : 'meta.title')));
     var desc = v ? v.excerpt : t(isArchive ? 'archive.metaDesc' : (isThanks ? 'thanks.metaDesc' : (isDatos ? 'datos.metaDesc' : 'meta.description')));
     var url = CFG.brand.domain + (isArticle
-      ? '/escenarios/' + SLUG + '/'
-      : (isArchive ? '/articulos.html' : (isThanks ? '/agradecimientos.html' : (isDatos ? '/datos.html' : '/'))));
+    ? '/escenarios/' + SLUG
+    : (isArchive ? '/articulos' : (isThanks ? '/agradecimientos' : (isDatos ? '/datos' : '/'))));
     if (isLegal) {
       var L0 = content().legal || {};
       var pg0 = (L0.pages || {})[LEGAL_PAGE];
       if (pg0) { title = pg0.title + ' — ' + CFG.brand.name; desc = pg0.desc || desc; }
-      url = CFG.brand.domain + '/legal.html?page=' + LEGAL_PAGE;
+      url = CFG.brand.domain + '/legal?page=' + LEGAL_PAGE;
     }
     document.title = title;
     var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', desc);
@@ -452,17 +467,17 @@ if (dbi) {
         datePublished: CURRENT.date,
         inLanguage: lang,
         articleSection: catLabel(CURRENT.cat),
-        keywords: v.tags.join(', '),
+        keywords: (v.tags || []).join(', '),
         author: { '@type': 'Organization', name: CFG.brand.name },
         publisher: { '@type': 'Organization', name: CFG.brand.name },
-        mainEntityOfPage: CFG.brand.domain + '/escenarios/' + SLUG + '/'
+        mainEntityOfPage: CFG.brand.domain + '/escenarios/' + SLUG
       }];
         } else {
       graph = [
         { '@type': 'WebSite', name: CFG.brand.name, url: CFG.brand.domain + '/', description: t('meta.description') },
         { '@type': 'ItemList', name: t(isArchive ? 'archive.title' : 'scenarios.title'),
           itemListElement: pageArticles().map(function (a, i) {
-            return { '@type': 'ListItem', position: i + 1, item: { '@type': 'BlogPosting', headline: articleView(a).title, url: CFG.brand.domain + '/escenarios/' + a.slug + '/' } };
+            return { '@type': 'ListItem', position: i + 1, item: { '@type': 'BlogPosting', headline: articleView(a).title, url: CFG.brand.domain + '/escenarios/' + a.slug } };
           }) }
       ];
     }
@@ -700,9 +715,12 @@ if (dbi) {
         renderDatosPills(); renderFlowCards();
       });
     });
-    box.addEventListener('wheel', function (e) {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); }
-    }, { passive: false });
+    if (!box.getAttribute('data-wheel')) {
+      box.setAttribute('data-wheel', '1');
+      box.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); }
+      }, { passive: false });
+    }
     if (!pillsResizeBound) { pillsResizeBound = true; window.addEventListener('resize', updatePillsScroll); }
     updatePillsScroll();
   }
@@ -983,7 +1001,7 @@ return !!(a.enabled && a.client && allows('ads'));
     m.innerHTML = '<div class="featured-card"><div class="featured-media"><img src="' + coverUrl(a) + '" data-fallback="' + a.slug + '" width="1600" height="1000" decoding="async" alt="' + esc(v.title) + '" /></div>' +
       '<div class="featured-body"><div class="featured-top"><span class="featured-label">' + esc(t('featured.label')) + '</span><span class="card-cat cat-' + a.cat + '">' + esc(catLabel(a.cat)) + '</span></div>' +
       '<p class="featured-title">' + esc(v.title) + '</p><p class="featured-desc">' + esc(v.hook) + '</p>' +
-      '<div class="featured-tags">' + v.tags.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' +
+      '<div class="featured-tags">' + (v.tags || []).map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' +
       '<a class="btn btn-dark" href="' + postUrl(a.slug) + '">' + esc(t('featured.cta')) + '</a></div></div>';
   }
     function renderMoreRow() {
@@ -1202,7 +1220,7 @@ function renderChips() {
     haptic(12);
     track('share_article', { article_slug: SLUG, article_category: CURRENT.cat });
     var v = articleView(CURRENT);
-    var url = CFG.brand.domain + '/escenarios/' + SLUG + '/';
+    var url = CFG.brand.domain + '/escenarios/' + SLUG;
     if (navigator.share) { navigator.share({ title: v.title, text: v.title, url: url }).catch(function () {}); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(function () { toast(t('toasts.copied')); }); return; }
     var ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select();
@@ -1956,6 +1974,32 @@ async function checkMaintenance() {
     openInstallHelp();
   }
 
+    /* ---------- SEO POR PÁGINA ---------- */
+  function seoTrim(s, n) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    if (s.length <= n) return s;
+    var cut = s.slice(0, n);
+    var i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    return (i > n * 0.5 ? cut.slice(0, i + 1) : cut.slice(0, n - 1).trim() + '…');
+  }
+  function applySeo() {
+    if (!isArticle || !CURRENT) return;
+    var c = (lang === 'en' && CURRENT.en) ? CURRENT.en : CURRENT.es;
+    if (!c) return;
+    var brand = CFG.brand.name;
+    var ovT = lang === 'en' ? (CURRENT.seo_title_en || '') : (CURRENT.seo_title_es || '');
+    var ovD = lang === 'en' ? (CURRENT.seo_desc_en || '') : (CURRENT.seo_desc_es || '');
+    var base = ovT || c.title || brand;
+    var title = ovT ? seoTrim(base, 60) : (base.length <= 45 ? base + ' | ' + brand : seoTrim(base, 60));
+    var desc = seoTrim(ovD || c.excerpt || c.hook || '', 155);
+    document.title = title;
+    var m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute('content', desc);
+    var ot = document.querySelector('meta[property="og:title"]'); if (ot) ot.setAttribute('content', title);
+    var od = document.querySelector('meta[property="og:description"]'); if (od) od.setAttribute('content', desc);
+    var tt = document.querySelector('meta[name="twitter:title"]'); if (tt) tt.setAttribute('content', title);
+    var td = document.querySelector('meta[name="twitter:description"]'); if (td) td.setAttribute('content', desc);
+  }
+
   /* ---------- RENDER GLOBAL ---------- */
   var booted = false;
   function renderAll() {
@@ -1969,6 +2013,7 @@ async function checkMaintenance() {
     if (isDatos) renderDatosPage();
     renderStickers();
     applyStatic();
+    applySeo();
     if (questions) { renderQueue(); renderRanking(); refreshQuestionLimit(); }
     if ($('newsletter-btn')) {
       var btn = $('newsletter-btn'); btn.disabled = false; btn.textContent = t('cta.btn');

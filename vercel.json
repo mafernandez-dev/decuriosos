@@ -1,11 +1,17 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": ".",
+  "cleanUrls": true,
   "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/articulos.html", "destination": "/articulos", "permanent": true },
+    { "source": "/datos.html", "destination": "/datos", "permanent": true },
+    { "source": "/agradecimientos.html", "destination": "/agradecimientos", "permanent": true },
+    { "source": "/legal.html", "destination": "/legal", "permanent": true },
     {
       "source": "/articulo.html",
-      "has": [{ "type": "query", "key": "slug", "value": "(?<slug>.*)" }],
-      "destination": "/escenarios/:slug/",
+      "has": [{ "type": "query", "key": "slug", "value": "(?<slug>[^&]+)" }],
+      "destination": "/escenarios/:slug",
       "permanent": true
     }
   ]
