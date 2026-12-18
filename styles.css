@@ -781,12 +781,12 @@ html{scroll-behavior:auto}
 /* Flip card */
 .dato-card{perspective:1200px;cursor:pointer;outline:none}
 .dato-card:focus-visible{outline:2px solid var(--violet);outline-offset:4px;border-radius:var(--radius)}
-.dato-flip{position:relative;width:100%;height:auto;aspect-ratio:2/3;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.2,.2,1)}
+.dato-flip{position:relative;width:100%;height:auto;aspect-ratio:2/3;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.2,.2,1)}
 .dato-card.flipped .dato-flip{transform:rotateY(180deg)}
 .dato-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
 .dato-front{box-shadow:var(--shadow-sm)}
 .dato-card:hover .dato-front{box-shadow:var(--shadow-md);border-color:var(--line-soft)}
-.dato-back{transform:rotateY(180deg);background:linear-gradient(160deg,var(--violet-faint) 0%,var(--surface) 70%)}
+.dato-back{transform:rotateY(180deg);-webkit-transform:rotateY(180deg);background:linear-gradient(160deg,var(--violet-faint) 0%,var(--surface) 70%)}
 .dato-media{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--violet-faint);flex:none}
 .dato-media img{width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
 .dato-card:hover .dato-media img{transform:scale(1.05)}
@@ -1266,8 +1266,8 @@ button,a,.chip,.app-tab,.dato-card{-webkit-user-select:none;user-select:none;tou
 .datos-pills .chip{flex:0 0 auto;white-space:nowrap}
 .datos-pills.is-scrollable{mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%)}
 .datos-flow{position:relative;padding:6px 0 8px}
-.datos-flow-stage{position:relative;height:440px;perspective:1600px;transform-style:preserve-3d}
-.datos-flow-stage .dato-card{position:absolute;left:50%;top:0;width:290px;height:430px;margin-left:-145px;transition:transform .45s cubic-bezier(.22,.8,.28,1),opacity .45s ease,filter .45s ease;will-change:transform;cursor:pointer}
+.datos-flow-stage{position:relative;height:440px}
+.datos-flow-stage .dato-card{position:absolute;left:50%;top:0;width:290px;height:430px;margin-left:-145px;transition:transform .36s cubic-bezier(.22,.8,.28,1),opacity .28s ease;will-change:auto;cursor:pointer}
 .datos-flow-stage .dato-flip,.datos-flow-stage .dato-face{height:100%}
 .datos-flow-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
 .datos-flow-dots{display:flex;gap:6px;align-items:center}
@@ -1277,7 +1277,7 @@ button,a,.chip,.app-tab,.dato-card{-webkit-user-select:none;user-select:none;tou
 }
 
 /* ============ FOCO EN LA CARTA CENTRAL DEL FLOW ============ */
-.datos-flow-stage .dato-card.is-center .dato-face{box-shadow:0 0 0 2px rgba(109,40,217,.16)}
+.datos-flow-stage .dato-card.is-center .dato-face{box-shadow:0 12px 34px rgba(29,20,49,.14),0 0 0 2px rgba(109,40,217,.16)}
 
 /* ============ BURBUJA "PRÓXIMAMENTE" EN REDES ============ */
 .social-soon{position:fixed;z-index:100004;transform:translate(-50%,-100%) translateY(-6px);background:var(--ink,#18181B);color:var(--bg,#FAFAFA);font-size:12px;font-weight:700;letter-spacing:.02em;padding:7px 12px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .18s ease,transform .18s ease}
@@ -1634,3 +1634,17 @@ body[data-page="article"] #article-body .verdict-box p:not(:first-child){font-si
 
 /* ============ STICKY DEL ÍNDICE: ÚLTIMA REGLA ============ */
 @media(min-width:1024px){.post-aside{display:block;position:sticky;top:96px}}
+
+
+/* WebKit móvil: alterna las caras en 2D para evitar que Safari pierda el reverso */
+@supports (-webkit-touch-callout: none){
+  @media(max-width:767px){
+    .dato-card{perspective:none}
+    .dato-card .dato-flip{transform:none!important;-webkit-transform:none!important;transform-style:flat;-webkit-transform-style:flat;transition:none!important}
+    .dato-card .dato-face{transform:none!important;-webkit-transform:none!important;backface-visibility:visible;-webkit-backface-visibility:visible;transition:opacity .18s ease,visibility .18s ease}
+    .dato-card .dato-front{opacity:1;visibility:visible}
+    .dato-card .dato-back{opacity:0;visibility:hidden}
+    .dato-card.flipped .dato-front{opacity:0;visibility:hidden}
+    .dato-card.flipped .dato-back{opacity:1;visibility:visible}
+  }
+}
