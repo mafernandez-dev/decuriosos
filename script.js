@@ -729,16 +729,13 @@ var hidden = abs > depth;
 card.style.zIndex = String(30 - abs);
 card.style.opacity = hidden ? '0' : (off === 0 ? '1' : String(Math.max(0.14, 0.58 - abs * 0.16)));
 card.style.pointerEvents = hidden ? 'none' : 'auto';
-card.style.filter = off === 0
-? 'drop-shadow(0 16px 36px rgba(109,40,217,.30))'
-: (abs === 1 ? 'saturate(.6) brightness(.9)' : 'saturate(.45) brightness(.85) blur(1.5px)');
 card.classList.toggle('is-center', off === 0);
 if (off !== 0 && card.classList.contains('flipped')) {
 card.classList.remove('flipped');
 card.setAttribute('aria-expanded', 'false');
 }
 card.setAttribute('aria-hidden', hidden ? 'true' : 'false');
-card.style.transform = 'translateX(' + (off * 58) + '%) translateZ(' + (-abs * 150) + 'px) rotateY(' + (off === 0 ? 0 : (off < 0 ? 26 : -26)) + 'deg) scale(' + (off === 0 ? 1.05 : (1 - Math.min(abs, 3) * 0.08)) + ')';
+card.style.transform = 'translate3d(' + (off * 58) + '%,0,0) scale(' + (off === 0 ? 1.04 : (1 - Math.min(abs, 3) * 0.08)) + ')';
 });
 var dots = $('datos-flow-dots'), count = $('datos-flow-count');
 var useDots = n <= 7;
