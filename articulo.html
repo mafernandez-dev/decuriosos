@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light only" />
 <meta name="theme-color" content="#FAFAFA" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -32,7 +33,7 @@
 <body data-page="article" data-root=".">
 <a class="skip-link" href="#contenido" data-i18n="a11y.skip">Saltar al contenido</a>
 <div id="header-mount"></div>
-<div class="read-progress" id="read-progress" aria-hidden="true"></div>
+<div class="read-progress" id="read-progress" role="progressbar" aria-label="Progreso de lectura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 
 <main id="contenido">
   <div id="post-mount"></div>

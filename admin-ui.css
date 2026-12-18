@@ -53,19 +53,19 @@
 
 /* ---------- Teléfono: espacio visual ---------- */
 @media(max-width:767px){
-  .admin-topbar{position:sticky;top:0;z-index:50}
+  .admin-topbar{position:sticky;top:0;z-index:50;padding-top:calc(12px + env(safe-area-inset-top,0px))}
   .admin-main{padding:16px 12px 100px}
   .admin-view-title{font-size:20px;margin-bottom:16px}
   .admin-form-grid{grid-template-columns:1fr;gap:18px}
   .admin-form-field{margin-bottom:16px}
   .admin-form-field label{margin-bottom:8px;display:block}
-  .admin-form-field input,.admin-form-field textarea,.admin-form-field select{min-height:48px;padding:12px 14px;font-size:15px}
+  .admin-form-field input,.admin-form-field textarea,.admin-form-field select{min-height:48px;padding:12px 14px;font-size:16px}
   .admin-form-field textarea{min-height:120px}
   .admin-language-section{margin-top:24px;padding-top:20px;border-top:1px solid #E4E4E7}
   .admin-language-section:first-of-type{border-top:none;margin-top:0;padding-top:0}
   .admin-language-section h3{margin-bottom:16px}
   .admin-toolbar{margin-bottom:12px}
-  .admin-rich-editor{min-height:200px;padding:14px;font-size:15px}
+  .admin-rich-editor{min-height:200px;padding:14px;font-size:16px}
   .admin-tab span{font-size:10px}
   .admin-login-inner{padding:28px 20px}
 }

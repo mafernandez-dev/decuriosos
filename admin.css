@@ -28,6 +28,7 @@ Layout: sidebar fijo en escritorio, tabbar en móvil
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --admin-bg: #0f0f1a;
   --admin-surface: #1a1a2e;
   --admin-surface-2: #252540;
