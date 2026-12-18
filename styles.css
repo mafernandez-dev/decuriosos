@@ -1635,7 +1635,6 @@ body[data-page="article"] #article-body .verdict-box p:not(:first-child){font-si
 /* ============ STICKY DEL ÍNDICE: ÚLTIMA REGLA ============ */
 @media(min-width:1024px){.post-aside{display:block;position:sticky;top:96px}}
 
-
 /* WebKit móvil: alterna las caras en 2D para evitar que Safari pierda el reverso */
 @supports (-webkit-touch-callout: none){
   @media(max-width:767px){
