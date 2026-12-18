@@ -16,7 +16,7 @@ if (sb.enabled && sb.url) {
       const rows = await r.json();
       if (rows.length) ART = rows.map(x => ({ slug: x.slug, cat: x.category, filterTags: x.filter_tags || [], grad: x.gradient || 'g-medieval', e1: x.emoji_start || '', e2: x.emoji_end || '', minutes: x.minutes || 5, date: (x.published_at || '').slice(0, 10), req: x.requested_by || '', img: x.image || '', es: x.content_es || {}, sources: x.sources || [], seo_title_es: x.seo_title_es || '', seo_desc_es: x.seo_desc_es || '', seo_title_en: x.seo_title_en || '', seo_desc_en: x.seo_desc_en || '' }));
     }
-  } catch (e) { console.warn('Supabase no disponible en build; uso articles.js local.', e.message); }
+  } catch (e) { console.warn('Supabase no estuvo disponible durante el build; no hay respaldo local de artículos.', e.message); }
 }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const domain = CFG.brand.domain.replace(/\/+$/, '');
