@@ -1647,3 +1647,37 @@ body[data-page="article"] #article-body .verdict-box p:not(:first-child){font-si
     .dato-card.flipped .dato-back{opacity:1;visibility:visible}
   }
 }
+
+/* ============ FIX: volteo visible en iOS + carrusel fluido ============ */
+.datos-flow-stage{perspective:none!important}
+.datos-flow-stage .dato-card,
+.dato-deck .dato-card,
+.scenario-deck .scenario-card{
+filter:none!important;
+transition:transform .32s cubic-bezier(.22,.8,.28,1),opacity .24s ease;
+will-change:transform,opacity;
+}
+.datos-flow-stage .dato-card:not(.is-center),
+.dato-deck .dato-card:not(.is-center){will-change:auto}
+@supports (-webkit-touch-callout: none){
+.dato-card{perspective:none!important}
+.dato-card .dato-flip{
+transform:none!important;-webkit-transform:none!important;
+transform-style:flat!important;-webkit-transform-style:flat!important;
+transition:none!important;
+}
+.dato-card .dato-face{
+transform:none!important;-webkit-transform:none!important;
+backface-visibility:visible!important;-webkit-backface-visibility:visible!important;
+transition:opacity .18s ease;will-change:auto;
+}
+.dato-card .dato-front{opacity:1;visibility:visible;z-index:1}
+.dato-card .dato-back{opacity:0;visibility:hidden;z-index:2}
+.dato-card.flipped .dato-front{opacity:0;visibility:hidden}
+.dato-card.flipped .dato-back{opacity:1;visibility:visible}
+.datos-flow-stage .dato-card,
+.dato-deck .dato-card{transition:transform .3s ease,opacity .2s ease}
+}
+@media(prefers-reduced-motion:reduce){
+.datos-flow-stage .dato-card,.dato-deck .dato-card,.scenario-deck .scenario-card{transition:none}
+}

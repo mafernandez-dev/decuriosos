@@ -711,14 +711,21 @@ if (flowActive >= list.length) flowActive = 0;
 stage.innerHTML = list.map(datoCard).join('');
 paintFlow();
 }
+var flowPaintQueued = false;
 function paintFlow() {
+if (flowPaintQueued) return;
+flowPaintQueued = true;
+requestAnimationFrame(function () {
+flowPaintQueued = false;
 var stage = $('datos-flow-stage'); if (!stage) return;
 var cards = Array.prototype.slice.call(stage.children);
 var n = cards.length;
+if (!n) return;
 if (flowActive >= n) flowActive = 0;
 var circular = n >= 4;
 var depth = circular ? Math.max(1, Math.min(3, Math.floor((n - 2) / 2))) : Math.min(3, n - 1);
-cards.forEach(function (card, i) {
+for (var i = 0; i < n; i++) {
+var card = cards[i];
 var off = i - flowActive;
 if (circular) {
 if (off > n / 2) off -= n;
@@ -726,27 +733,37 @@ else if (off < -n / 2) off += n;
 }
 var abs = Math.abs(off);
 var hidden = abs > depth;
+var center = off === 0;
 card.style.zIndex = String(30 - abs);
-card.style.opacity = hidden ? '0' : (off === 0 ? '1' : String(Math.max(0.14, 0.58 - abs * 0.16)));
+card.style.opacity = hidden ? '0' : (center ? '1' : String(Math.max(0.2, 0.62 - abs * 0.16)));
 card.style.pointerEvents = hidden ? 'none' : 'auto';
-card.classList.toggle('is-center', off === 0);
-if (off !== 0 && card.classList.contains('flipped')) {
+card.style.filter = 'none';
+card.style.transform = 'translate3d(' + (off * 58) + '%,0,0) scale(' + (center ? 1.04 : (1 - Math.min(abs, 3) * 0.08)) + ')';
+card.classList.toggle('is-center', center);
+card.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+if (!center && card.classList.contains('flipped')) {
 card.classList.remove('flipped');
 card.setAttribute('aria-expanded', 'false');
 }
-card.setAttribute('aria-hidden', hidden ? 'true' : 'false');
-card.style.transform = 'translate3d(' + (off * 58) + '%,0,0) scale(' + (off === 0 ? 1.04 : (1 - Math.min(abs, 3) * 0.08)) + ')';
-});
+}
 var dots = $('datos-flow-dots'), count = $('datos-flow-count');
 var useDots = n <= 7;
 if (dots) {
 dots.hidden = !useDots;
-if (useDots) dots.innerHTML = cards.map(function (x, i) { return '<button type="button" class="dato-dot' + (i === flowActive ? ' active' : '') + '" data-i="' + i + '" aria-label="' + (i + 1) + '"></button>'; }).join('');
+if (useDots) {
+if (dots.childElementCount !== n) {
+dots.innerHTML = cards.map(function (x, i) { return '<button type="button" class="dato-dot" data-i="' + i + '" aria-label="' + (i + 1) + '"></button>'; }).join('');
+}
+var ds = dots.children;
+for (var d = 0; d < ds.length; d++) ds[d].classList.toggle('active', d === flowActive);
+}
 }
 if (count) { count.hidden = useDots; count.textContent = (flowActive + 1) + ' / ' + n; }
+});
 }
 function bindFlow() {
 var stage = $('datos-flow-stage'); if (!stage) return;
+stage.style.touchAction = 'pan-y';
 var prev = $('datos-flow-prev'), next = $('datos-flow-next');
 function go(n) { var len = flowList().length; if (!len) return; flowActive = (n + len) % len; paintFlow(); }
 if (prev) prev.addEventListener('click', function () { go(flowActive - 1); });
@@ -758,17 +775,22 @@ if (d) { flowActive = parseInt(d.getAttribute('data-i'), 10); paintFlow(); }
 });
 stage.addEventListener('click', function (e) {
 var card = e.target.closest('.dato-card'); if (!card) return;
-if (card.classList.contains('is-center')) return; /* el handler global la voltea */
+if (card.classList.contains('is-center')) return;
 e.stopPropagation();
 var idx = Array.prototype.indexOf.call(stage.children, card);
 if (idx !== -1) { flowActive = idx; paintFlow(); }
 });
-var x0 = null;
-stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+var x0 = null, y0 = null;
+stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+stage.addEventListener('touchmove', function (e) {
+if (x0 === null) return;
+var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) e.preventDefault();
+}, { passive: false });
 stage.addEventListener('touchend', function (e) {
 if (x0 === null) return;
-var dx = e.changedTouches[0].clientX - x0; x0 = null;
-if (Math.abs(dx) > 40) go(flowActive + (dx < 0 ? 1 : -1));
+var dx = e.changedTouches[0].clientX - x0; x0 = null; y0 = null;
+if (Math.abs(dx) > 32) go(flowActive + (dx < 0 ? 1 : -1));
 }, { passive: true });
 }
 function renderDatosPage() {
