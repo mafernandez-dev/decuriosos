@@ -1,9 +1,8 @@
 /* =========================================================
-   styles.css — Sistema visual de QuéPasaríaSi
-   Los valores por defecto viven aquí; config.js los sobreescribe
-   en tiempo de ejecución mediante variables CSS.
-   ========================================================= */
-
+styles.css — Sistema visual de QuéPasaríaSi
+Los valores por defecto viven aquí; config.js los sobreescribe
+en tiempo de ejecución mediante variables CSS.
+========================================================= */
 :root{
   --bg:#FAFAFA; --surface:#FCFCFD; --surface-2:#F5F3FF;
   --ink:#111111; --ink-2:#3F3F46; --muted:#6B7280; --faint:#71717A;
@@ -14,6 +13,41 @@
   --magenta:#BE185D; --magenta-bright:#F472B6; --magenta-pale:#FBCFE8;
   --amber:#B45309; --amber-bright:#FBBF24; --amber-pale:#FDE68A;
   --green:#15803D; --green-bright:#4ADE80; --green-pale:#A7F3D0;
+  --blue:#2563EB; --red:#DC2626;
+  --footer:#0B0B0D; --footer-line:#27272A;
+  --dark-surface:#18181B; --dark-line:#3F3F46; --dark-text:#D4D4D8; --dark-muted:#A1A1AA;
+  --overlay:rgba(17,17,17,.62);
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow-sm:0 8px 24px rgba(109,40,217,.10);
+  --shadow-md:0 16px 48px rgba(109,40,217,.14);
+  --shadow-lg:0 24px 80px rgba(109,40,217,.18);
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --header-h:64px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-width:none;overflow-x:clip}
+html::-webkit-scrollbar{width:0;height:0;display:none}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--font-body);
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;
+}
+    
+    /* ============ FLUIDEZ DEL CARRUSEL DE DATOS ============ */
+body  [data-page="datos"] .datos-flow-stage{perspective:none}
+.datos-flow-stage .dato-card{
+backface-visibility:hidden;-webkit-backface-visibility:hidden;
+transition:transform .32s cubic-bezier(.22,.8,.28,1),opacity .22s ease;
+}
+.datos-flow-stage.is-dragging .dato-card{transition:none}
+/* En teléfono las auroras difuminadas compiten por GPU con el carrusel */
+@media(max-width:767px){
+.bg-aurora{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+.datos-flow-stage .dato-card{transition:none}
+}green:#15803D; --green-bright:#4ADE80; --green-pale:#A7F3D0;
   --blue:#2563EB; --red:#DC2626;
   --footer:#0B0B0D; --footer-line:#27272A;
   --dark-surface:#18181B; --dark-line:#3F3F46; --dark-text:#D4D4D8; --dark-muted:#A1A1AA;
@@ -1648,36 +1682,80 @@ body[data-page="article"] #article-body .verdict-box p:not(:first-child){font-si
   }
 }
 
-/* ============ FIX: volteo visible en iOS + carrusel fluido ============ */
-.datos-flow-stage{perspective:none!important}
-.datos-flow-stage .dato-card,
+/* ============ CARRUSEL DE DATOS: FLUIDEZ + FIX iOS ============ */
+body[data-page="datos"] .datos-flow-stage{perspective:none!important}
+.datos-flow-stage .dato-card{
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  filter:none!important;
+  transition:transform .32s cubic-bezier(.22,.8,.28,1),opacity .24s ease;
+  will-change:transform,opacity;
+}
+.datos-flow-stage .dato-card:not(.is-center){will-change:auto}
+.datos-flow-stage.is-dragging .dato-card{transition:none}
+
 .dato-deck .dato-card,
 .scenario-deck .scenario-card{
-filter:none!important;
-transition:transform .32s cubic-bezier(.22,.8,.28,1),opacity .24s ease;
-will-change:transform,opacity;
+  filter:none!important;
+  transition:transform .32s cubic-bezier(.22,.8,.28,1),opacity .24s ease;
+  will-change:transform,opacity;
 }
-.datos-flow-stage .dato-card:not(.is-center),
 .dato-deck .dato-card:not(.is-center){will-change:auto}
+
+/* iPhone/iPad: alterna caras en 2D para que Safari no pierda el reverso */
 @supports (-webkit-touch-callout: none){
-.dato-card{perspective:none!important}
-.dato-card .dato-flip{
-transform:none!important;-webkit-transform:none!important;
-transform-style:flat!important;-webkit-transform-style:flat!important;
-transition:none!important;
+  .dato-card{perspective:none!important}
+  .dato-card .dato-flip{
+    transform:none!important;
+    -webkit-transform:none!important;
+    transform-style:flat!important;
+    -webkit-transform-style:flat!important;
+    transition:none!important;
+  }
+  .dato-card .dato-face{
+    transform:none!important;
+    -webkit-transform:none!important;
+    backface-visibility:visible!important;
+    -webkit-backface-visibility:visible!important;
+    transition:opacity .18s ease;
+    will-change:auto;
+  }
+  .dato-card .dato-front{opacity:1;visibility:visible;z-index:1}
+  .dato-card .dato-back{opacity:0;visibility:hidden;z-index:2}
+  .dato-card.flipped .dato-front{opacity:0;visibility:hidden}
+  .dato-card.flipped .dato-back{opacity:1;visibility:visible}
 }
-.dato-card .dato-face{
-transform:none!important;-webkit-transform:none!important;
-backface-visibility:visible!important;-webkit-backface-visibility:visible!important;
-transition:opacity .18s ease;will-change:auto;
-}
-.dato-card .dato-front{opacity:1;visibility:visible;z-index:1}
-.dato-card .dato-back{opacity:0;visibility:hidden;z-index:2}
-.dato-card.flipped .dato-front{opacity:0;visibility:hidden}
-.dato-card.flipped .dato-back{opacity:1;visibility:visible}
-.datos-flow-stage .dato-card,
-.dato-deck .dato-card{transition:transform .3s ease,opacity .2s ease}
+
+/* Auroras fuera en móvil: compiten por GPU con el carrusel */
+@media(max-width:767px){
+  .bg-aurora{display:none}
 }
 @media(prefers-reduced-motion:reduce){
-.datos-flow-stage .dato-card,.dato-deck .dato-card,.scenario-deck .scenario-card{transition:none}
+  .datos-flow-stage .dato-card,
+  .dato-deck .dato-card,
+  .scenario-deck .scenario-card{transition:none}
+}
+
+/* ============ RENDIMIENTO TÁCTIL (sin matar el volteo 3D) ============ */
+@media (hover:none), (pointer:coarse){
+  /* El giro 3D se conserva en Android; solo se acelera */
+  .dato-flip{transition-duration:.4s}
+  /* Fuera animaciones infinitas y hovers que no aplican en táctil */
+  .dato-hint,.dato-hint-icon{animation:none}
+  .dato-media img,.card-media img,.post-cover-wrap img{transition:none}
+  /* Sombras más ligeras en las caras */
+  .dato-face, body[data-page="datos"] .dato-face{box-shadow:none}
+  .datos-flow-stage .dato-card.is-center .dato-face,
+  body[data-page="datos"] .dato-card.is-center .dato-face{box-shadow:0 10px 26px rgba(29,20,49,.12)}
+  /* Chrome sin backdrop-filter (caro al scroll); fondo sólido igual de limpio */
+  .site-header,.mobile-menu,.app-tabbar,.reader-mobile-tools,.consent{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .site-header{background:rgba(250,250,250,.96)}
+  .mobile-menu{background:rgba(250,250,250,.99)}
+  .app-tabbar{background:rgba(252,252,253,.98)}
+  .reader-mobile-tools{background:rgba(255,255,255,.96)}
+  .consent{background:var(--surface)}
+  /* Carruseles: transición corta y solo transform/opacity */
+  .dato-deck .dato-card,.scenario-deck .scenario-card,.datos-flow-stage .dato-card{
+    transition:transform .28s cubic-bezier(.22,.8,.28,1),opacity .2s ease;
+  }
 }

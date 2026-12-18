@@ -24,6 +24,7 @@ var isHome = PAGE === 'home', isArchive = PAGE === 'archive', isArticle = PAGE =
 function legalPage() { var m = location.search.match(/[?&]page=([\w-]+)/); return m ? m[1] : 'privacidad'; }
 var LEGAL_PAGE = isLegal ? legalPage() : '';
 var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var LITE = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
 var $ = function (id) { return document.getElementById(id); };
 var normalize = function (v) { return (v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
 var esc = function (s) {
@@ -671,6 +672,7 @@ else if (datosMQ.addListener) datosMQ.addListener(onDatosMQ);
 }
 /* ---------- Carrusel cover-flow de datos ---------- */
 var flowCat = 'all', flowActive = 0;
+var flowDrag = 0, flowLastActive = -1;
 var pillsResizeBound = false;
 function updatePillsScroll() {
 var row = $('datos-pills'); if (!row) return;
@@ -711,41 +713,39 @@ if (flowActive >= list.length) flowActive = 0;
 stage.innerHTML = list.map(datoCard).join('');
 paintFlow();
 }
-var flowPaintQueued = false;
 function paintFlow() {
-if (flowPaintQueued) return;
-flowPaintQueued = true;
-requestAnimationFrame(function () {
-flowPaintQueued = false;
 var stage = $('datos-flow-stage'); if (!stage) return;
 var cards = Array.prototype.slice.call(stage.children);
 var n = cards.length;
 if (!n) return;
 if (flowActive >= n) flowActive = 0;
 var circular = n >= 4;
-var depth = circular ? Math.max(1, Math.min(3, Math.floor((n - 2) / 2))) : Math.min(3, n - 1);
+var depth = circular ? Math.max(1, Math.min(LITE ? 2 : 3, Math.floor((n - 2) / 2))) : Math.min(LITE ? 2 : 3, n - 1);
 for (var i = 0; i < n; i++) {
 var card = cards[i];
-var off = i - flowActive;
+var off = i - flowActive - flowDrag;
 if (circular) {
 if (off > n / 2) off -= n;
 else if (off < -n / 2) off += n;
 }
 var abs = Math.abs(off);
-var hidden = abs > depth;
-var center = off === 0;
-card.style.zIndex = String(30 - abs);
-card.style.opacity = hidden ? '0' : (center ? '1' : String(Math.max(0.2, 0.62 - abs * 0.16)));
+var hidden = abs > depth + 0.5;
+var center = abs < 0.02;
+card.style.zIndex = String(30 - Math.round(abs));
+card.style.opacity = hidden ? '0' : (center ? '1' : String(Math.max(0.14, 0.58 - abs * 0.16)));
 card.style.pointerEvents = hidden ? 'none' : 'auto';
-card.style.filter = 'none';
-card.style.transform = 'translate3d(' + (off * 58) + '%,0,0) scale(' + (center ? 1.04 : (1 - Math.min(abs, 3) * 0.08)) + ')';
+card.style.willChange = (!hidden && abs <= 1) ? 'transform,opacity' : 'auto';
 card.classList.toggle('is-center', center);
 card.setAttribute('aria-hidden', hidden ? 'true' : 'false');
 if (!center && card.classList.contains('flipped')) {
 card.classList.remove('flipped');
 card.setAttribute('aria-expanded', 'false');
 }
+var sc = abs < 1 ? (1.04 - 0.12 * abs) : Math.max(0.76, 0.92 - 0.08 * (abs - 1));
+card.style.transform = 'translate3d(' + (off * 58) + '%,0,0) scale(' + sc.toFixed(3) + ')';
 }
+if (flowLastActive !== flowActive) {
+flowLastActive = flowActive;
 var dots = $('datos-flow-dots'), count = $('datos-flow-count');
 var useDots = n <= 7;
 if (dots) {
@@ -759,39 +759,73 @@ for (var d = 0; d < ds.length; d++) ds[d].classList.toggle('active', d === flowA
 }
 }
 if (count) { count.hidden = useDots; count.textContent = (flowActive + 1) + ' / ' + n; }
-});
+}
 }
 function bindFlow() {
 var stage = $('datos-flow-stage'); if (!stage) return;
 stage.style.touchAction = 'pan-y';
 var prev = $('datos-flow-prev'), next = $('datos-flow-next');
-function go(n) { var len = flowList().length; if (!len) return; flowActive = (n + len) % len; paintFlow(); }
+function go(n) { var len = flowList().length; if (!len) return; flowDrag = 0; flowActive = ((n % len) + len) % len; flowLastActive = -1; paintFlow(); }
 if (prev) prev.addEventListener('click', function () { go(flowActive - 1); });
 if (next) next.addEventListener('click', function () { go(flowActive + 1); });
 var dots = $('datos-flow-dots');
 if (dots) dots.addEventListener('click', function (e) {
 var d = e.target.closest('.dato-dot');
-if (d) { flowActive = parseInt(d.getAttribute('data-i'), 10); paintFlow(); }
+if (d) go(parseInt(d.getAttribute('data-i'), 10));
 });
 stage.addEventListener('click', function (e) {
 var card = e.target.closest('.dato-card'); if (!card) return;
-if (card.classList.contains('is-center')) return;
+if (card.classList.contains('is-center')) return; /* el handler global la voltea */
 e.stopPropagation();
 var idx = Array.prototype.indexOf.call(stage.children, card);
-if (idx !== -1) { flowActive = idx; paintFlow(); }
+if (idx !== -1) go(idx);
 });
-var x0 = null, y0 = null;
-stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+/* Arrastre vivo: el carrusel sigue al dedo y decide por distancia o velocidad */
+var x0 = null, y0 = null, dragging = false, cardW = 260, v = 0, lastX = 0, lastT = 0;
+stage.addEventListener('touchstart', function (e) {
+if (e.touches.length !== 1) return;
+x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+lastX = x0; lastT = performance.now(); v = 0; dragging = false;
+var c = stage.querySelector('.dato-card');
+cardW = (c ? c.getBoundingClientRect().width : 0) || 260;
+window.__qpsFxPaused = true; /* congela chispas/auroras durante el gesto */
+}, { passive: true });
 stage.addEventListener('touchmove', function (e) {
 if (x0 === null) return;
 var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
-if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) e.preventDefault();
+if (!dragging) {
+if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { dragging = true; stage.classList.add('is-dragging'); }
+else if (Math.abs(dy) > Math.abs(dx)) { x0 = null; window.__qpsFxPaused = false; return; }
+else return;
+}
+e.preventDefault();
+var now = performance.now(), dt = now - lastT;
+if (dt > 0) v = 0.8 * v + 0.2 * ((e.touches[0].clientX - lastX) / dt);
+lastX = e.touches[0].clientX; lastT = now;
+flowDrag = Math.max(-0.6, Math.min(0.6, -dx / cardW));
+paintFlow();
 }, { passive: false });
-stage.addEventListener('touchend', function (e) {
+function endDrag(e) {
 if (x0 === null) return;
-var dx = e.changedTouches[0].clientX - x0; x0 = null; y0 = null;
-if (Math.abs(dx) > 32) go(flowActive + (dx < 0 ? 1 : -1));
-}, { passive: true });
+var dx = (e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientX : lastX) - x0;
+x0 = null;
+window.__qpsFxPaused = false;
+stage.classList.remove('is-dragging');
+if (!dragging) { dragging = false; return; }
+dragging = false;
+var len = flowList().length;
+var flick = v < -0.35 ? 1 : (v > 0.35 ? -1 : 0);
+var target = flowActive;
+if (flick) target = flowActive + flick;
+else if (flowDrag > 0.35 || dx < -48) target = flowActive + 1;
+else if (flowDrag < -0.35 || dx > 48) target = flowActive - 1;
+flowDrag = 0;
+flowActive = ((target % len) + len) % len;
+flowLastActive = -1;
+paintFlow(); /* al quitar .is-dragging, la transición asienta el gesto */
+}
+stage.addEventListener('touchend', endDrag, { passive: true });
+stage.addEventListener('touchcancel', endDrag, { passive: true });
 }
 function renderDatosPage() {
 var m = $('datos-page-mount'); if (!m) return;
@@ -2679,10 +2713,10 @@ cv.height = Math.round(innerHeight * dpr);
 cv.style.width = innerWidth + 'px';
 cv.style.height = innerHeight + 'px';
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-var target = Math.min(56, Math.round((innerWidth * innerHeight) / 26000));
+var target = LITE ? Math.min(24, Math.round((innerWidth * innerHeight) / 46000)) : Math.min(56, Math.round((innerWidth * innerHeight) / 26000));
 while (parts.length < target) parts.push(spark(false));
 parts.length = target;
-var gTarget = Math.min(7, Math.max(3, Math.round(innerWidth / 320)));
+var gTarget = LITE ? 0 : Math.min(7, Math.max(3, Math.round(innerWidth / 320)));
 while (floats.length < gTarget) floats.push(floatGlyph());
 floats.length = gTarget;
 }
@@ -2758,7 +2792,7 @@ if (shoot.life >= shoot.max || shoot.x < -120 || shoot.x > innerWidth + 120) sho
 }
 function frame() {
 requestAnimationFrame(frame);
-if (document.hidden) return;
+if (document.hidden || window.__qpsFxPaused) return;
 t++;
 ctx.clearRect(0, 0, innerWidth, innerHeight);
 for (var i = 0; i < parts.length; i++) {
@@ -2768,16 +2802,14 @@ if (s.y < -10) { parts[i] = spark(true); continue; }
 s.dx = s.x + Math.sin(s.ph) * s.sway * 0.2;
 s.da = Math.max(0, s.a * (0.6 + 0.4 * Math.sin(t * 0.02 * s.tw + s.ph)));
 }
-drawGlyphs();
-drawLinks();
+if (!LITE) { drawGlyphs(); drawLinks(); }
 for (var k = 0; k < parts.length; k++) {
 var q = parts[k];
 if (q.dx === undefined || q.da === undefined) continue;
 ctx.globalAlpha = q.da;
 ctx.fillStyle = q.c;
 ctx.beginPath(); ctx.arc(q.dx, q.dy !== undefined ? q.dy : q.y, q.r, 0, 6.2832); ctx.fill();
-ctx.globalAlpha = q.da * 0.25;
-ctx.beginPath(); ctx.arc(q.dx, q.y, q.r * 3.2, 0, 6.2832); ctx.fill();
+if (!LITE) { ctx.globalAlpha = q.da * 0.25; ctx.beginPath(); ctx.arc(q.dx, q.y, q.r * 3.2, 0, 6.2832); ctx.fill(); }
 }
 ctx.globalAlpha = 1;
 drawShoot();
