@@ -1252,7 +1252,14 @@ var reset = $('reader-size-reset');
 if (reset) reset.addEventListener('click', function () { scale = 1; applyScale(); });
 function scheduleToolsHide() {
 if (!tools) return;
+var articleTop = body.getBoundingClientRect().top;
+if (articleTop > window.innerHeight * 0.78) {
+clearTimeout(idleTimer);
+tools.classList.add('reader-before-content');
 tools.classList.remove('reader-idle');
+return;
+}
+tools.classList.remove('reader-before-content', 'reader-idle');
 clearTimeout(idleTimer);
 idleTimer = setTimeout(function () {
 if ((readerToc && readerToc.open) || tools.contains(document.activeElement)) return;
@@ -1262,8 +1269,9 @@ tools.classList.add('reader-idle');
 var readerToc = $('reader-toc');
 if (tools) {
 window.addEventListener('scroll', scheduleToolsHide, { passive: true });
+window.addEventListener('resize', scheduleToolsHide, { passive: true });
 tools.addEventListener('pointerdown', scheduleToolsHide);
-tools.addEventListener('focusin', function () { tools.classList.remove('reader-idle'); clearTimeout(idleTimer); });
+tools.addEventListener('focusin', function () { tools.classList.remove('reader-before-content', 'reader-idle'); clearTimeout(idleTimer); });
 tools.addEventListener('focusout', function () { setTimeout(scheduleToolsHide, 120); });
 if (readerToc) readerToc.addEventListener('toggle', scheduleToolsHide);
 scheduleToolsHide();
