@@ -1367,7 +1367,7 @@ wrap.innerHTML =
 '<button class="audio-speed" type="button" id="audio-speed">1×</button>' +
 '</div>' +
 '<audio id="audio-el" preload="none" src="' + esc(url) + '"></audio>';
-anchor.parentNode.insertBefore(wrap, anchor);
+anchor.appendChild(wrap);
 bindAudio(wrap);
 }
 function bindAudio(wrap) {
@@ -1390,14 +1390,21 @@ if (player.hidden && !el.paused) el.pause();
 });
 play.addEventListener('click', function () {
 if (el.paused) {
-el.play().catch(function () { wrap.remove(); });
+el.play().catch(function () {
+play.textContent = '▶';
+toast(pick('reader.audioUnavailable', 'No se pudo reproducir el audio. Inténtalo de nuevo.', 'Audio could not be played. Please try again.'));
+});
 if (!fired) { fired = true; track('listen_article', { article_slug: SLUG, article_category: (CURRENT || {}).cat || '', transport_type: 'beacon' }); }
 } else el.pause();
 });
 el.addEventListener('play', function () { play.textContent = '❚❚'; });
 el.addEventListener('pause', function () { play.textContent = '▶'; });
 el.addEventListener('ended', function () { fill.style.width = '100%'; track('audio_complete', { article_slug: SLUG }); });
-el.addEventListener('error', function () { wrap.remove(); });
+el.addEventListener('error', function () {
+player.hidden = true;
+toggle.setAttribute('aria-pressed', 'false');
+toast(pick('reader.audioUnavailable', 'No se pudo cargar el audio. Inténtalo de nuevo.', 'Audio could not be loaded. Please try again.'));
+});
 el.addEventListener('timeupdate', function () {
 if (el.duration) fill.style.width = (el.currentTime / el.duration * 100) + '%';
 time.textContent = fmt(el.currentTime);

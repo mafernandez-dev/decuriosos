@@ -556,6 +556,10 @@ section{scroll-margin-top:80px}
 .post-meta span{display:inline-flex;align-items:center;gap:16px}
 .post-meta span+span::before{content:"·";color:var(--violet-pale)}
 .post-actions{display:flex;flex-wrap:wrap;gap:16px}
+.post-actions .post-audio{flex:1 1 100%;min-width:0;margin:0}
+.post-actions .audio-toggle{width:max-content;max-width:100%}
+.post-actions .audio-player{width:min(100%,460px)}
+.audio-player[hidden]{display:none!important}
 @media(min-width:1024px){
 .post-hero-inner{grid-template-columns:minmax(0,1fr) minmax(0,420px);column-gap:48px;grid-template-areas:"cat cover" "title cover" "dek cover" "meta cover" "actions cover"}
 .post-cat{grid-area:cat}
