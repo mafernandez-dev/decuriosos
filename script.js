@@ -711,6 +711,7 @@ var stage = $('datos-flow-stage'); if (!stage) return;
 var list = flowList();
 if (flowActive >= list.length) flowActive = 0;
 stage.innerHTML = list.map(datoCard).join('');
+flowLastActive = -1; /* fuerza sincronizar dots/contador tras reconstruir */
 paintFlow();
 }
 function paintFlow() {
@@ -728,11 +729,13 @@ if (circular) {
 if (off > n / 2) off -= n;
 else if (off < -n / 2) off += n;
 }
+var abs = Math.abs(off);
 var slot = Math.round(off);
 var hidden = Math.abs(slot) > depth;
 if (hidden) {
-if (card._qpsHidden) continue; /* ya oculta: no tocamos el DOM en cada frame */
+if (card._qpsHidden) continue;
 card._qpsHidden = true;
+card._qpsSlot = null;
 card.style.display = 'none';
 card.style.willChange = 'auto';
 card.setAttribute('aria-hidden', 'true');
@@ -740,17 +743,20 @@ if (card.classList.contains('flipped')) { card.classList.remove('flipped'); card
 continue;
 }
 if (card._qpsHidden) { card._qpsHidden = false; card.style.display = ''; }
-card.style.willChange = 'transform';
+card.style.willChange = 'transform,opacity';
+var center = abs < 0.02;
 if (card._qpsSlot !== slot) {
 card._qpsSlot = slot;
-card.style.opacity = slot === 0 ? '1' : '0.55';
+card.style.zIndex = String(30 - Math.abs(slot));
 card.style.pointerEvents = slot === 0 ? 'auto' : 'none';
-card.classList.toggle('is-center', slot === 0);
+card.classList.toggle('is-center', center);
 card.setAttribute('aria-hidden', slot === 0 ? 'false' : 'true');
-if (slot !== 0 && card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
+if (!center && card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
 }
-/* Solo translateX: movimiento puro de compositor, sin re-rasterizar */
-card.style.transform = 'translate3d(' + (off * 58) + '%,0,0)';
+/* Profundidad barata: alfa y escala graduados, sin blur ni 3D */
+card.style.opacity = center ? '1' : String(Math.max(0.14, 0.52 - abs * 0.19));
+var sc = abs < 1 ? (1.04 - 0.14 * abs) : Math.max(0.72, 0.90 - 0.09 * (abs - 1));
+card.style.transform = 'translate3d(' + (off * 62) + '%,0,0) scale(' + sc.toFixed(3) + ')';
 }
 if (flowLastActive !== flowActive) {
 flowLastActive = flowActive;
