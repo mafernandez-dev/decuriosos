@@ -1991,3 +1991,13 @@ body[data-page="article"] .post-body .verdict-box{background:linear-gradient(120
   body[data-page="datos"] .dato-hint-back{color:#9A9AA6}
   body[data-page="datos"] .dato-deck-btn{background:#17171F;border-color:rgba(255,255,255,.14);color:#C9C9D2}
 }
+
+/* ============ NAV DEL CARRUSEL: BOTONES JUNTOS + CONTADOR CENTRADO ============ */
+.datos-flow-nav{
+display:flex;align-items:center;justify-content:center;
+gap:14px;margin-top:16px;
+}
+.datos-flow-nav .dato-deck-count{margin-left:0}
+@media(max-width:767px){
+.datos-flow-nav{gap:12px;margin-top:14px}
+}

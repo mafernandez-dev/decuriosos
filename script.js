@@ -742,13 +742,14 @@ if (off > n / 2) off -= n;
 else if (off < -n / 2) off += n;
 }
 var abs = Math.abs(off);
-var gone = abs >= 1.5; /* fuera de la ventana de 3: ni se pinta */
+var gone = abs >= 1.5;
 if (gone) {
 if (card._qpsGone) continue;
 card._qpsGone = true;
 card.style.display = 'none';
 card.style.willChange = 'auto';
 card.style.pointerEvents = 'none';
+card.style.filter = 'none';
 if (card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
 continue;
 }
@@ -761,11 +762,12 @@ card.style.pointerEvents = 'auto';
 card.classList.toggle('is-center', center);
 card.setAttribute('aria-hidden', center ? 'false' : 'true');
 if (!center && card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
-/* Opacidad: centro 1 → lateral .45 → se funde a 0 entre 1 y 1.5 (entrada/salida suave) */
-var op = abs <= 1 ? (1 - 0.55 * abs) : Math.max(0, 0.45 * (1.5 - abs) / 0.5);
-card.style.opacity = center ? '1' : String(op);
-/* Sin escala: solo traslado horizontal */
-card.style.transform = 'translate3d(' + (off * 58) + '%,0,0)';
+/* Opacas en reposo; solo la franja de entrada/salida (1.15→1.5) se funde */
+card.style.opacity = abs <= 1.15 ? '1' : String(Math.max(0, (1.5 - abs) / 0.35));
+/* "Al fondo": más pequeñas, recogidas detrás de la central y en sombra */
+var sc = 1 - Math.min(abs, 1.5) * 0.12;
+card.style.transform = 'translate3d(' + (off * 46) + '%,0,0) scale(' + sc.toFixed(3) + ')';
+card.style.filter = center ? 'none' : 'brightness(' + (0.78 - Math.min(abs, 1.5) * 0.12).toFixed(2) + ') saturate(.85)';
 }
 if (flowLastActive !== flowActive) {
 flowLastActive = flowActive;
