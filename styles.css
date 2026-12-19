@@ -1745,3 +1745,42 @@ background:transparent!important;
 .dato-face{background:#fff}
 .dato-front{background:#15131b}
 }
+
+/* ============ SELLO DE MARCA SIN CAJA BLANCA + VOLTEO NATURAL ============ */
+/* El sello es PNG con alfa: sin fondo y sin drop-shadow en táctil/WebKit
+   (el filter sobre alfa es el mismo bug que pintaba cajas blancas) */
+img.card-brand{background:transparent!important}
+@media (hover:none),(pointer:coarse){
+  img.card-brand,
+  body[data-page="archive"] img.card-brand{filter:none}
+  /* Fuera animaciones infinitas y hovers muertos en las tarjetas de datos */
+  .dato-hint,.dato-hint-icon{animation:none}
+  .dato-media img,.card-media img{transition:none}
+  /* Volteo 3D más corto y con easing de resorte: se siente menos "mecánico" */
+  .dato-flip{transition:transform .45s cubic-bezier(.3,.68,.24,1)}
+  body[data-page="datos"] .datos-flow-stage .dato-flip{transition:transform .45s cubic-bezier(.3,.68,.24,1)}
+}
+@supports (-webkit-touch-callout: none){
+  img.card-brand{filter:none}
+}
+
+/* Rebote sutil durante el giro (todos los dispositivos) */
+.dato-card.is-turning .dato-flip{animation:dato-bounce .5s ease}
+@keyframes dato-bounce{
+  0%{scale:1 1}
+  45%{scale:.97 1.01}
+  100%{scale:1 1}
+}
+
+/* iPhone/iPad: giro "squeeze" que acompaña el swap de caras */
+@supports (-webkit-touch-callout: none){
+  .dato-card.is-turning .dato-flip{animation:dato-squeeze .44s cubic-bezier(.2,.7,.3,1)}
+  /* Las caras cambian justo cuando la tarjeta está "de canto" (mitad del squeeze) */
+  .dato-card .dato-face{transition:opacity .06s linear .19s,visibility 0s linear .19s}
+}
+@keyframes dato-squeeze{
+  0%{scale:1 1}
+  42%{scale:.08 1}
+  58%{scale:.08 1}
+  100%{scale:1 1}
+}
