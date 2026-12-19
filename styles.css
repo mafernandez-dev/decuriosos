@@ -34,41 +34,6 @@ body{
   font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;
 }
     
-    /* ============ FLUIDEZ DEL CARRUSEL DE DATOS ============ */
-body  [data-page="datos"] .datos-flow-stage{perspective:none}
-.datos-flow-stage .dato-card{
-backface-visibility:hidden;-webkit-backface-visibility:hidden;
-transition:transform .32s cubic-bezier(.22,.8,.28,1),opacity .22s ease;
-}
-.datos-flow-stage.is-dragging .dato-card{transition:none}
-/* En teléfono las auroras difuminadas compiten por GPU con el carrusel */
-@media(max-width:767px){
-.bg-aurora{display:none}
-}
-@media(prefers-reduced-motion:reduce){
-.datos-flow-stage .dato-card{transition:none}
-}green:#15803D; --green-bright:#4ADE80; --green-pale:#A7F3D0;
-  --blue:#2563EB; --red:#DC2626;
-  --footer:#0B0B0D; --footer-line:#27272A;
-  --dark-surface:#18181B; --dark-line:#3F3F46; --dark-text:#D4D4D8; --dark-muted:#A1A1AA;
-  --overlay:rgba(17,17,17,.62);
-  --radius:16px;
-  --radius-sm:10px;
-  --shadow-sm:0 8px 24px rgba(109,40,217,.10);
-  --shadow-md:0 16px 48px rgba(109,40,217,.14);
-  --shadow-lg:0 24px 80px rgba(109,40,217,.18);
-  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --font-display:'Space Grotesk','Inter',system-ui,sans-serif;
-  --header-h:64px;
-}
-
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scrollbar-width:none;overflow-x:clip}
-html::-webkit-scrollbar{width:0;height:0;display:none}
-body{
-  background:var(--bg);color:var(--ink);font-family:var(--font-body);
-  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;
-}
 body.locked{overflow:hidden}
 img,svg{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
