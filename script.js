@@ -720,7 +720,7 @@ var n = cards.length;
 if (!n) return;
 if (flowActive >= n) flowActive = 0;
 var circular = n >= 4;
-var depth = circular ? Math.max(1, Math.min(LITE ? 2 : 3, Math.floor((n - 2) / 2))) : Math.min(LITE ? 2 : 3, n - 1);
+var depth = circular ? Math.max(1, Math.min(2, Math.floor((n - 2) / 2))) : Math.min(2, n - 1);
 for (var i = 0; i < n; i++) {
 var card = cards[i];
 var off = i - flowActive - flowDrag;
@@ -728,21 +728,29 @@ if (circular) {
 if (off > n / 2) off -= n;
 else if (off < -n / 2) off += n;
 }
-var abs = Math.abs(off);
-var hidden = abs > depth + 0.5;
-var center = abs < 0.02;
-card.style.zIndex = String(30 - Math.round(abs));
-card.style.opacity = hidden ? '0' : (center ? '1' : String(Math.max(0.14, 0.58 - abs * 0.16)));
-card.style.pointerEvents = hidden ? 'none' : 'auto';
-card.style.willChange = (!hidden && abs <= 1) ? 'transform,opacity' : 'auto';
-card.classList.toggle('is-center', center);
-card.setAttribute('aria-hidden', hidden ? 'true' : 'false');
-if (!center && card.classList.contains('flipped')) {
-card.classList.remove('flipped');
-card.setAttribute('aria-expanded', 'false');
+var slot = Math.round(off);
+var hidden = Math.abs(slot) > depth;
+if (hidden) {
+if (card._qpsHidden) continue; /* ya oculta: no tocamos el DOM en cada frame */
+card._qpsHidden = true;
+card.style.display = 'none';
+card.style.willChange = 'auto';
+card.setAttribute('aria-hidden', 'true');
+if (card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
+continue;
 }
-var sc = abs < 1 ? (1.04 - 0.12 * abs) : Math.max(0.76, 0.92 - 0.08 * (abs - 1));
-card.style.transform = 'translate3d(' + (off * 58) + '%,0,0) scale(' + sc.toFixed(3) + ')';
+if (card._qpsHidden) { card._qpsHidden = false; card.style.display = ''; }
+card.style.willChange = 'transform';
+if (card._qpsSlot !== slot) {
+card._qpsSlot = slot;
+card.style.opacity = slot === 0 ? '1' : '0.55';
+card.style.pointerEvents = slot === 0 ? 'auto' : 'none';
+card.classList.toggle('is-center', slot === 0);
+card.setAttribute('aria-hidden', slot === 0 ? 'false' : 'true');
+if (slot !== 0 && card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
+}
+/* Solo translateX: movimiento puro de compositor, sin re-rasterizar */
+card.style.transform = 'translate3d(' + (off * 58) + '%,0,0)';
 }
 if (flowLastActive !== flowActive) {
 flowLastActive = flowActive;

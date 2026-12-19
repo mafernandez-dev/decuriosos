@@ -1784,3 +1784,16 @@ img.card-brand{background:transparent!important}
   58%{scale:.08 1}
   100%{scale:1 1}
 }
+
+/* ============ DATOS: MODO LIGERO (solo deslizamiento) ============ */
+@media (hover:none), (pointer:coarse){
+  /* Sin sombras en las caras: el borde ya separa la tarjeta del fondo */
+  body[data-page="datos"] .dato-face,
+  body[data-page="datos"] .datos-flow-stage .dato-card.is-center .dato-face{box-shadow:none}
+  /* Transición solo de transform: la opacidad ya no se anima */
+  .datos-flow-stage .dato-card{transition:transform .26s cubic-bezier(.22,.8,.28,1)}
+  .datos-flow-stage.is-dragging .dato-card{transition:none}
+  /* Fuera el velo radial del escenario: una capa menos que componer */
+  body[data-page="datos"] .datos-flow{isolation:auto}
+  body[data-page="datos"] .datos-flow::before{content:none}
+}
