@@ -742,7 +742,7 @@ if (off > n / 2) off -= n;
 else if (off < -n / 2) off += n;
 }
 var abs = Math.abs(off);
-var gone = abs >= 1.5;
+var gone = abs >= 1.5; /* ventana de 3: centro + 2 laterales */
 if (gone) {
 if (card._qpsGone) continue;
 card._qpsGone = true;
@@ -750,7 +750,10 @@ card.style.display = 'none';
 card.style.willChange = 'auto';
 card.style.pointerEvents = 'none';
 card.style.filter = 'none';
-if (card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
+if (card.classList.contains('flipped')) {
+card.classList.remove('flipped', 'is-turning');
+card.setAttribute('aria-expanded', 'false');
+}
 continue;
 }
 if (card._qpsGone) { card._qpsGone = false; card.style.display = ''; }
@@ -760,14 +763,21 @@ card.style.willChange = 'transform,opacity';
 card.style.zIndex = String(30 - Math.abs(slot));
 card.style.pointerEvents = 'auto';
 card.classList.toggle('is-center', center);
-card.setAttribute('aria-hidden', center ? 'false' : 'true');
-if (!center && card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
+card.setAttribute('aria-hidden', 'false');
+if (!center && card.classList.contains('flipped')) {
+card.classList.remove('flipped', 'is-turning');
+card.setAttribute('aria-expanded', 'false');
+}
 /* Opacas en reposo; solo la franja de entrada/salida (1.15→1.5) se funde */
 card.style.opacity = abs <= 1.15 ? '1' : String(Math.max(0, (1.5 - abs) / 0.35));
-/* "Al fondo": más pequeñas, recogidas detrás de la central y en sombra */
+/* "Al fondo": más pequeñas y recogidas detrás de la central */
 var sc = 1 - Math.min(abs, 1.5) * 0.12;
 card.style.transform = 'translate3d(' + (off * 46) + '%,0,0) scale(' + sc.toFixed(3) + ')';
-card.style.filter = center ? 'none' : 'brightness(' + (0.78 - Math.min(abs, 1.5) * 0.12).toFixed(2) + ') saturate(.85)';
+/* Sombra continua: protagonista a brillo pleno (abs<0.35); laterales en sombra
+   desde abs=1; sin saltos ni atenuación durante el arrastre */
+var d = Math.max(0, Math.min(1, (abs - 0.35) / 0.65));
+card.style.filter = d <= 0 ? 'none'
+: 'brightness(' + (1 - 0.34 * d).toFixed(3) + ') saturate(' + (1 - 0.15 * d).toFixed(3) + ')';
 }
 if (flowLastActive !== flowActive) {
 flowLastActive = flowActive;
@@ -780,7 +790,7 @@ if (dots.childElementCount !== n) {
 dots.innerHTML = cards.map(function (x, i) { return '<button type="button" class="dato-dot" data-i="' + i + '" aria-label="' + (i + 1) + '"></button>'; }).join('');
 }
 var ds = dots.children;
-for (var d = 0; d < ds.length; d++) ds[d].classList.toggle('active', d === flowActive);
+for (var d2 = 0; d2 < ds.length; d2++) ds[d2].classList.toggle('active', d2 === flowActive);
 }
 }
 if (count) { count.hidden = useDots; count.textContent = (flowActive + 1) + ' / ' + n; }
@@ -916,7 +926,8 @@ card.classList.remove('flipped');
 card.setAttribute('aria-expanded', 'false');
 card.style.zIndex = String(10 - abs);
 card.style.transform = 'translateX(' + (off * 58) + '%) scale(' + (1 - Math.min(abs, 2) * 0.12) + ')';
-card.style.opacity = abs > 1 ? '0' : (off === 0 ? '1' : '.45');
+card.style.opacity = abs > 1 ? '0' : '1';
+card.style.filter = (abs === 0 || abs > 1) ? 'none' : 'brightness(.72) saturate(.85)';
 card.style.pointerEvents = abs > 1 ? 'none' : 'auto';
 });
 dots.forEach(function (d, i) { d.classList.toggle('active', i === active); });
@@ -2922,40 +2933,6 @@ reset();
 }, { passive: true });
 }
 
-/* ---------- SCROLL DEL REVERSO: driver manual solo Android ---------- */
-function initBackScroll() {
-if (!(LITE && !isIOS())) return; /* iPhone y escritorio usan scroll nativo */
-var el = null, y0 = 0, top0 = 0, v = 0, lastY = 0, lastT = 0, raf = 0;
-function stop() { cancelAnimationFrame(raf); raf = 0; }
-document.addEventListener('touchstart', function (e) {
-if (e.touches.length !== 1) return;
-var t = e.target.closest ? e.target.closest('.dato-card.flipped .dato-back-body') : null;
-if (!t) { el = null; return; }
-stop(); el = t; y0 = e.touches[0].clientY; top0 = t.scrollTop; lastY = y0; lastT = performance.now(); v = 0;
-}, { passive: true });
-document.addEventListener('touchmove', function (e) {
-if (!el) return;
-e.preventDefault();
-var y = e.touches[0].clientY, now = performance.now(), dt = now - lastT;
-if (dt > 0) v = 0.8 * v + 0.2 * ((y - lastY) / dt);
-lastY = y; lastT = now;
-el.scrollTop = top0 - (y - y0);
-}, { passive: false });
-function end() {
-if (!el) return;
-var node = el; el = null;
-var vel = -v * 16;
-function step() {
-if (Math.abs(vel) < 0.5) return;
-node.scrollTop += vel; vel *= 0.94;
-raf = requestAnimationFrame(step);
-}
-raf = requestAnimationFrame(step);
-}
-document.addEventListener('touchend', end, { passive: true });
-document.addEventListener('touchcancel', end, { passive: true });
-}
-
 /* ---------- ARRANQUE ---------- */
 document.querySelectorAll('#reader, [id^="reader-"], .reader, [class*="reader-"]').forEach(function (n) {
 if (n.parentNode) n.parentNode.removeChild(n);
@@ -2990,7 +2967,6 @@ renderAll();
 bindEvents();
 mountShareFab();
 initPullToRefresh();
-initBackScroll();
 initLoadRescue();
 if (window.matchMedia) {
 var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
