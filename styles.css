@@ -1801,3 +1801,94 @@ img.card-brand{background:transparent!important}
 /* ============ SWIPE LIMPIO: SIN CLICK FANTASMA NI DOBLE BARRIDO ============ */
 .datos-flow-stage,.dato-deck,.scenario-deck{touch-action:pan-y}
 .datos-flow-stage .dato-card{transition:transform .26s cubic-bezier(.22,.8,.28,1),opacity .18s ease}
+
+/* ============ LOADER SIN FLASH NI SALTO ============ */
+@media (prefers-color-scheme: dark){
+  .site-loader{background:#0B0B0D}
+}
+/* Mientras el loader vive, BODY no anima ni scrollea:
+   un transform en body volvería "fixed" al loader y lo hace saltar */
+body.qps-loading,
+body.qps-loading.page-enter,
+body.qps-loading.page-leave{animation:none!important}
+body.qps-loading{overflow:hidden}
+
+/* ============ TARJETAS DE DATOS: IMAGEN COMPLETA + TÍTULO COMPACTO ============ */
+/* El frente pasa a fondo oscuro: la imagen se centra completa y las bandas
+   superior/inferior quedan como marco, no como recorte */
+.dato-front{background:#15131b}
+.dato-media img{object-fit:contain}
+/* Franja de texto más baja: ya no cubre la ilustración */
+.dato-front-overlay,
+body[data-page="datos"] .dato-front-overlay{
+  padding:34px 12px 12px;
+  background:linear-gradient(180deg,rgba(13,11,18,0) 0%,rgba(13,11,18,.65) 40%,rgba(13,11,18,.92) 100%);
+}
+/* Título pequeño, máx. 2 líneas, para que la imagen sea la protagonista */
+.dato-front .dato-title,
+body[data-page="datos"] .dato-front .dato-title{
+  font-size:13.5px;
+  line-height:1.3;
+  max-width:none;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  text-shadow:0 1px 6px rgba(0,0,0,.5);
+}
+/* Hint y badge proporcionales al título nuevo */
+.dato-hint{font-size:9px}
+body[data-page="datos"] .dato-hint{font-size:9px;padding:6px 9px}
+.dato-new-badge{font-size:9px;padding:3px 8px}
+
+/* ============ DATOS: TARJETA 2:3 SIN BANDAS LATERALES ============ */
+/* El letterbox residual se funde con el frente oscuro (marco, no hueco) */
+.dato-front .dato-media{background:#15131b}
+/* Escenario y tarjeta en proporción 2:3 exacta: el PNG llena el frente */
+body[data-page="datos"] .datos-flow-stage{height:470px}
+body[data-page="datos"] .datos-flow-stage .dato-card{width:310px;height:465px;margin-left:-155px}
+@media(max-width:767px){
+  body[data-page="datos"] .datos-flow-stage{height:clamp(400px,126vw,500px)}
+  body[data-page="datos"] .datos-flow-stage .dato-card{
+    width:min(80vw,320px);
+    height:min(120vw,480px);
+    margin-left:calc(min(80vw,320px) / -2);
+  }
+}
+
+/* ============ TARJETA DATO: SIN HUECOS, TÍTULO CENTRADO Y NÍTIDO ============ */
+/* Rellena las bandas del contain con un espejo difuminado de la propia ilustración */
+.dato-front .dato-media::before{
+content:"";
+position:absolute;inset:0;z-index:0;
+background:var(--dato-img, none) center/cover no-repeat;
+filter:blur(18px) saturate(1.15) brightness(.85);
+transform:scale(1.08);
+}
+.dato-front .dato-media > img{position:relative;z-index:1}
+/* Título centrado y un poco más grande */
+.dato-front-overlay,
+body[data-page="datos"] .dato-front-overlay{
+align-items:center;
+text-align:center;
+padding:30px 14px 14px;
+}
+.dato-front .dato-title,
+body[data-page="datos"] .dato-front .dato-title{
+font-size:15.5px;
+line-height:1.28;
+text-shadow:0 1px 2px rgba(0,0,0,.65);
+}
+.dato-hint{align-self:center}
+/* Nitidez global de la tarjeta */
+.dato-card{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* ============ DATOS: IMAGEN LLENA, SIN ORILLAS NEGRAS ============ */
+.dato-media img{object-fit:cover;object-position:center}
+.dato-front .dato-media::before{display:none}
+.dato-front{background:#15131b}
+
+/* ============ TÍTULO VISIBLE SOBRE LA IMAGEN ============ */
+.dato-front-overlay,
+body[data-page="datos"] .dato-front-overlay{z-index:3}

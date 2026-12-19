@@ -26,11 +26,6 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
 var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var LITE = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
 var $ = function (id) { return document.getElementById(id); };
-var lastSwipeEnd = 0;
-function markSwipe() { lastSwipeEnd = Date.now(); }
-document.addEventListener('click', function (e) {
-if (Date.now() - lastSwipeEnd < 400) { e.preventDefault(); e.stopPropagation(); }
-}, true);
 var normalize = function (v) { return (v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
 var esc = function (s) {
 return String(s).replace(/[&<>"']/g, function (c) {
@@ -579,6 +574,13 @@ function pickDato(d) {
 if (lang === 'en') return { titulo: d.titulo_en || d.titulo, texto: d.texto_en || d.texto, veredicto: d.veredicto_en || d.veredicto };
 return { titulo: d.titulo, texto: d.texto, veredicto: d.veredicto };
 }
+function syncDatoBackdrop(root){
+if (!root) return;
+root.querySelectorAll('.dato-media').forEach(function (m) {
+var im = m.querySelector('img');
+if (im && im.getAttribute('src')) m.style.setProperty('--dato-img', 'url("' + im.getAttribute('src') + '")');
+});
+}
 function datoCard(d) {
 var c = DATOS_CATS[d.cat] || { emoji: '🧪', es: d.cat, en: d.cat };
 var v = pickDato(d);
@@ -661,6 +663,7 @@ if (deck) initDeck(deck);
 m.className = 'datos-wrap';
 m.innerHTML = '<div class="datos-grid">' + picks.map(datoCard).join('') + '</div>' + cta;
 }
+syncDatoBackdrop(m);
 }
 if (datosMQ) {
 var onDatosMQ = function () {
@@ -675,9 +678,11 @@ if (box) box.querySelectorAll('.reveal:not(.in)').forEach(function (el) { el.cla
 if (datosMQ.addEventListener) datosMQ.addEventListener('change', onDatosMQ);
 else if (datosMQ.addListener) datosMQ.addListener(onDatosMQ);
 }
+
 /* ---------- Carrusel cover-flow de datos ---------- */
 var flowCat = 'all', flowActive = 0;
 var flowDrag = 0, flowLastActive = -1;
+var lastCarouselDragEnd = 0;
 var pillsResizeBound = false;
 function updatePillsScroll() {
 var row = $('datos-pills'); if (!row) return;
@@ -725,8 +730,7 @@ var cards = Array.prototype.slice.call(stage.children);
 var n = cards.length;
 if (!n) return;
 if (flowActive >= n) flowActive = 0;
-var circular = n >= 4;
-var depth = circular ? Math.max(1, Math.min(2, Math.floor((n - 2) / 2))) : Math.min(2, n - 1);
+var circular = n >= 3;
 for (var i = 0; i < n; i++) {
 var card = cards[i];
 var off = i - flowActive - flowDrag;
@@ -735,33 +739,30 @@ if (off > n / 2) off -= n;
 else if (off < -n / 2) off += n;
 }
 var abs = Math.abs(off);
-var slot = Math.round(off);
-var hidden = Math.abs(slot) > depth;
-if (hidden) {
-if (card._qpsHidden) continue;
-card._qpsHidden = true;
-card._qpsSlot = null;
+var gone = abs >= 1.5; /* fuera de la ventana de 3: ni se pinta */
+if (gone) {
+if (card._qpsGone) continue;
+card._qpsGone = true;
 card.style.display = 'none';
 card.style.willChange = 'auto';
-card.setAttribute('aria-hidden', 'true');
+card.style.pointerEvents = 'none';
 if (card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
 continue;
 }
-if (card._qpsHidden) { card._qpsHidden = false; card.style.display = ''; }
-card.style.willChange = 'transform,opacity';
+if (card._qpsGone) { card._qpsGone = false; card.style.display = ''; }
 var center = abs < 0.02;
-if (card._qpsSlot !== slot) {
-card._qpsSlot = slot;
+var slot = Math.round(off);
+card.style.willChange = 'transform,opacity';
 card.style.zIndex = String(30 - Math.abs(slot));
-card.style.pointerEvents = slot === 0 ? 'auto' : 'none';
+card.style.pointerEvents = 'auto';
 card.classList.toggle('is-center', center);
-card.setAttribute('aria-hidden', slot === 0 ? 'false' : 'true');
+card.setAttribute('aria-hidden', center ? 'false' : 'true');
 if (!center && card.classList.contains('flipped')) { card.classList.remove('flipped'); card.setAttribute('aria-expanded', 'false'); }
-}
-/* Profundidad barata: alfa y escala graduados, sin blur ni 3D */
-card.style.opacity = center ? '1' : String(Math.max(0.14, 0.52 - abs * 0.19));
-var sc = abs < 1 ? (1.04 - 0.14 * abs) : Math.max(0.72, 0.90 - 0.09 * (abs - 1));
-card.style.transform = 'translate3d(' + (off * 62) + '%,0,0) scale(' + sc.toFixed(3) + ')';
+/* Opacidad: centro 1 → lateral .45 → se funde a 0 entre 1 y 1.5 (entrada/salida suave) */
+var op = abs <= 1 ? (1 - 0.55 * abs) : Math.max(0, 0.45 * (1.5 - abs) / 0.5);
+card.style.opacity = center ? '1' : String(op);
+/* Sin escala: solo traslado horizontal */
+card.style.transform = 'translate3d(' + (off * 58) + '%,0,0)';
 }
 if (flowLastActive !== flowActive) {
 flowLastActive = flowActive;
@@ -793,28 +794,29 @@ var d = e.target.closest('.dato-dot');
 if (d) go(parseInt(d.getAttribute('data-i'), 10));
 });
 stage.addEventListener('click', function (e) {
+if (Date.now() - lastCarouselDragEnd < 250) return; /* click fantasma del gesto */
 var card = e.target.closest('.dato-card'); if (!card) return;
-if (card.classList.contains('is-center')) return; /* el handler global la voltea */
-e.stopPropagation();
 var idx = Array.prototype.indexOf.call(stage.children, card);
+if (idx === flowActive) return; /* ya centrada: el handler global la voltea */
+e.stopPropagation();
 if (idx !== -1) go(idx);
 });
-/* Arrastre vivo: el carrusel sigue al dedo y decide por distancia o velocidad */
 var x0 = null, y0 = null, dragging = false, cardW = 260, v = 0, lastX = 0, lastT = 0;
 stage.addEventListener('touchstart', function (e) {
 if (e.touches.length !== 1) return;
+/* Reseteo de seguridad: ningún gesto anterior puede quedar colgado */
+flowDrag = 0; stage.classList.remove('is-dragging'); window.__qpsFxPaused = false;
 x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
 lastX = x0; lastT = performance.now(); v = 0; dragging = false;
 var c = stage.querySelector('.dato-card');
 cardW = (c ? c.getBoundingClientRect().width : 0) || 260;
-window.__qpsFxPaused = true; /* congela chispas/auroras durante el gesto */
 }, { passive: true });
 stage.addEventListener('touchmove', function (e) {
 if (x0 === null) return;
 var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
 if (!dragging) {
-if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) { dragging = true; stage.classList.add('is-dragging'); }
-else if (Math.abs(dy) > Math.abs(dx)) { x0 = null; window.__qpsFxPaused = false; return; }
+if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) { dragging = true; stage.classList.add('is-dragging'); window.__qpsFxPaused = true; }
+else if (Math.abs(dy) > Math.abs(dx)) { x0 = null; return; }
 else return;
 }
 e.preventDefault();
@@ -830,19 +832,22 @@ var dx = (e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clie
 x0 = null;
 window.__qpsFxPaused = false;
 stage.classList.remove('is-dragging');
-if (!dragging) return;
-dragging = false;
-markSwipe();
 var len = flowList().length;
 var flick = v < -0.3 ? 1 : (v > 0.3 ? -1 : 0);
 var target = flowActive;
+if (dragging) {
 if (flick) target = flowActive + flick;
 else if (flowDrag > 0.3 || dx < -40) target = flowActive + 1;
 else if (flowDrag < -0.3 || dx > 40) target = flowActive - 1;
+lastCarouselDragEnd = Date.now();
+}
+var navigated = (target !== flowActive);
+dragging = false;
 flowDrag = 0;
+v = 0;
 flowActive = ((target % len) + len) % len;
 flowLastActive = -1;
-paintFlow(); /* al quitar .is-dragging, la transición asienta el gesto */
+paintFlow();
 }
 stage.addEventListener('touchend', endDrag, { passive: true });
 stage.addEventListener('touchcancel', endDrag, { passive: true });
@@ -922,8 +927,10 @@ deck.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; },
 deck.addEventListener('touchend', function (e) {
 if (x0 === null) return;
 var dx = e.changedTouches[0].clientX - x0;
-if (Math.abs(dx) > 40) { go(active + (dx < 0 ? 1 : -1)); markSwipe(); }
 x0 = null;
+if (Math.abs(dx) <= 40) return;
+var next = (active + (dx < 0 ? 1 : -1) + cards.length) % cards.length;
+if (next !== active) { go(next); lastCarouselDragEnd = Date.now(); }
 }, { passive: true });
 paint();
 }
@@ -2458,6 +2465,7 @@ document.addEventListener('click', function (e) {
 var card = e.target.closest('.dato-card');
 if (!card) return;
 if (e.target.closest('a')) return;
+if (Date.now() - lastCarouselDragEnd < 250) return;
 var deck = card.closest('.dato-deck');
 if (deck) {
 if (!card.classList.contains('is-center')) {
@@ -2500,9 +2508,12 @@ document.addEventListener('touchend', function (e) {
 if (scenTouch === null) return;
 var dx = e.changedTouches[0].clientX - scenTouch;
 scenTouch = null;
-if (!e.target.closest('.scenario-deck') || Math.abs(dx) <= 40) return;
+var deckEl = e.target.closest ? e.target.closest('.scenario-deck') : null;
+if (!deckEl || Math.abs(dx) <= 40) return;
 var n = scenarioVisible().length;
-if (n) { scenActive = (scenActive + (dx < 0 ? 1 : -1) + n) % n; paintScenarioDeck(); markSwipe(); }
+if (!n) return;
+var next = (scenActive + (dx < 0 ? 1 : -1) + n) % n;
+if (next !== scenActive) { scenActive = next; paintScenarioDeck(); lastCarouselDragEnd = Date.now(); }
 }, { passive: true });
 document.querySelectorAll('.app-tab[data-appview]').forEach(function (b) {
 b.addEventListener('click', function () {
@@ -2647,6 +2658,7 @@ el.innerHTML = '<div class="site-loader-inner">' +
 '<img class="site-loader-logo" src="' + logoSrcLoader + '" alt="">' +
 '<div class="site-loader-dots"><span></span><span></span><span></span></div></div>';
 document.body.insertBefore(el, document.body.firstChild);
+BODY.classList.add('qps-loading');
 var t0 = performance.now(), done = false;
 function finish() {
 if (done) return; done = true;
@@ -2654,6 +2666,7 @@ maintGate.then(function () {
 var wait = Math.max(0, 650 - (performance.now() - t0));
 setTimeout(function () {
 el.classList.add('is-done');
+BODY.classList.remove('qps-loading');
 setTimeout(function () { el.remove(); }, 500);
 }, wait);
 });
@@ -2665,7 +2678,7 @@ setTimeout(finish, 2600);
 /* ---------- TRANSICIÓN DE SALIDA (respaldo sin View Transitions) ---------- */
 function initPageFade() {
 if (reduced || CFG.features.pageFade === false) return;
-BODY.classList.add('page-enter');
+if (!BODY.classList.contains('qps-loading')) BODY.classList.add('page-enter');
 requestAnimationFrame(function () {
 requestAnimationFrame(function () { BODY.classList.remove('page-enter'); });
 });
