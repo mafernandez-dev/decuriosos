@@ -623,7 +623,7 @@ var APP_HASH_VIEW = {
 };
 var HOME_VIEW_HASH = { inicio: '#escenarios', datos: '#comunidad', buzon: '#buzon', unete: '#suscripcion' };
 function initialAppView() {
-if (isHome) return APP_HASH_VIEW[location.hash] || 'inicio';
+if (isHome) return 'inicio'; /* el hash persistido no decide la vista al recargar */
 if (isDatos) return 'datos';
 return 'inicio';
 }
@@ -723,6 +723,7 @@ var stage = $('datos-flow-stage'); if (!stage) return;
 var list = flowList();
 if (flowActive >= list.length) flowActive = 0;
 stage.innerHTML = list.map(datoCard).join('');
+syncDatoBackdrop(stage);
 flowLastActive = -1; /* fuerza sincronizar dots/contador tras reconstruir */
 paintFlow();
 }
@@ -811,7 +812,7 @@ if (e.target.closest && e.target.closest('.dato-back-body')) { x0 = null; y0 = n
 flowDrag = 0; stage.classList.remove('is-dragging'); window.__qpsFxPaused = false;
 x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
 lastX = x0; lastT = performance.now(); v = 0; dragging = false;
-var c = stage.querySelector('.dato-card');
+var c = stage.querySelector('.dato-card.is-center') || stage.querySelector('.dato-card');
 cardW = (c ? c.getBoundingClientRect().width : 0) || 260;
 }, { passive: true });
 stage.addEventListener('touchmove', function (e) {
@@ -844,7 +845,6 @@ else if (flowDrag > 0.3 || dx < -40) target = flowActive + 1;
 else if (flowDrag < -0.3 || dx > 40) target = flowActive - 1;
 lastCarouselDragEnd = Date.now();
 }
-var navigated = (target !== flowActive);
 dragging = false;
 flowDrag = 0;
 v = 0;
@@ -2908,6 +2908,41 @@ return;
 reset();
 }, { passive: true });
 }
+
+/* ---------- SCROLL DEL REVERSO: driver manual solo Android ---------- */
+function initBackScroll() {
+if (!(LITE && !isIOS())) return; /* iPhone y escritorio usan scroll nativo */
+var el = null, y0 = 0, top0 = 0, v = 0, lastY = 0, lastT = 0, raf = 0;
+function stop() { cancelAnimationFrame(raf); raf = 0; }
+document.addEventListener('touchstart', function (e) {
+if (e.touches.length !== 1) return;
+var t = e.target.closest ? e.target.closest('.dato-card.flipped .dato-back-body') : null;
+if (!t) { el = null; return; }
+stop(); el = t; y0 = e.touches[0].clientY; top0 = t.scrollTop; lastY = y0; lastT = performance.now(); v = 0;
+}, { passive: true });
+document.addEventListener('touchmove', function (e) {
+if (!el) return;
+e.preventDefault();
+var y = e.touches[0].clientY, now = performance.now(), dt = now - lastT;
+if (dt > 0) v = 0.8 * v + 0.2 * ((y - lastY) / dt);
+lastY = y; lastT = now;
+el.scrollTop = top0 - (y - y0);
+}, { passive: false });
+function end() {
+if (!el) return;
+var node = el; el = null;
+var vel = -v * 16;
+function step() {
+if (Math.abs(vel) < 0.5) return;
+node.scrollTop += vel; vel *= 0.94;
+raf = requestAnimationFrame(step);
+}
+raf = requestAnimationFrame(step);
+}
+document.addEventListener('touchend', end, { passive: true });
+document.addEventListener('touchcancel', end, { passive: true });
+}
+
 /* ---------- ARRANQUE ---------- */
 document.querySelectorAll('#reader, [id^="reader-"], .reader, [class*="reader-"]').forEach(function (n) {
 if (n.parentNode) n.parentNode.removeChild(n);
@@ -2942,6 +2977,7 @@ renderAll();
 bindEvents();
 mountShareFab();
 initPullToRefresh();
+initBackScroll();
 initLoadRescue();
 if (window.matchMedia) {
 var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -2950,8 +2986,9 @@ if (mqDark.addEventListener) mqDark.addEventListener('change', onScheme);
 else if (mqDark.addListener) mqDark.addListener(onScheme);
 }
 if (isMobileApp()) {
+if (isHome && location.hash) history.replaceState(null, '', location.pathname + location.search);
 var v0 = initialAppView();
-if (isHome) setAppView(v0, APP_HASH_VIEW[location.hash] ? location.hash : undefined);
+if (isHome) setAppView(v0);
 else BODY.setAttribute('data-appview', v0);
 }
 /* El enlace de salto solo vive con foco de teclado: nunca al cargar */

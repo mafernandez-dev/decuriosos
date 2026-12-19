@@ -1929,3 +1929,36 @@ body[data-page="article"] .post-cover-wrap{border-color:rgba(255,255,255,.14)}
 body[data-page="article"] .post-body .fact-box{background:linear-gradient(120deg,rgba(32,26,51,.92),rgba(21,78,95,.5))}
 body[data-page="article"] .post-body .verdict-box{background:linear-gradient(120deg,rgba(42,33,64,.92),rgba(131,24,67,.45))}
 }
+
+/* ============ TÁCTIL: VOLTEO 2D (Android incluido) + SCROLL DEL REVERSO ============ */
+@media (hover:none), (pointer:coarse){
+  .dato-card{perspective:none!important}
+  .dato-card .dato-flip,
+  .dato-card.flipped .dato-flip{
+    transform:none!important;-webkit-transform:none!important;
+    transform-style:flat!important;-webkit-transform-style:flat!important;
+    transition:none!important;
+  }
+  .dato-card .dato-face{
+    transform:none!important;-webkit-transform:none!important;
+    backface-visibility:visible!important;-webkit-backface-visibility:visible!important;
+    transition:opacity .18s ease,visibility .18s ease;
+  }
+  .dato-card .dato-front{opacity:1;visibility:visible;z-index:1}
+  .dato-card .dato-back{opacity:0;visibility:hidden;z-index:2}
+  .dato-card.flipped .dato-front{opacity:0;visibility:hidden}
+  .dato-card.flipped .dato-back{opacity:1;visibility:visible}
+  .dato-card.is-turning .dato-flip{animation:dato-squeeze .38s cubic-bezier(.2,.7,.3,1)}
+  /* Caja de scroll acotada y con gesto propio */
+  .dato-back-body{
+    position:absolute;inset:0;height:auto;max-height:none;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;touch-action:pan-y;
+  }
+}
+@keyframes dato-squeeze{
+  0%{scale:1 1}
+  45%{scale:.06 1}
+  55%{scale:.06 1}
+  100%{scale:1 1}
+}
