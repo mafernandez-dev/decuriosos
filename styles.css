@@ -1962,3 +1962,32 @@ body[data-page="article"] .post-body .verdict-box{background:linear-gradient(120
   55%{scale:.06 1}
   100%{scale:1 1}
 }
+
+/* ============ DATOS: REVERSO Y CARAS EN MODO OSCURO ============ */
+@media (prefers-color-scheme: dark){
+  .dato-face{background:#17171F;border-color:rgba(255,255,255,.14)}
+  .dato-front{background:#0F0F14}
+  .dato-back{background:linear-gradient(160deg,#1E1E28 0%,#17171F 70%)}
+  .dato-back .dato-title{color:#F4F4F6}
+  .dato-text{color:#C9C9D2}
+  .dato-cat{color:#9A9AA6}
+  .dato-verdict{color:#C9C9D2;border-top-color:rgba(255,255,255,.16)}
+  .dato-verdict strong{color:#A78BFA}
+  .dato-hint-back{color:#9A9AA6}
+  .dato-tags .tag{background:#0F0F14;border-color:rgba(255,255,255,.16);color:#E4E4E7}
+  .dato-sources{border-top-color:rgba(255,255,255,.16)}
+  .dato-sources-label{color:#9A9AA6}
+  .dato-sources a{color:#A78BFA}
+  .dato-sources-more{color:#9A9AA6}
+  .dato-deck-count{background:#17171F;border-color:rgba(255,255,255,.14);color:#9A9AA6}
+  .dato-dot{background:rgba(255,255,255,.22)}
+  .dato-dot.active{background:#8B5CF6}
+  body[data-page="datos"] .dato-face{background:#17171F;border-color:rgba(255,255,255,.14)}
+  body[data-page="datos"] .dato-back{background:linear-gradient(155deg,#1E1E28 0%,#17171F 100%)}
+  body[data-page="datos"] .dato-back .dato-title{color:#F4F4F6}
+  body[data-page="datos"] .dato-text{color:#C9C9D2}
+  body[data-page="datos"] .dato-verdict{color:#C9C9D2}
+  body[data-page="datos"] .dato-cat{background:#201A33;border-color:rgba(139,92,246,.3);color:#C4B5FD}
+  body[data-page="datos"] .dato-hint-back{color:#9A9AA6}
+  body[data-page="datos"] .dato-deck-btn{background:#17171F;border-color:rgba(255,255,255,.14);color:#C9C9D2}
+}

@@ -2085,16 +2085,27 @@ glueAppTabbar();
 }
 function glueAppTabbar() {
 var bar = $('app-tabbar');
-if (!bar || !window.visualViewport) return;
+if (!bar) return;
 var vv = window.visualViewport;
-var apply = function () {
-var offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-bar.style.bottom = offset + 'px';
+var raf = 0;
+function keyboardOpen() {
+var el = document.activeElement;
+if (!el) return false;
+var tag = el.tagName;
+return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable === true;
+}
+function apply() {
+raf = 0;
+var offset = 0;
+if (vv && keyboardOpen()) offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+bar.style.bottom = offset ? offset + 'px' : '';
 bar.style.setProperty('--glue', offset + 'px');
-};
-vv.addEventListener('resize', apply);
-vv.addEventListener('scroll', apply);
-window.addEventListener('resize', apply);
+}
+function schedule() { if (!raf) raf = requestAnimationFrame(apply); }
+if (vv) { vv.addEventListener('resize', schedule); vv.addEventListener('scroll', schedule); }
+window.addEventListener('resize', schedule);
+document.addEventListener('focusin', schedule);
+document.addEventListener('focusout', function () { setTimeout(schedule, 80); });
 apply();
 }
 function initTabbarAutoHide() {
