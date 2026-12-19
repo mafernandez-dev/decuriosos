@@ -34,7 +34,22 @@ window.QPS_CONFIG = {
       blue: '#2563EB', red: '#DC2626',
       footer: '#0B0B0D', footerLine: '#27272A',
       darkSurface: '#18181B', darkLine: '#3F3F46', darkText: '#D4D4D8', darkMuted: '#A1A1AA'
-    }
+    },
+colorsDark: {
+bg:'#0F0F14', surface:'#17171F', surface2:'#1E1E28',
+ink:'#F4F4F6', ink2:'#C9C9D2', muted:'#9A9AA6', faint:'#8A8A96',
+line:'#2A2A35', lineSoft:'#34344A',
+violet:'#8B5CF6', violetDeep:'#A78BFA', violetSoft:'#2A2140',
+violetFaint:'#201A33', violetMid:'#A78BFA', violetPale:'#C4B5FD',
+cyan:'#22D3EE', cyanBright:'#67E8F9', cyanPale:'#155E75',
+magenta:'#F472B6', magentaBright:'#F9A8D4', magentaPale:'#831843',
+amber:'#FBBF24', amberBright:'#FDE68A', amberPale:'#92400E',
+green:'#4ADE80', greenBright:'#BBF7D0', greenPale:'#166534',
+blue:'#60A5FA', red:'#F87171',
+footer:'#0B0B0D', footerLine:'#27272A',
+darkSurface:'#1E1E28', darkLine:'#34344A', darkText:'#E4E4E7', darkMuted:'#A1A1AA',
+overlay:'rgba(0,0,0,.66)'
+}
   },
   features: { ads: true, newsletter: true, questionBox: true, languageToggle: true, parallax: true, grain: true, sparks: true, loader: true, pageFade: true, haptics: true },
   behavior: { toastMs: 3600, revealThreshold: 0.12, queuePreview: 3, questionMax: 140, questionLimit: 1, questionWindowDays: 7, voteMark: 'tint', newBadgeDays: 7, newBadgeMax: 3 },

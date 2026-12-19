@@ -262,7 +262,9 @@ var n = parseInt(h, 16);
 return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + ((n & 255) & 255) + ',' + a + ')';
 }
 function applyTheme() {
-var c = CFG.theme.colors, r = document.documentElement.style;
+var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+var c = (dark && CFG.theme.colorsDark) ? CFG.theme.colorsDark : CFG.theme.colors;
+var r = document.documentElement.style;
 var map = { bg:'--bg', surface:'--surface', surface2:'--surface-2', ink:'--ink', ink2:'--ink-2', muted:'--muted', faint:'--faint',
 line:'--line', lineSoft:'--line-soft', violet:'--violet', violetDeep:'--violet-deep', violetSoft:'--violet-soft',
 violetFaint:'--violet-faint', violetMid:'--violet-mid', violetPale:'--violet-pale', cyan:'--cyan', cyanBright:'--cyan-bright',
@@ -804,6 +806,7 @@ if (idx !== -1) go(idx);
 var x0 = null, y0 = null, dragging = false, cardW = 260, v = 0, lastX = 0, lastT = 0;
 stage.addEventListener('touchstart', function (e) {
 if (e.touches.length !== 1) return;
+if (e.target.closest && e.target.closest('.dato-back-body')) { x0 = null; y0 = null; return; }
 /* Reseteo de seguridad: ningún gesto anterior puede quedar colgado */
 flowDrag = 0; stage.classList.remove('is-dragging'); window.__qpsFxPaused = false;
 x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
@@ -2875,6 +2878,7 @@ if (window.scrollY > 4) return;
 if (BODY.classList.contains('locked')) return;
 if (document.querySelector('.maint-overlay')) return;
 if (e.target.closest && e.target.closest('.app-sheet, .consent, .maint-overlay')) return;
+if (e.target.closest && e.target.closest('.dato-back-body')) return;
 if (e.touches.length !== 1) return;
 startY = e.touches[0].clientY; startX = e.touches[0].clientX;
 }, { passive: true });
@@ -2941,7 +2945,7 @@ initPullToRefresh();
 initLoadRescue();
 if (window.matchMedia) {
 var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
-var onScheme = function () { syncStatusBar(); };
+var onScheme = function () { applyTheme(); };
 if (mqDark.addEventListener) mqDark.addEventListener('change', onScheme);
 else if (mqDark.addListener) mqDark.addListener(onScheme);
 }
