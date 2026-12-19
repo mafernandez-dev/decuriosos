@@ -1638,7 +1638,7 @@ body[data-page="article"] #article-body .verdict-box p:not(:first-child){font-si
 @supports (-webkit-touch-callout: none){
   @media(max-width:767px){
     .dato-card{perspective:none}
-    .dato-card .dato-flip{transform:none!important;-webkit-transform:none!important;transform-style:flat;-webkit-transform-style:flat;transition:none!important}
+    .dato-card .dato-flip,.dato-card.flipped .dato-flip{transform:none;-webkit-transform:none;transform-style:flat;-webkit-transform-style:flat;transition:none}
     .dato-card .dato-face{transform:none!important;-webkit-transform:none!important;backface-visibility:visible;-webkit-backface-visibility:visible;transition:opacity .18s ease,visibility .18s ease}
     .dato-card .dato-front{opacity:1;visibility:visible}
     .dato-card .dato-back{opacity:0;visibility:hidden}
@@ -1670,13 +1670,19 @@ body[data-page="datos"] .datos-flow-stage{perspective:none!important}
 /* iPhone/iPad: alterna caras en 2D para que Safari no pierda el reverso */
 @supports (-webkit-touch-callout: none){
   .dato-card{perspective:none!important}
-  .dato-card .dato-flip{
-    transform:none!important;
-    -webkit-transform:none!important;
-    transform-style:flat!important;
-    -webkit-transform-style:flat!important;
-    transition:none!important;
-  }
+  .dato-card .dato-flip,
+.dato-card.flipped .dato-flip{
+transform:none;-webkit-transform:none;
+transform-style:flat;-webkit-transform-style:flat;
+transition:none;
+}
+.dato-card.is-turning .dato-flip{animation:dato-squeeze .38s cubic-bezier(.2,.7,.3,1)}
+@keyframes dato-squeeze{
+0%{transform:scaleX(1)}
+45%{transform:scaleX(.06)}
+55%{transform:scaleX(.06)}
+100%{transform:scaleX(1)}
+}
   .dato-card .dato-face{
     transform:none!important;
     -webkit-transform:none!important;
@@ -1723,4 +1729,19 @@ body[data-page="datos"] .datos-flow-stage{perspective:none!important}
   .dato-deck .dato-card,.scenario-deck .scenario-card,.datos-flow-stage .dato-card{
     transition:transform .28s cubic-bezier(.22,.8,.28,1),opacity .2s ease;
   }
+}
+
+/* ============ iOS: LOGOS SIN CAJA BLANCA ============ */
+:root{color-scheme:light}
+.logo-img,.app-brandbar-logo,.site-loader-logo,.sticker-art,.rank-art,.datos-banner img,.maint-art{
+background:transparent!important;
+}
+@supports (-webkit-touch-callout: none){
+/* El drop-shadow sobre PNG con alfa es el que pinta la caja blanca en WebKit */
+.sticker-art,.rank-art,.datos-banner img,.logo-img,.app-brandbar-logo,.site-loader-logo{filter:none}
+}
+@media (prefers-color-scheme: dark){
+.logo-img,.app-brandbar-logo,.site-loader-logo,.sticker-art,.rank-art,.datos-banner img{background:transparent!important}
+.dato-face{background:#fff}
+.dato-front{background:#15131b}
 }

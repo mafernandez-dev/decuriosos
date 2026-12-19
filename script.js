@@ -2263,6 +2263,13 @@ var st = $('newsletter-status'); if (st) { st.textContent = ''; st.classList.rem
 initReveals(booted);
 booted = true;
 }
+
+function turnAnim(card){
+if (!card) return;
+card.classList.remove('is-turning');
+void card.offsetWidth;
+card.classList.add('is-turning');
+}
 /* ---------- EVENTOS ---------- */
 function bindEvents() {
 var header = $('site-header');
@@ -2441,6 +2448,7 @@ return;
 }
 haptic(14);
 card.classList.toggle('flipped');
+turnAnim(card);
 card.setAttribute('aria-expanded', String(card.classList.contains('flipped')));
 track('dato_flip', { dato_id: card.getAttribute('data-dato'), flipped: card.classList.contains('flipped') });
 });
@@ -2452,6 +2460,7 @@ if (card.closest('.dato-deck') && !card.classList.contains('is-center')) return;
 if (card.closest('.datos-flow-stage') && !card.classList.contains('is-center')) return;
 e.preventDefault();
 card.classList.toggle('flipped');
+turnAnim(card);
 card.setAttribute('aria-expanded', String(card.classList.contains('flipped')));
 track('dato_flip', { dato_id: card.getAttribute('data-dato'), flipped: card.classList.contains('flipped') });
 });
