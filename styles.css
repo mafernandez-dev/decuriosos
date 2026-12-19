@@ -1797,3 +1797,7 @@ img.card-brand{background:transparent!important}
   body[data-page="datos"] .datos-flow{isolation:auto}
   body[data-page="datos"] .datos-flow::before{content:none}
 }
+
+/* ============ SWIPE LIMPIO: SIN CLICK FANTASMA NI DOBLE BARRIDO ============ */
+.datos-flow-stage,.dato-deck,.scenario-deck{touch-action:pan-y}
+.datos-flow-stage .dato-card{transition:transform .26s cubic-bezier(.22,.8,.28,1),opacity .18s ease}

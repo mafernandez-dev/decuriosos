@@ -26,6 +26,11 @@ var LEGAL_PAGE = isLegal ? legalPage() : '';
 var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var LITE = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
 var $ = function (id) { return document.getElementById(id); };
+var lastSwipeEnd = 0;
+function markSwipe() { lastSwipeEnd = Date.now(); }
+document.addEventListener('click', function (e) {
+if (Date.now() - lastSwipeEnd < 400) { e.preventDefault(); e.stopPropagation(); }
+}, true);
 var normalize = function (v) { return (v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
 var esc = function (s) {
 return String(s).replace(/[&<>"']/g, function (c) {
@@ -808,7 +813,7 @@ stage.addEventListener('touchmove', function (e) {
 if (x0 === null) return;
 var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
 if (!dragging) {
-if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { dragging = true; stage.classList.add('is-dragging'); }
+if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) { dragging = true; stage.classList.add('is-dragging'); }
 else if (Math.abs(dy) > Math.abs(dx)) { x0 = null; window.__qpsFxPaused = false; return; }
 else return;
 }
@@ -825,14 +830,15 @@ var dx = (e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clie
 x0 = null;
 window.__qpsFxPaused = false;
 stage.classList.remove('is-dragging');
-if (!dragging) { dragging = false; return; }
+if (!dragging) return;
 dragging = false;
+markSwipe();
 var len = flowList().length;
-var flick = v < -0.35 ? 1 : (v > 0.35 ? -1 : 0);
+var flick = v < -0.3 ? 1 : (v > 0.3 ? -1 : 0);
 var target = flowActive;
 if (flick) target = flowActive + flick;
-else if (flowDrag > 0.35 || dx < -48) target = flowActive + 1;
-else if (flowDrag < -0.35 || dx > 48) target = flowActive - 1;
+else if (flowDrag > 0.3 || dx < -40) target = flowActive + 1;
+else if (flowDrag < -0.3 || dx > 40) target = flowActive - 1;
 flowDrag = 0;
 flowActive = ((target % len) + len) % len;
 flowLastActive = -1;
@@ -916,7 +922,7 @@ deck.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; },
 deck.addEventListener('touchend', function (e) {
 if (x0 === null) return;
 var dx = e.changedTouches[0].clientX - x0;
-if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
+if (Math.abs(dx) > 40) { go(active + (dx < 0 ? 1 : -1)); markSwipe(); }
 x0 = null;
 }, { passive: true });
 paint();
@@ -2496,7 +2502,7 @@ var dx = e.changedTouches[0].clientX - scenTouch;
 scenTouch = null;
 if (!e.target.closest('.scenario-deck') || Math.abs(dx) <= 40) return;
 var n = scenarioVisible().length;
-if (n) { scenActive = (scenActive + (dx < 0 ? 1 : -1) + n) % n; paintScenarioDeck(); }
+if (n) { scenActive = (scenActive + (dx < 0 ? 1 : -1) + n) % n; paintScenarioDeck(); markSwipe(); }
 }, { passive: true });
 document.querySelectorAll('.app-tab[data-appview]').forEach(function (b) {
 b.addEventListener('click', function () {
