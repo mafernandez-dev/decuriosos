@@ -1235,6 +1235,16 @@
   }
   function bypassQA() { return params.get("qa") === "1"; }
 
+
+  /* Retira la pantalla de carga LoFi tras el primer render. La capa
+     también se va sola por CSS a los 5s si algo falla. */
+  function retirarCarga() {
+    var capa = document.getElementById("carga-lofi");
+    if (!capa) return;
+    capa.classList.add("saliendo");
+    setTimeout(function () { capa.remove(); }, 400);
+  }
+
   function renderizar(esNavegacion) {
     cerrarHojaSinFoco();
     estado.ruta = rutaActual();
@@ -1262,6 +1272,7 @@
 
     enlazarBuscador();
     observarRevelado();
+    retirarCarga();
     actualizarReproductor();
 
     if (esNavegacion) {
