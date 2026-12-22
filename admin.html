@@ -7,20 +7,19 @@
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#fbf3e4" />
 <title>Administrar artículos — DeCuriosos</title>
-<link rel="stylesheet" href="styles.css" />
-<link rel="stylesheet" href="admin.css" />
-<link rel="stylesheet" href="admin-ui.css" />
+<link rel="stylesheet" href="styles.css?v=20261222-sin-i18n" />
+<link rel="stylesheet" href="admin.css?v=20261222-sin-i18n" />
+<link rel="stylesheet" href="admin-ui.css?v=20261222-sin-i18n" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" />
-<link rel="stylesheet" href="admin-lofi.css" />
+<link rel="stylesheet" href="admin-lofi.css?v=20261222-sin-i18n" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
+<script src="config.js?v=20261222-sin-i18n"></script>
 <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script src="admin.js" defer></script>
-<script src="admin-ui.js" defer></script>
-<script src="admin-translate.js" defer></script>
-<script src="admin-seo.js" defer></script>
+<script src="admin.js?v=20261222-sin-i18n" defer></script>
+<script src="admin-ui.js?v=20261222-sin-i18n" defer></script>
+<script src="admin-seo.js?v=20261222-sin-i18n" defer></script>
 </head>
 <body class="admin-page">
 <div class="admin-shell">
@@ -163,13 +162,9 @@
 
           <form id="category-form" class="admin-form admin-cat-form">
             <div class="admin-form-field">
-              <label for="cat-label-es">Nombre (ES)</label>
+              <label for="cat-label-es">Nombre</label>
               <input id="cat-label-es" type="text" placeholder="Ej: Cocina" required />
               <p id="cat-slug-preview" class="admin-muted"></p>
-            </div>
-            <div class="admin-form-field">
-              <label for="cat-label-en">Name (EN)</label>
-              <input id="cat-label-en" type="text" placeholder="Ej: Cooking" required />
             </div>
             <div class="admin-form-field">
               <label for="cat-color">Color</label>
@@ -212,8 +207,7 @@
                 <label for="article-category">Categoría</label>
                 <select id="article-category"></select>
                 <div id="quickcat-box" class="admin-quickcat" hidden>
-                  <input id="quickcat-es" type="text" placeholder="Nombre en español (ej: Cocina)" />
-                  <input id="quickcat-en" type="text" placeholder="Name in English (ej: Cooking)" />
+                  <input id="quickcat-es" type="text" placeholder="Nombre (ej: Cocina)" />
                   <div class="admin-quickcat-row">
                     <input id="quickcat-color" type="color" value="#6D28D9" aria-label="Color de la categoría" />
                     <button type="button" id="quickcat-create" class="admin-button admin-button-primary"><i data-lucide="plus" class="lucide-icon"></i><span>Crear y usar</span></button>
@@ -247,7 +241,7 @@
             </div>
 
             <div class="admin-language-section">
-              <h3 class="admin-eyebrow">Español</h3>
+              <h3 class="admin-eyebrow">Contenido</h3>
               <div class="admin-form-field"><label for="title-es">Título</label><input id="title-es" type="text" /></div>
               <div class="admin-form-field"><label for="excerpt-es">Resumen de tarjeta</label><textarea id="excerpt-es" rows="2"></textarea></div>
               <div class="admin-form-field"><label for="hook-es">Gancho del artículo</label><textarea id="hook-es" rows="2"></textarea></div>
@@ -261,42 +255,12 @@
                   <button type="button" data-command="insertUnorderedList" title="Lista"><i data-lucide="list" class="lucide-icon"></i></button>
                   <button type="button" data-command="insertOrderedList" title="Lista numerada"><i data-lucide="list-ordered" class="lucide-icon"></i></button>
                   <button type="button" data-command="createLink" title="Enlace"><i data-lucide="link" class="lucide-icon"></i></button>
-                  <button type="button" data-command="insertLab" data-type="fact" title="Dato incómodo"><i data-lucide="info" class="lucide-icon"></i><span>Dato</span></button>
-                  <button type="button" data-command="insertLab" data-type="verdict" title="Veredicto"><i data-lucide="scale" class="lucide-icon"></i><span>Veredicto</span></button>
-                  <button type="button" data-command="formatBlock" data-value="p" title="Párrafo"><i data-lucide="pilcrow" class="lucide-icon"></i></button>
                   <button type="button" data-command="formatBlock" data-value="h2" title="Título H2"><i data-lucide="heading-2" class="lucide-icon"></i></button>
                   <button type="button" data-command="formatBlock" data-value="h3" title="Título H3"><i data-lucide="heading-3" class="lucide-icon"></i></button>
                   <button type="button" data-command="formatBlock" data-value="blockquote" title="Cita"><i data-lucide="quote" class="lucide-icon"></i></button>
                   <button type="button" data-command="insertHorizontalRule" title="Separador"><i data-lucide="minus" class="lucide-icon"></i></button>
                 </div>
                 <div id="body-es" class="admin-rich-editor" contenteditable="true" spellcheck="false"></div>
-              </div>
-            </div>
-
-            <div class="admin-language-section">
-              <h3 class="admin-eyebrow">English</h3>
-              <div class="admin-form-field"><label for="title-en">Title</label><input id="title-en" type="text" /></div>
-              <div class="admin-form-field"><label for="excerpt-en">Card summary</label><textarea id="excerpt-en" rows="2"></textarea></div>
-              <div class="admin-form-field"><label for="hook-en">Article hook</label><textarea id="hook-en" rows="2"></textarea></div>
-              <div class="admin-form-field"><label for="tags-en">Visible tags (comma separated)</label><input id="tags-en" type="text" placeholder="History, Technology" /></div>
-              <div class="admin-form-field">
-                <label>Content</label>
-                <div class="admin-toolbar" data-toolbar="body-en">
-                  <button type="button" data-command="bold" title="Bold"><i data-lucide="bold" class="lucide-icon"></i></button>
-                  <button type="button" data-command="italic" title="Italic"><i data-lucide="italic" class="lucide-icon"></i></button>
-                  <button type="button" data-command="underline" title="Underline"><i data-lucide="underline" class="lucide-icon"></i></button>
-                  <button type="button" data-command="insertUnorderedList" title="List"><i data-lucide="list" class="lucide-icon"></i></button>
-                  <button type="button" data-command="insertOrderedList" title="Ordered list"><i data-lucide="list-ordered" class="lucide-icon"></i></button>
-                  <button type="button" data-command="createLink" title="Link"><i data-lucide="link" class="lucide-icon"></i></button>
-                  <button type="button" data-command="insertLab" data-type="fact" title="Uncomfortable fact"><i data-lucide="info" class="lucide-icon"></i><span>Fact</span></button>
-                  <button type="button" data-command="insertLab" data-type="verdict" title="Verdict"><i data-lucide="scale" class="lucide-icon"></i><span>Verdict</span></button>
-                  <button type="button" data-command="formatBlock" data-value="p" title="Paragraph"><i data-lucide="pilcrow" class="lucide-icon"></i></button>
-                  <button type="button" data-command="formatBlock" data-value="h2" title="Heading 2"><i data-lucide="heading-2" class="lucide-icon"></i></button>
-                  <button type="button" data-command="formatBlock" data-value="h3" title="Heading 3"><i data-lucide="heading-3" class="lucide-icon"></i></button>
-                  <button type="button" data-command="formatBlock" data-value="blockquote" title="Cita"><i data-lucide="quote" class="lucide-icon"></i></button>
-                  <button type="button" data-command="insertHorizontalRule" title="Separador"><i data-lucide="minus" class="lucide-icon"></i></button>
-                </div>
-                <div id="body-en" class="admin-rich-editor" contenteditable="true" spellcheck="false"></div>
               </div>
             </div>
 

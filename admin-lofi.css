@@ -775,3 +775,136 @@ html:not([data-theme="dark"]) body.admin-page .admin-toast {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* ============================================================
+   Correcciones editor (2026-12-22, capturas de Miguel)
+   - Resaltado de negritas: banda ámbar translúcida baja,
+     sin tapar glifos, como la página pública.
+   - Separación Fuentes / Guardar y aire bajo la barra fija.
+   ============================================================ */
+.admin-rich-editor {
+  line-height: 1.75 !important;
+  font-size: 1.02rem;
+}
+.admin-rich-editor p, .admin-rich-editor li { line-height: 1.75 !important; }
+.admin-rich-editor strong, .admin-rich-editor b,
+.admin-preview-content strong, .admin-preview-content b {
+  color: var(--admin-ink) !important;
+  font-weight: 800;
+  background: linear-gradient(transparent 78%, rgba(227, 179, 76, .38) 0) !important;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 .06em;
+}
+html[data-theme="dark"] .admin-rich-editor strong,
+html[data-theme="dark"] .admin-rich-editor b,
+html[data-theme="dark"] .admin-preview-content strong,
+html[data-theme="dark"] .admin-preview-content b {
+  background: linear-gradient(transparent 78%, rgba(238, 194, 106, .30) 0) !important;
+}
+.admin-rich-editor u, .admin-preview-content u {
+  background: none !important;
+  text-decoration: underline wavy var(--mustard, #e3b34c) 2px;
+  text-underline-offset: 4px;
+}
+/* Fuentes vs. barra de guardar */
+#sources-editor-wrap { margin-top: 28px; margin-bottom: 30px; }
+.src-editor { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.src-add { align-self: flex-start; margin-top: 2px; }
+.admin-form-actions { margin-top: 30px; }
+#article-form { padding-bottom: 110px; }
+@media (max-width: 760px) {
+  #article-form { padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+  .admin-form-actions { margin-top: 34px; }
+}
+
+/* ============================================================
+   Fuentes de investigación: contraste (2026-12-22)
+   Las tarjetas heredaban --surface/--bg claros de
+   admin-ui.css y en tema oscuro quedaban blancas con texto
+   crema invisible. Superficie e inputs en hex sólido por
+   tema, mismo tratamiento que el resto del editor.
+   ============================================================ */
+html[data-theme="light"] body.admin-page .src-row,
+html:not([data-theme="dark"]) body.admin-page .src-row {
+  background: #fffaf0 !important;
+  background-color: #fffaf0 !important;
+  border: 1px solid #e2cda9 !important;
+  border-radius: 16px;
+  color: #3e2f25 !important;
+}
+html[data-theme="dark"] body.admin-page .src-row {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  border: 1px solid #5a4230 !important;
+  border-radius: 16px;
+  color: #f6e9d7 !important;
+}
+html[data-theme="light"] body.admin-page #sources-editor-wrap .src-row input,
+html:not([data-theme="dark"]) body.admin-page #sources-editor-wrap .src-row input {
+  background: #fffdf7 !important;
+  background-color: #fffdf7 !important;
+  color: #3e2f25 !important;
+  border: 1.5px solid #e2cda9 !important;
+  border-radius: 12px;
+  min-height: 48px;
+  font-size: 16px;
+}
+html[data-theme="dark"] body.admin-page #sources-editor-wrap .src-row input {
+  background: #241a13 !important;
+  background-color: #241a13 !important;
+  color: #f6e9d7 !important;
+  border: 1.5px solid #5a4230 !important;
+  border-radius: 12px;
+  min-height: 48px;
+  font-size: 16px;
+}
+html[data-theme="light"] body.admin-page #sources-editor-wrap .src-row input::placeholder,
+html:not([data-theme="dark"]) body.admin-page #sources-editor-wrap .src-row input::placeholder {
+  color: #6f5847 !important;
+  opacity: 1;
+}
+html[data-theme="dark"] body.admin-page #sources-editor-wrap .src-row input::placeholder {
+  color: #d8bfa5 !important;
+  opacity: 1;
+}
+html body.admin-page .src-row .src-note { color: inherit !important; }
+html[data-theme="light"] body.admin-page #sources-editor-wrap .src-row .src-del,
+html:not([data-theme="dark"]) body.admin-page #sources-editor-wrap .src-row .src-del {
+  background: #f6ddd2 !important;
+  color: #9f1d1d !important;
+  border: 1px solid #e2cda9 !important;
+}
+html[data-theme="dark"] body.admin-page #sources-editor-wrap .src-row .src-del {
+  background: #4a2a24 !important;
+  color: #ffb4a8 !important;
+  border: 1px solid #5a4230 !important;
+}
+html body.admin-page #sources-editor-wrap .src-row input:focus {
+  outline: 3px solid #e3b34c !important;
+  outline-offset: 1px;
+  border-color: #9c4a24 !important;
+}
+/* Resguardo: ningún input del editor con fondo claro heredado */
+html[data-theme="dark"] body.admin-page input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+html[data-theme="dark"] body.admin-page textarea,
+html[data-theme="dark"] body.admin-page select {
+  background-color: #3d2c20 !important;
+  color: #f6e9d7 !important;
+  border-color: #5a4230 !important;
+}
+html[data-theme="dark"] body.admin-page input::placeholder,
+html[data-theme="dark"] body.admin-page textarea::placeholder {
+  color: #d8bfa5 !important;
+  opacity: 1;
+}
+html[data-theme="light"] body.admin-page input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+html:not([data-theme="dark"]) body.admin-page input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+html[data-theme="light"] body.admin-page textarea,
+html:not([data-theme="dark"]) body.admin-page textarea,
+html[data-theme="light"] body.admin-page select,
+html:not([data-theme="dark"]) body.admin-page select {
+  background-color: #fffaf0 !important;
+  color: #3e2f25 !important;
+  border-color: #e2cda9 !important;
+}

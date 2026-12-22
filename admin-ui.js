@@ -252,11 +252,8 @@
     /* ---------- Burbuja de formato al seleccionar ---------- */
         var CMDS = [
       { cmd: 'bold', html: '<i data-lucide="bold" class="lucide-icon"></i>', title: 'Negrita' },
-      { cmd: 'insertLab', type: 'fact', html: '<i data-lucide="info" class="lucide-icon"></i>', title: 'Dato incómodo' },
-      { cmd: 'insertLab', type: 'verdict', html: '<i data-lucide="scale" class="lucide-icon"></i>', title: 'Veredicto del laboratorio' },
       { cmd: 'formatBlock', val: 'h2', html: '<i data-lucide="heading-2" class="lucide-icon"></i>', title: 'Subtítulo' },
-      { cmd: 'formatBlock', val: 'h3', html: '<i data-lucide="heading-3" class="lucide-icon"></i>', title: 'Sección' },
-      { cmd: 'translate', html: '<i data-lucide="languages" class="lucide-icon"></i>', title: 'Traducir contenido desde español' }
+      { cmd: 'formatBlock', val: 'h3', html: '<i data-lucide="heading-3" class="lucide-icon"></i>', title: 'Sección' }
     ];
     var bar = document.createElement('div');
     bar.className = 'admin-sel-toolbar';
@@ -307,8 +304,8 @@
     function insertLabLocal(editor, type) {
       var es = /-es$/.test(editor.id);
       var cls = type === 'fact' ? 'fact-box' : 'verdict-box';
-      var label = type === 'fact' ? (es ? 'Dato incómodo' : 'Uncomfortable fact') : (es ? 'Veredicto del laboratorio' : 'Lab verdict');
-      var ph = type === 'fact' ? (es ? 'Escribe aquí el dato…' : 'Write the fact here…') : (es ? 'Escribe aquí el veredicto…' : 'Write the verdict here…');
+      var label = type === 'fact' ? 'Dato incómodo' : 'Veredicto del laboratorio';
+      var ph = type === 'fact' ? 'Escribe aquí el dato…' : 'Escribe aquí el veredicto…';
       document.execCommand('insertHTML', false, '<div class="' + cls + '"><p class="label">' + label + '</p><p data-labph>' + ph + '</p></div>');
       var target = editor.querySelector('p[data-labph]');
       if (target) {
@@ -323,23 +320,6 @@
       e.preventDefault();
       var spec = CMDS[parseInt(b.getAttribute('data-idx'), 10)];
       if (!spec) return;
-      if (spec.cmd === 'translate') {
-        var T = window.QPS_TRANSLATE_API;
-        if (!T || !T.body) { window.alert('El traductor no está disponible en este momento.'); return; }
-        var label = b.innerHTML;
-        b.disabled = true;
-        b.innerHTML = '…';
-        T.body(function (done, total) { b.innerHTML = done + '/' + total; })
-          .catch(function (err) {
-            window.alert('No se pudo traducir: ' + ((err && err.message) || err));
-            return false;
-          })
-          .then(function () {
-            b.disabled = false;
-            b.innerHTML = label;
-          });
-        return;
-      }
       activeEditor.focus();
       var s = window.getSelection();
       if (savedRange) { s.removeAllRanges(); s.addRange(savedRange); }
