@@ -157,29 +157,30 @@ section[id], h2[id], h3[id], article[id], aside[id] { scroll-margin-top: 9.5rem;
 }
 .barra-app-interior {
   display: flex; align-items: center; gap: .75rem;
-  min-height: 3.5rem;
+  min-height: 3.25rem;
+  padding-block: .25rem;
 }
-@media (min-width: 768px) { .barra-app-interior { min-height: 4rem; } }
+@media (min-width: 768px) { .barra-app-interior { min-height: 3.75rem; } }
 @media (min-width: 1024px) { .barra-app { display: none; } }
 .marca {
-  display: flex; align-items: center; gap: .75rem;
+  display: flex; align-items: center; gap: .6rem;
   min-width: 0; border: 0; background: none; color: var(--text);
-  text-align: left; text-decoration: none; padding: .35rem 0;
+  text-align: left; text-decoration: none; padding: .15rem 0;
 }
 .marca:active { transform: scale(.97); }
 .marca-icono {
   display: grid; place-items: center;
-  width: 2.5rem; height: 2.5rem; flex: none;
-  border-radius: 1rem;
+  width: 2.25rem; height: 2.25rem; flex: none;
+  border-radius: .85rem;
   background: var(--accent); color: var(--on-accent);
   box-shadow: var(--shadow);
 }
 .marca-texto { line-height: 1.15; min-width: 0; }
 .marca-texto strong {
   display: block; font-family: var(--font-display);
-  font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.marca-texto span { display: block; color: var(--dim); font-size: .78rem; font-weight: 800; }
+.marca-texto span { display: block; color: var(--dim); font-size: .72rem; font-weight: 800; }
 .nav-tableta { display: none; margin-left: auto; align-items: center; gap: .25rem; }
 @media (min-width: 768px) { .nav-tableta { display: flex; } }
 .nav-boton {
@@ -193,11 +194,11 @@ section[id], h2[id], h3[id], article[id], aside[id] { scroll-margin-top: 9.5rem;
 .nav-boton[aria-current="page"], .nav-boton[aria-pressed="true"] {
   background: var(--surface-2); color: var(--accent);
 }
-.acciones-telefono { margin-left: auto; display: flex; gap: .25rem; }
+.acciones-telefono { margin-left: auto; display: flex; gap: .25rem; padding-left: .75rem; }
 @media (min-width: 768px) { .acciones-telefono { display: none; } }
 .boton-icono {
   display: grid; place-items: center;
-  width: 2.75rem; height: 2.75rem;
+  width: 2.5rem; height: 2.5rem;
   border: 0; border-radius: 999px;
   background: transparent; color: var(--dim); text-decoration: none;
 }
@@ -254,12 +255,12 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 
 /* Buscador + chips pegados bajo la barra, como en una app. */
 .herramientas {
-  position: sticky; top: 3.5rem; z-index: 20;
+  position: sticky; top: 3.25rem; z-index: 20;
   margin-top: 1.75rem; padding: .75rem 0;
   background: color-mix(in srgb, var(--bg) 95%, transparent);
   backdrop-filter: blur(12px);
 }
-@media (min-width: 768px) { .herramientas { top: 4rem; } }
+@media (min-width: 768px) { .herramientas { top: 3.75rem; } }
 @media (min-width: 1024px) { .herramientas { top: 0; } }
 .buscador {
   display: flex; align-items: center; gap: .75rem;
