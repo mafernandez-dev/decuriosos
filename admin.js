@@ -217,11 +217,14 @@ function paintList() {
   var search = $('article-search');
   var filterValue = filter ? filter.value : 'all';
   var searchValue = search ? search.value.toLowerCase() : '';
+  var catFilter = $('article-category-filter');
+  var catValue = catFilter ? catFilter.value : 'all';
 
   var filtered = allArticles.filter(function (article) {
     var matchFilter = filterValue === 'all' || article.status === filterValue;
+    var matchCat = catValue === 'all' || article.category === catValue;
     var matchSearch = !searchValue || articleTitle(article).toLowerCase().indexOf(searchValue) !== -1 || article.slug.toLowerCase().indexOf(searchValue) !== -1;
-    return matchFilter && matchSearch;
+    return matchFilter && matchCat && matchSearch;
   });
 
   filtered.forEach(function (article) {
@@ -232,7 +235,7 @@ function paintList() {
         '<div class="admin-article-card-title">' + articleTitle(article) + '</div>' +
         '<div class="admin-article-card-status ' + article.status + '">' + (article.status === 'published' ? 'Publicado' : 'Borrador') + '</div>' +
       '</div>' +
-      '<div class="admin-article-card-meta">' + article.slug + '</div>';
+      '<div class="admin-article-card-meta">' + article.slug + ' · ' + article.category + (article.audio_url_es ? ' · 🎧 audio' : '') + '</div>';
     card.addEventListener('click', function () { selectArticle(article); });
     articleList.appendChild(card);
   });
@@ -284,6 +287,16 @@ function updateCategoryBadge() {
   var el = $('category-count'); if (el) el.textContent = categories.length;
 }
 
+function paintCategoryFilter() {
+  var sel = $('article-category-filter');
+  if (!sel) return;
+  var current = sel.value || 'all';
+  sel.innerHTML = '<option value="all">Todas las categorías</option>' + categories.map(function (c) {
+    return '<option value="' + c.slug + '">' + (c.label_es || c.slug) + '</option>';
+  }).join('');
+  sel.value = categories.some(function (c) { return c.slug === current; }) ? current : 'all';
+}
+
 async function loadCategories() {
   try {
     var r = await client.from('categories').select('slug,label_es,label_en,color').order('created_at', { ascending: true });
@@ -295,6 +308,7 @@ async function loadCategories() {
   updateCategoryBadge();
   renderCategoryOptions($('article-category') ? $('article-category').value : 'historia');
   paintCategories();
+  paintCategoryFilter();
   renderCategoryBars();
   publishCategories();
 }
@@ -629,6 +643,9 @@ function selectArticle(article) {
   set('article-emoji-end', article ? article.emoji_end : '');
   set('article-requested-by', article && article.requested_by ? article.requested_by : '');
   set('article-image', article && article.image ? article.image : '');
+  set('article-audio', article && article.audio_url_es ? article.audio_url_es : '');
+  var audioPlayer = $('article-audio-player');
+  if (audioPlayer) { audioPlayer.pause(); audioPlayer.removeAttribute('src'); audioPlayer.hidden = true; }
 
     // Limpiar editor de fuentes al abrir artículo nuevo o existente
   var sourcesEditor = $('sources-editor');
@@ -728,6 +745,7 @@ function updateFromForm() {
     content_en: en,
     requested_by: g('article-requested-by').trim() || null,
     image: g('article-image').trim() || null,
+    audio_url_es: g('article-audio').trim() || null,
     sources: sources,
     updated_at: new Date().toISOString()
   };
@@ -950,6 +968,20 @@ var importArticlesBtn = $('import-articles-btn'); if (importArticlesBtn) importA
 var importFileInput = $('import-file-input'); if (importFileInput) importFileInput.addEventListener('change', importArticles);
 var articleSearch = $('article-search'); if (articleSearch) articleSearch.addEventListener('input', paintList);
 var articleFilter = $('article-filter'); if (articleFilter) articleFilter.addEventListener('change', paintList);
+var articleCatFilter = $('article-category-filter'); if (articleCatFilter) articleCatFilter.addEventListener('change', paintList);
+var audioTestBtn = $('article-audio-test');
+if (audioTestBtn) audioTestBtn.addEventListener('click', function () {
+  var input = $('article-audio');
+  var player = $('article-audio-player');
+  var url = input ? input.value.trim() : '';
+  if (!url) { showToast('Pega primero la URL pública del MP3.'); return; }
+  if (!/^https:\/\//i.test(url)) { showToast('La URL del audio debe empezar con https://'); return; }
+  if (player) {
+    player.src = url;
+    player.hidden = false;
+    player.play().catch(function () { showToast('No se pudo reproducir ese audio. Revisa la URL.'); });
+  }
+});
 var statusSel = $('article-status');
 if (statusSel) statusSel.addEventListener('change', syncMainButtonLabel);
 

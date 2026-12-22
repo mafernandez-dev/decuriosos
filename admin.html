@@ -4,11 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#fbf3e4" />
 <title>Administrar artículos — DeCuriosos</title>
 <link rel="stylesheet" href="styles.css" />
 <link rel="stylesheet" href="admin.css" />
 <link rel="stylesheet" href="admin-datos.css" />
 <link rel="stylesheet" href="admin-ui.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" />
+<link rel="stylesheet" href="admin-lofi.css" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
@@ -26,7 +32,7 @@
     <div class="admin-login-inner">
       <div class="admin-brand">
         <span class="admin-brand-mark"><i data-lucide="sparkles" class="lucide-icon"></i></span>
-        <span class="admin-brand-tag"><small>ADMIN</small></span>
+        <span class="admin-brand-name">DeCuriosos</span><span class="admin-brand-tag"><small>ADMIN</small></span>
       </div>
       <p class="admin-eyebrow">Panel privado</p>
       <h1>Inicia sesión</h1>
@@ -47,7 +53,7 @@
     <header class="admin-topbar">
       <div class="admin-brand">
         <span class="admin-brand-mark"><i data-lucide="sparkles" class="lucide-icon"></i></span>
-        <span class="admin-brand-tag"><small>ADMIN</small></span>
+        <span class="admin-brand-name">DeCuriosos</span><span class="admin-brand-tag"><small>ADMIN</small></span>
       </div>
       <div class="admin-topbar-actions">
         <button id="theme-toggle" class="admin-icon-btn" title="Cambiar tema" aria-label="Cambiar tema"><i data-lucide="moon" class="lucide-icon"></i></button>
@@ -153,10 +159,13 @@
             <h2 class="admin-view-title">Artículos</h2>
             <div class="admin-view-actions">
               <input type="text" id="article-search" placeholder="Buscar artículos..." class="admin-search-input" />
-              <select id="article-filter" class="admin-select">
+              <select id="article-filter" class="admin-select" aria-label="Filtrar por estado">
                 <option value="all">Todos</option>
                 <option value="published">Publicados</option>
                 <option value="draft">Borradores</option>
+              </select>
+              <select id="article-category-filter" class="admin-select" aria-label="Filtrar por categoría">
+                <option value="all">Todas las categorías</option>
               </select>
             </div>
           </div>
@@ -264,6 +273,15 @@
               </div>
                <div class="admin-form-field"><label for="article-requested-by">Solicitado por (opcional)</label><input id="article-requested-by" type="text" placeholder="Nombre de quien pidió el artículo" /></div>
                <div class="admin-form-field"><label for="article-image">Ruta de imagen (16:9, ej. articles/mi-portada.png)</label><input id="article-image" type="text" placeholder="articles/mi-portada.png" /></div>
+               <div class="admin-form-field admin-form-field-wide admin-audio-field">
+                 <label for="article-audio">Audio del episodio (URL pública del MP3)</label>
+                 <div class="admin-audio-row">
+                   <input id="article-audio" type="url" inputmode="url" placeholder="https://…/storage/v1/object/public/audio/es/mi-episodio.mp3" />
+                   <button type="button" id="article-audio-test" class="admin-button admin-button-light"><i data-lucide="play" class="lucide-icon"></i><span>Escuchar</span></button>
+                 </div>
+                 <audio id="article-audio-player" controls preload="none" hidden></audio>
+                 <p class="admin-muted">Se guarda en <code>audio_url_es</code>. Déjalo vacío si el artículo no tiene audio.</p>
+               </div>
             </div>
 
             <div class="admin-language-section">
