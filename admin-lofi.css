@@ -557,3 +557,69 @@ body.admin-page {
   color: #fff7ea !important;
 }
 .admin-unified-group { color: var(--admin-ink-2) !important; }
+
+/* ============================================================
+   Sheet de Ajustes 100% opaco (2026-12-22, segunda prueba)
+   Causa: --admin-surface se definía como var(--surface) y
+   --surface como var(--admin-surface): referencia circular,
+   el fondo caía a transparente y se veía el dashboard
+   detrás del panel. Aquí el fondo va en hex sólido directo,
+   sin variables ni backdrop-filter, en claro y oscuro.
+   ============================================================ */
+body.admin-page .admin-unified-sheet {
+  background: #fffaf0 !important;
+  background-color: #fffaf0 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+body.admin-page[data-theme="dark"] .admin-unified-sheet,
+[data-theme="dark"] body.admin-page .admin-unified-sheet {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+body.admin-page .admin-unified-scrim {
+  background: rgba(36, 26, 19, .72) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Misma superficie opaca para vista previa y toast */
+body.admin-page .admin-modal-content,
+body.admin-page .admin-modal-header {
+  background: #fffaf0 !important;
+  background-color: #fffaf0 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+body.admin-page[data-theme="dark"] .admin-modal-content,
+body.admin-page[data-theme="dark"] .admin-modal-header,
+[data-theme="dark"] body.admin-page .admin-modal-content,
+[data-theme="dark"] body.admin-page .admin-modal-header {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+body.admin-page .admin-toast {
+  background: #3e2f25 !important;
+  background-color: #3e2f25 !important;
+  color: #fbf3e4 !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.admin-page[data-theme="dark"] .admin-toast,
+[data-theme="dark"] body.admin-page .admin-toast {
+  background: #f6e9d7 !important;
+  background-color: #f6e9d7 !important;
+  color: #241a13 !important;
+}
