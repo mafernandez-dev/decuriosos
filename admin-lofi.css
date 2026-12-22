@@ -1,0 +1,777 @@
+/* ============================================================
+   admin-lofi.css — Capa visual LoFi del panel de DeCuriosos.
+   Se carga DESPUÉS de admin.css, admin-datos.css y admin-ui.css.
+   No cambia la lógica: solo re-skin con la paleta de la página
+   pública (styles.css), layout cómodo y responsive tipo app.
+
+   CORRECCIÓN CLAVE: varias piezas del admin usan el atributo
+   `hidden` (modal de vista previa, workspace, vistas, toast),
+   pero reglas como `.admin-modal { display:flex }` le ganan al
+   `[hidden] { display:none }` del navegador y el modal vacío
+   tapaba el login. La primera regla de este archivo lo arregla
+   para todo el panel.
+   ============================================================ */
+
+[hidden] { display: none !important; }
+
+/* ---------- Paleta LoFi sobre las variables del admin ---------- */
+:root {
+  --admin-bg: var(--bg, #fbf3e4);
+  --admin-surface: var(--surface, #fffaf0);
+  --admin-surface-2: var(--surface-2, #f6e8d2);
+  --admin-ink: var(--text, #3e2f25);
+  --admin-ink-2: var(--dim, #6f5847);
+  --admin-muted: var(--dim, #6f5847);
+  --admin-line: var(--border, #e2cda9);
+  --admin-violet: var(--accent, #9c4a24);
+  --admin-violet-light: var(--surface-2, #f6e8d2);
+  --admin-violet-dark: var(--accent, #9c4a24);
+  --admin-green: var(--sage, #4f6d49);
+  --admin-green-light: #e4ecd9;
+  --admin-red: var(--danger, #9f1d1d);
+  --admin-red-light: #f6ddd2;
+  --admin-amber: #8a6414;
+  --admin-amber-light: #f7e8bd;
+  --admin-radius: 20px;
+  --admin-radius-sm: 14px;
+  --admin-shadow: 0 6px 20px rgba(62, 47, 37, .08);
+  --admin-shadow-lg: 0 18px 44px rgba(62, 47, 37, .16);
+  /* variables que usa admin-ui.css */
+  --surface: var(--admin-surface);
+  --line: var(--admin-line);
+  --radius: 20px;
+}
+
+[data-theme="dark"] {
+  --admin-bg: #241a13;
+  --admin-surface: #32241a;
+  --admin-surface-2: #3d2c20;
+  --admin-ink: #f6e9d7;
+  --admin-ink-2: #d8bfa5;
+  --admin-muted: #d8bfa5;
+  --admin-line: #5a4230;
+  --admin-violet: #eda276;
+  --admin-violet-light: #3d2c20;
+  --admin-violet-dark: #eda276;
+  --admin-green: #b7d3ad;
+  --admin-green-light: #33402c;
+  --admin-red: #ffb4a8;
+  --admin-red-light: #4a2a24;
+  --admin-amber: #eec26a;
+  --admin-amber-light: #453719;
+  --admin-shadow: 0 6px 20px rgba(0, 0, 0, .28);
+  --admin-shadow-lg: 0 18px 44px rgba(0, 0, 0, .4);
+}
+
+body.admin-page {
+  background: var(--admin-bg);
+  color: var(--admin-ink);
+  font-family: var(--font-body, "Nunito", system-ui, sans-serif);
+  overflow-x: clip;
+}
+.admin-page h1, .admin-page h2, .admin-page h3,
+.admin-view-title, .admin-editor-title {
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  letter-spacing: 0;
+}
+
+/* ---------- Marca ---------- */
+.admin-brand { gap: 10px; margin-bottom: 0; }
+.admin-brand-mark {
+  background: var(--accent, #9c4a24);
+  color: var(--on-accent, #fff7ea);
+  border-radius: 14px;
+}
+.admin-brand-name {
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  font-weight: 800; font-size: 20px; color: var(--admin-ink);
+}
+.admin-brand small {
+  background: var(--admin-surface-2);
+  color: var(--admin-violet);
+  border-radius: 999px;
+}
+.admin-eyebrow { color: var(--admin-violet); }
+
+/* ---------- Login ---------- */
+.admin-login-panel {
+  min-height: 100dvh;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(560px 320px at 85% -60px, var(--admin-surface-2), transparent 70%),
+    var(--admin-bg);
+}
+.admin-login-inner {
+  border: 1px solid var(--admin-line);
+  border-radius: 28px;
+  padding: 36px 32px;
+  box-shadow: var(--admin-shadow-lg);
+}
+.admin-login-inner .admin-brand { margin-bottom: 22px; }
+.admin-login-inner h1 { font-size: 32px; line-height: 1.1; }
+.admin-intro { color: var(--admin-ink-2); font-size: 15px; }
+.admin-login-inner .admin-button-primary { min-height: 52px; font-size: 16px; }
+
+/* ---------- Controles ---------- */
+.admin-button {
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 10px 18px;
+  font-weight: 800;
+  border: 1px solid var(--admin-line);
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.admin-button:hover { transform: translateY(-1px); box-shadow: var(--admin-shadow); }
+.admin-button:active { transform: translateY(0); }
+.admin-button-primary {
+  background: var(--accent, #9c4a24);
+  border-color: var(--accent, #9c4a24);
+  color: var(--on-accent, #fff7ea);
+}
+[data-theme="dark"] .admin-button-primary { color: #2b1c11; }
+.admin-button-light { background: var(--admin-surface-2); }
+.admin-button-ghost { background: transparent; border-color: transparent; color: var(--admin-violet); }
+.admin-button-danger, .admin-button-reject {
+  background: var(--admin-red); border-color: var(--admin-red); color: #fff7ea;
+}
+[data-theme="dark"] .admin-button-danger,
+[data-theme="dark"] .admin-button-reject { color: #2b1c11; }
+.admin-button-approve {
+  background: var(--admin-green); border-color: var(--admin-green); color: #fff7ea;
+}
+[data-theme="dark"] .admin-button-approve { color: #1e2b1a; }
+.admin-icon-btn {
+  min-width: 44px; min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-line);
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+}
+.admin-page input[type="text"], .admin-page input[type="email"],
+.admin-page input[type="password"], .admin-page input[type="url"],
+.admin-page input[type="number"], .admin-page input[type="search"],
+.admin-page input[type="datetime-local"], .admin-page select,
+.admin-page textarea, .admin-search-input, .admin-select {
+  min-height: 48px;
+  border: 1.5px solid var(--admin-line);
+  border-radius: 14px;
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  padding: 10px 14px;
+  font-size: 16px; /* evita zoom automático en iPhone */
+  width: 100%;
+  box-sizing: border-box;
+}
+.admin-page textarea { min-height: auto; line-height: 1.55; }
+.admin-page input:focus, .admin-page select:focus, .admin-page textarea:focus {
+  outline: 3px solid var(--mustard, #e3b34c);
+  outline-offset: 1px;
+  border-color: var(--admin-violet);
+}
+.admin-form label { color: var(--admin-ink); font-weight: 800; font-size: 13.5px; }
+.admin-muted { color: var(--admin-ink-2); }
+
+/* ---------- Topbar / layout ---------- */
+.admin-topbar {
+  position: sticky; top: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px;
+  background: color-mix(in srgb, var(--admin-bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--admin-line);
+}
+.admin-topbar-actions { display: flex; align-items: center; gap: 10px; }
+.admin-layout { max-width: 1280px; margin-inline: auto; width: 100%; box-sizing: border-box; }
+.admin-main { min-width: 0; padding: 22px 20px 60px; }
+.admin-view-title { font-size: 28px; margin: 0; }
+.admin-view-header { margin-bottom: 16px; }
+.admin-view-actions { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; justify-content: flex-end; }
+.admin-view-actions .admin-search-input { flex: 1 1 200px; max-width: 320px; }
+.admin-view-actions .admin-select { flex: 0 1 210px; width: auto; }
+
+/* ---------- Sidebar (escritorio/tableta) ---------- */
+.admin-sidebar {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: 24px;
+  padding: 16px 12px;
+  box-shadow: var(--admin-shadow);
+}
+.admin-nav { display: flex; flex-direction: column; gap: 6px; }
+.admin-nav-item {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 50px;
+  padding: 10px 14px;
+  border: 0; border-radius: 16px;
+  background: transparent; color: var(--admin-ink);
+  font: inherit; font-weight: 800; text-align: left; cursor: pointer;
+}
+.admin-nav-item:hover { background: var(--admin-surface-2); }
+.admin-nav-item.active { background: var(--admin-surface-2); color: var(--admin-violet); }
+.admin-nav-badge {
+  margin-left: auto;
+  background: var(--admin-surface-2); color: var(--admin-ink-2);
+  border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 800;
+}
+.admin-nav-item.active .admin-nav-badge { background: var(--admin-surface); }
+.admin-nav-badge-warning { background: var(--admin-amber-light); color: var(--admin-amber); }
+.admin-sidebar-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--admin-line); }
+.admin-sidebar-title {
+  font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .14em; color: var(--admin-ink-2); margin-bottom: 10px;
+}
+.admin-sidebar-section .admin-button-block { width: 100%; margin-bottom: 8px; justify-content: center; }
+.admin-shortcuts { color: var(--admin-ink-2); font-size: 13px; display: grid; gap: 6px; }
+.admin-shortcuts kbd {
+  background: var(--admin-surface-2); border: 1px solid var(--admin-line);
+  border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; font-family: inherit;
+}
+
+/* ---------- Tarjetas ---------- */
+.admin-article-list { display: grid; gap: 12px; }
+.admin-article-card, .admin-question-card, .admin-cat-card,
+.admin-dashboard-panel, .admin-stat-group {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: var(--admin-shadow);
+}
+.admin-article-card { cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+.admin-article-card:hover { transform: translateY(-2px); box-shadow: var(--admin-shadow-lg); }
+.admin-article-card.active { border-color: var(--admin-violet); }
+.admin-article-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.admin-article-card-title {
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  font-size: 19px; font-weight: 700; line-height: 1.25;
+}
+.admin-article-card-status {
+  flex: none; border-radius: 999px; padding: 3px 12px;
+  font-size: 12.5px; font-weight: 800;
+  background: var(--admin-amber-light); color: var(--admin-amber);
+}
+.admin-article-card-status.published { background: var(--admin-green-light); color: var(--admin-green); }
+.admin-article-card-meta { color: var(--admin-ink-2); font-size: 13.5px; margin-top: 6px; word-break: break-word; }
+.admin-panel-title { color: var(--admin-ink-2); }
+
+/* Dashboard */
+.admin-stats-grid { gap: 14px; }
+.admin-stat-group-title { margin-bottom: 12px; font-size: 17px; }
+.admin-stat-group-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-stat-mini {
+  flex: 1 1 110px; min-height: 76px;
+  border: 1px solid var(--admin-line); border-radius: 16px;
+  background: var(--admin-surface-2); color: var(--admin-ink);
+  font: inherit; cursor: pointer; padding: 12px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+}
+.admin-stat-mini strong {
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  font-size: 28px; line-height: 1; color: var(--admin-violet);
+}
+.admin-stat-mini span { font-size: 13px; font-weight: 700; color: var(--admin-ink-2); }
+.admin-dashboard-columns { margin-top: 14px; }
+
+/* ---------- Editor ---------- */
+.admin-editor-header {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 12px; margin-bottom: 16px;
+}
+.admin-editor-title { font-size: 26px; line-height: 1.15; margin-top: 4px; }
+.admin-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-empty-state {
+  background: var(--admin-surface); border: 1.5px dashed var(--admin-line);
+  border-radius: 24px; padding: 44px 20px; text-align: center; color: var(--admin-ink-2);
+}
+#article-form {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: var(--admin-shadow);
+}
+.admin-language-section {
+  border-top: 1px solid var(--admin-line);
+  padding-top: 18px; margin-top: 6px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.admin-toolbar {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  background: var(--admin-surface-2);
+  border: 1px solid var(--admin-line); border-bottom: 0;
+  border-radius: 14px 14px 0 0; padding: 6px;
+}
+.admin-toolbar button {
+  min-width: 42px; min-height: 42px;
+  border: 0; border-radius: 10px; background: transparent;
+  color: var(--admin-ink); cursor: pointer; font: inherit; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px;
+}
+.admin-toolbar button:hover { background: var(--admin-surface); }
+.admin-rich-editor {
+  border: 1.5px solid var(--admin-line) !important;
+  border-radius: 0 0 14px 14px !important;
+  background: var(--admin-surface) !important;
+  color: var(--admin-ink) !important;
+  min-height: 260px;
+}
+.admin-rich-editor h2::before { background: var(--accent-soft, #c96f4a) !important; }
+.admin-rich-editor ul li::before { background: var(--accent-soft, #c96f4a) !important; }
+.admin-rich-editor blockquote { border-left-color: var(--mustard, #e3b34c) !important; }
+.admin-rich-editor strong, .admin-rich-editor b {
+  background: linear-gradient(transparent 62%, var(--admin-amber-light) 0) !important;
+}
+.admin-form-actions {
+  position: sticky; bottom: 12px; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line); border-radius: 999px;
+  padding: 8px 8px 8px 18px; box-shadow: var(--admin-shadow-lg);
+}
+.admin-form-actions .admin-button { min-height: 50px; padding-inline: 24px; }
+
+/* Campo de audio */
+.admin-audio-row { display: flex; gap: 8px; }
+.admin-audio-row input { flex: 1; min-width: 0; }
+.admin-audio-row .admin-button { flex: none; }
+#article-audio-player { width: 100%; margin-top: 10px; }
+.admin-audio-field .admin-muted { font-size: 13px; margin-top: 8px; }
+.admin-audio-field code {
+  background: var(--admin-surface-2); border-radius: 6px; padding: 1px 6px; font-size: 12.5px;
+}
+
+/* ---------- Modal vista previa / toast ---------- */
+.admin-modal { background: rgba(62, 47, 37, .55); padding: 18px; }
+.admin-modal-content {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: 24px;
+  box-shadow: var(--admin-shadow-lg);
+}
+.admin-modal-header { border-bottom: 1px solid var(--admin-line); background: var(--admin-surface); }
+.admin-modal-header h3 { font-size: 20px; }
+.admin-toast {
+  background: var(--admin-ink); color: var(--admin-bg);
+  border-radius: 999px; padding: 12px 20px;
+  box-shadow: var(--admin-shadow-lg); font-weight: 700;
+}
+
+/* ---------- Categorías / preguntas / datos ---------- */
+.admin-cat-form, .admin-question-controls {
+  background: var(--admin-surface); border: 1px solid var(--admin-line);
+  border-radius: 20px; padding: 18px; box-shadow: var(--admin-shadow);
+  margin-bottom: 14px;
+}
+.admin-cat-list, .admin-question-list { display: grid; gap: 12px; }
+.da-btn, .da-input { border-radius: 999px !important; min-height: 44px; }
+.da-btn-primary { background: var(--accent, #9c4a24) !important; border-color: var(--accent, #9c4a24) !important; color: var(--on-accent, #fff7ea) !important; }
+.da-drawer { background: var(--admin-surface) !important; color: var(--admin-ink); }
+
+/* ---------- Tabbar móvil tipo app ---------- */
+.admin-tabbar { display: none; }
+.admin-menu-toggle { display: none; }
+
+@media (max-width: 1023px) {
+  .admin-layout { display: block; padding: 0 14px; }
+  .admin-sidebar { display: none; }
+  .admin-sidebar.is-open {
+    display: block; position: fixed; z-index: 70;
+    left: 12px; right: 12px; top: calc(64px + env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - 160px); overflow-y: auto;
+  }
+  .admin-menu-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 46px; margin: 14px 0 0; padding: 8px 18px;
+    border: 1px solid var(--admin-line); border-radius: 999px;
+    background: var(--admin-surface); color: var(--admin-ink);
+    font: inherit; font-weight: 800; cursor: pointer;
+  }
+  .admin-main { padding: 16px 0 calc(104px + env(safe-area-inset-bottom, 0px)); }
+  .admin-tabbar {
+    display: flex; position: fixed; z-index: 65;
+    left: 12px; right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--admin-surface) 94%, transparent);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--admin-line);
+    border-radius: 24px;
+    box-shadow: var(--admin-shadow-lg);
+    padding: 6px;
+  }
+  .admin-tab {
+    flex: 1; min-height: 58px; position: relative;
+    border: 0; border-radius: 18px; background: transparent;
+    color: var(--admin-ink-2); font: inherit;
+    font-size: 11.5px; font-weight: 800; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  }
+  .admin-tab.active { background: var(--admin-surface-2); color: var(--admin-violet); }
+  .admin-tab-badge {
+    position: absolute; top: 5px; right: calc(50% - 24px);
+    background: var(--admin-violet); color: var(--on-accent, #fff7ea);
+    border-radius: 999px; padding: 0 7px; font-size: 11px; line-height: 18px;
+  }
+  .admin-tab-badge-warning { background: var(--admin-amber); color: #fff7ea; }
+  .admin-form-actions { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .admin-editor-actions { width: 100%; }
+  .admin-editor-actions .admin-button { flex: 1 1 30%; justify-content: center; }
+  .admin-view-actions { justify-content: stretch; }
+  .admin-view-actions .admin-search-input { max-width: none; flex-basis: 100%; }
+  .admin-view-actions .admin-select { flex: 1 1 45%; }
+  #article-form { padding: 16px 14px; border-radius: 20px; }
+  .admin-modal { padding: 0; align-items: flex-end; }
+  .admin-modal-content { border-radius: 24px 24px 0 0; max-height: 94dvh; }
+  .admin-login-inner { padding: 28px 22px; }
+  .admin-logout-text { display: none; }
+  .admin-brand-name { font-size: 18px; }
+}
+
+@media (min-width: 1024px) {
+  .admin-layout {
+    display: grid; grid-template-columns: 264px minmax(0, 1fr);
+    gap: 22px; align-items: start; padding: 22px 20px 0;
+  }
+  .admin-sidebar { position: sticky; top: 86px; }
+  .admin-main { padding: 4px 0 60px; }
+  .admin-article-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-dashboard-columns { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-button, .admin-article-card { transition: none; }
+  .admin-button:hover, .admin-article-card:hover { transform: none; }
+}
+
+/* Sheet de acciones/ajustes (admin-ui.js) en clave LoFi */
+.admin-unified-sheet {
+  background: var(--admin-surface) !important;
+  color: var(--admin-ink);
+  border: 1px solid var(--admin-line);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--admin-shadow-lg);
+}
+.admin-unified-group { color: var(--admin-ink-2) !important; }
+.admin-unified-scrim { background: rgba(62, 47, 37, .5); }
+.da-scrim { background: rgba(62, 47, 37, .45); }
+
+/* ============================================================
+   Correcciones tras prueba en teléfono (2026-12-22)
+   1) Editor legible en claro y oscuro: admin-ui.css pinta
+      p/h2/h3/strong/blockquote en #111 (pensado para fondo
+      blanco); sobre la superficie oscura LoFi quedaba texto
+      casi negro. Aquí todo el contenido hereda la tinta del
+      tema y los resaltados no tapan el texto.
+   2) Sheet de Ajustes sólido: fondo opaco, por encima de
+      tabbar/topbar, scrim que oscurece y botón de cierre.
+   ============================================================ */
+.admin-rich-editor,
+.admin-rich-editor p,
+.admin-rich-editor li,
+.admin-rich-editor h2,
+.admin-rich-editor h3,
+.admin-rich-editor h4,
+.admin-rich-editor blockquote,
+.admin-rich-editor span,
+.admin-rich-editor div {
+  color: var(--admin-ink) !important;
+}
+.admin-rich-editor p:first-of-type { color: var(--admin-ink) !important; }
+.admin-rich-editor strong, .admin-rich-editor b {
+  color: var(--admin-ink) !important;
+  background: linear-gradient(transparent 62%, var(--admin-amber-light) 0) !important;
+}
+.admin-rich-editor u {
+  color: var(--admin-ink) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-soft, #c96f4a);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.admin-rich-editor a { color: var(--admin-violet) !important; }
+.admin-rich-editor .fact-box, .admin-rich-editor .verdict-box {
+  background: var(--admin-surface-2) !important;
+  border: 1px solid var(--admin-line) !important;
+  color: var(--admin-ink) !important;
+}
+.admin-rich-editor .fact-box .label,
+.admin-rich-editor .verdict-box .label,
+.admin-rich-editor .fact-box > p:first-child,
+.admin-rich-editor .verdict-box > p:first-child {
+  color: var(--admin-violet) !important;
+}
+.admin-preview-content, .admin-preview-content p,
+.admin-preview-content li, .admin-preview-content h2,
+.admin-preview-content h3, .admin-preview-content strong,
+.admin-preview-content b, .admin-preview-content blockquote {
+  color: var(--admin-ink) !important;
+}
+.admin-preview-content strong, .admin-preview-content b {
+  background: linear-gradient(transparent 62%, var(--admin-amber-light) 0) !important;
+}
+
+/* Sheet de Ajustes: sólido, encima de todo, con cierre */
+.admin-unified-scrim {
+  z-index: 200 !important;
+  background: rgba(36, 26, 19, .62) !important;
+}
+.admin-unified-sheet {
+  z-index: 201 !important;
+  left: 8px !important; right: 8px !important;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: min(86dvh, 680px) !important;
+  overflow-y: auto !important;
+  background: var(--admin-surface) !important;
+  background-color: var(--admin-surface) !important;
+  opacity: 1 !important;
+  color: var(--admin-ink) !important;
+  border: 1px solid var(--admin-line) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--admin-shadow-lg) !important;
+  padding: 14px 16px 18px !important;
+}
+[data-theme="dark"] .admin-unified-sheet { background: #32241a !important; }
+.admin-unified-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 2px 2px 10px;
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  font-size: 20px; font-weight: 800; color: var(--admin-ink);
+}
+.admin-unified-close { flex: none; }
+.admin-unified-sheet .admin-button {
+  background: var(--admin-surface-2) !important;
+  color: var(--admin-ink) !important;
+  border: 1px solid var(--admin-line) !important;
+  justify-content: flex-start;
+}
+.admin-unified-sheet .admin-button-primary {
+  background: var(--accent, #9c4a24) !important;
+  border-color: var(--accent, #9c4a24) !important;
+  color: var(--on-accent, #fff7ea) !important;
+}
+[data-theme="dark"] .admin-unified-sheet .admin-button-primary { color: #2b1c11 !important; }
+.admin-unified-sheet .admin-button-danger {
+  background: var(--admin-red) !important;
+  border-color: var(--admin-red) !important;
+  color: #fff7ea !important;
+}
+.admin-unified-group { color: var(--admin-ink-2) !important; }
+
+/* ============================================================
+   Sheet de Ajustes 100% opaco (2026-12-22, segunda prueba)
+   Causa: --admin-surface se definía como var(--surface) y
+   --surface como var(--admin-surface): referencia circular,
+   el fondo caía a transparente y se veía el dashboard
+   detrás del panel. Aquí el fondo va en hex sólido directo,
+   sin variables ni backdrop-filter, en claro y oscuro.
+   ============================================================ */
+body.admin-page .admin-unified-sheet {
+  background: #fffaf0 !important;
+  background-color: #fffaf0 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+body.admin-page[data-theme="dark"] .admin-unified-sheet,
+[data-theme="dark"] body.admin-page .admin-unified-sheet {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+body.admin-page .admin-unified-scrim {
+  background: rgba(36, 26, 19, .72) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Misma superficie opaca para vista previa y toast */
+body.admin-page .admin-modal-content,
+body.admin-page .admin-modal-header {
+  background: #fffaf0 !important;
+  background-color: #fffaf0 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+body.admin-page[data-theme="dark"] .admin-modal-content,
+body.admin-page[data-theme="dark"] .admin-modal-header,
+[data-theme="dark"] body.admin-page .admin-modal-content,
+[data-theme="dark"] body.admin-page .admin-modal-header {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+body.admin-page .admin-toast {
+  background: #3e2f25 !important;
+  background-color: #3e2f25 !important;
+  color: #fbf3e4 !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.admin-page[data-theme="dark"] .admin-toast,
+[data-theme="dark"] body.admin-page .admin-toast {
+  background: #f6e9d7 !important;
+  background-color: #f6e9d7 !important;
+  color: #241a13 !important;
+}
+
+/* ============================================================
+   Contraste del sheet por tema (2026-12-22, tercera prueba)
+   En oscuro el sheet salió crema claro con título crema:
+   el override claro ganaba al oscuro. El tema vive en
+   <html data-theme="dark|light"> (admin.js). Aquí el
+   selector oscuro lleva html + atributo + body + clase,
+   especificidad mayor que la regla clara, y título,
+   etiquetas y cierre llevan color explícito por tema.
+   ============================================================ */
+html[data-theme="light"] body.admin-page .admin-unified-sheet,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-sheet {
+  background: #fffaf0 !important;
+  background-color: #fffaf0 !important;
+  color: #3e2f25 !important;
+}
+html[data-theme="dark"] body.admin-page .admin-unified-sheet {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+  color: #f6e9d7 !important;
+  border-color: #5a4230 !important;
+}
+html[data-theme="light"] body.admin-page .admin-unified-head,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-head {
+  color: #3e2f25 !important;
+}
+html[data-theme="dark"] body.admin-page .admin-unified-head {
+  color: #f6e9d7 !important;
+}
+html[data-theme="light"] body.admin-page .admin-unified-group,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-group {
+  color: #6f5847 !important;
+}
+html[data-theme="dark"] body.admin-page .admin-unified-group {
+  color: #d8bfa5 !important;
+}
+html[data-theme="dark"] body.admin-page .admin-unified-close {
+  color: #f6e9d7 !important;
+  border-color: #5a4230 !important;
+}
+/* Vista previa y toast con el mismo criterio por tema */
+html[data-theme="dark"] body.admin-page .admin-modal-content,
+html[data-theme="dark"] body.admin-page .admin-modal-header {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  color: #f6e9d7 !important;
+}
+html[data-theme="light"] body.admin-page .admin-modal-content,
+html:not([data-theme="dark"]) body.admin-page .admin-modal-content,
+html[data-theme="light"] body.admin-page .admin-modal-header,
+html:not([data-theme="dark"]) body.admin-page .admin-modal-header {
+  background: #fffaf0 !important;
+  background-color: #fffaf0 !important;
+  color: #3e2f25 !important;
+}
+html[data-theme="dark"] body.admin-page .admin-toast {
+  background: #f6e9d7 !important;
+  background-color: #f6e9d7 !important;
+  color: #241a13 !important;
+}
+html[data-theme="light"] body.admin-page .admin-toast,
+html:not([data-theme="dark"]) body.admin-page .admin-toast {
+  background: #3e2f25 !important;
+  background-color: #3e2f25 !important;
+  color: #fbf3e4 !important;
+}
+
+/* ============================================================
+   Sheet de Ajustes marrón oscuro en ambos temas
+   (2026-12-22, cuarta prueba)
+   Miguel: el crema claro se ve muy brilloso. El sheet pasa
+   a marrón oscuro sólido #32241a tanto en tema claro como
+   oscuro, con título, etiquetas y cierre en crema legible.
+   Mismo criterio para vista previa y toast.
+   ============================================================ */
+html[data-theme="light"] body.admin-page .admin-unified-sheet,
+html[data-theme="dark"] body.admin-page .admin-unified-sheet,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-sheet {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+  color: #f6e9d7 !important;
+  border-color: #5a4230 !important;
+}
+html[data-theme="light"] body.admin-page .admin-unified-head,
+html[data-theme="dark"] body.admin-page .admin-unified-head,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-head {
+  color: #f6e9d7 !important;
+}
+html[data-theme="light"] body.admin-page .admin-unified-group,
+html[data-theme="dark"] body.admin-page .admin-unified-group,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-group {
+  color: #d8bfa5 !important;
+}
+html[data-theme="light"] body.admin-page .admin-unified-close,
+html[data-theme="dark"] body.admin-page .admin-unified-close,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-close {
+  color: #f6e9d7 !important;
+  border-color: #6b4e36 !important;
+  background: #453222 !important;
+}
+/* Botones del sheet: café medio, distinguibles del fondo */
+html body.admin-page .admin-unified-sheet .admin-button:not(.admin-button-primary):not(.admin-button-danger) {
+  background: #453222 !important;
+  background-color: #453222 !important;
+  color: #f6e9d7 !important;
+  border-color: #6b4e36 !important;
+}
+/* Vista previa y toast: misma superficie marrón oscura */
+html[data-theme="light"] body.admin-page .admin-modal-content,
+html[data-theme="dark"] body.admin-page .admin-modal-content,
+html:not([data-theme="dark"]) body.admin-page .admin-modal-content,
+html[data-theme="light"] body.admin-page .admin-modal-header,
+html[data-theme="dark"] body.admin-page .admin-modal-header,
+html:not([data-theme="dark"]) body.admin-page .admin-modal-header {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+  color: #f6e9d7 !important;
+  border-color: #5a4230 !important;
+}
+html body.admin-page .admin-modal-content .admin-preview-content,
+html body.admin-page .admin-modal-content .admin-preview-content p,
+html body.admin-page .admin-modal-content .admin-preview-content li,
+html body.admin-page .admin-modal-content .admin-preview-content h2,
+html body.admin-page .admin-modal-content .admin-preview-content h3,
+html body.admin-page .admin-modal-content .admin-preview-content strong,
+html body.admin-page .admin-modal-content .admin-preview-content b,
+html body.admin-page .admin-modal-content .admin-preview-content blockquote {
+  color: #f6e9d7 !important;
+}
+html[data-theme="light"] body.admin-page .admin-toast,
+html[data-theme="dark"] body.admin-page .admin-toast,
+html:not([data-theme="dark"]) body.admin-page .admin-toast {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  color: #f6e9d7 !important;
+  border: 1px solid #5a4230 !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
