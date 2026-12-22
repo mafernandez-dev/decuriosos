@@ -1,6 +1,6 @@
 /* =========================================================
-   admin-ui.js — Sheet de Ajustes (completo) + sheet rápido de
-   Artículos (2 opciones) + conmutador Contenido + burbuja de
+   admin-ui.js — Sheet de Ajustes + sheet rápido de
+   Artículos (2 opciones) + burbuja de
    formato al seleccionar texto. Todo dentro de init().
    ========================================================= */
 (function () {
@@ -67,7 +67,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
         /* --- Sheet vivo: se actualiza si cambias de vista con él abierto --- */
-    var sheetViews = ['articles-view', 'editor-view', 'datos-view', 'dashboard-view', 'questions-view', 'categories-view']
+    var sheetViews = ['articles-view', 'editor-view', 'dashboard-view', 'categories-view']
       .map(function (id) { return document.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver && sheetViews.length) {
       var moSheet = new MutationObserver(function () {
@@ -113,6 +113,14 @@
     }
       function buildSheetContent(mode) {
       sheet.innerHTML = '';
+      var head = document.createElement('div'); head.className = 'admin-unified-head';
+      head.innerHTML = '<strong>Ajustes</strong>';
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button'; closeBtn.className = 'admin-icon-btn admin-unified-close';
+      closeBtn.setAttribute('aria-label', 'Cerrar ajustes');
+      closeBtn.innerHTML = '<i data-lucide="x" class="lucide-icon"></i>';
+      closeBtn.addEventListener('click', closeSheet);
+      head.appendChild(closeBtn); sheet.appendChild(head);
       if (mode === 'quick') {
         group('Acciones');
         btn('plus', 'Nuevo artículo', 'admin-button-primary', function () { clickId('new-article-btn'); });
@@ -122,23 +130,14 @@
       }
       
       var vNow = currentAdminView();
-      var API = window.QPS_DATOS_API || {};
-      var inContent = (vNow === 'articles' || vNow === 'datos' || vNow === 'editor');
+      var inContent = (vNow === 'articles' || vNow === 'editor');
       if (!inContent) {
         group('Navegación');
         btn('layout-dashboard', 'Dashboard', '', function () { clickNav('dashboard'); });
-        btn('file-text', 'Contenido', '', function () { clickNav('articles'); });
-        btn('message-circle', 'Preguntas', '', function () { clickNav('questions'); });
+        btn('file-text', 'Artículos', '', function () { clickNav('articles'); });
         btn('tags', 'Categorías', '', function () { clickNav('categories'); });
-        btn('sparkles', 'Datos curiosos', '', function () { clickNav('datos'); });
       }
-      if (vNow === 'datos') {
-        group('Acciones rápidas');
-        btn('plus', 'Nuevo dato', 'admin-button-primary', function () { if (API.newDatum) API.newDatum(); });
-        btn('upload', 'Exportar JSON', '', function () { if (API.exportJson) API.exportJson(); });
-        btn('download', 'Importar JSON', '', function () { if (API.importJson) API.importJson(); });
-        btn('external-link', 'Ver en el sitio', '', function () { if (API.openSite) API.openSite(); });
-      } else if (vNow === 'editor') {
+      if (vNow === 'editor') {
         group('Editor');
         btn('eye', 'Vista previa', '', function () { clickId('preview-article-btn'); });
         btn('save', 'Guardar borrador', '', function () { clickId('save-draft-btn'); });
@@ -249,42 +248,6 @@
       syncPill();
     }
 
-    /* ---------- Conmutador Contenido (Artículos | Datos) ---------- */
-    var artNav = document.querySelector('.admin-nav-item[data-view="articles"]');
-    if (artNav) { var nl = artNav.querySelectorAll('span')[1]; if (nl) nl.textContent = 'Contenido'; }
-    var artTab = document.querySelector('.admin-tab[data-view="articles"]');
-    if (artTab) { var tl = artTab.querySelector('span'); if (tl) tl.textContent = 'Contenido'; }
-    function addSwitch(hostId) {
-      var host = document.getElementById(hostId);
-      if (!host || host.querySelector('.admin-content-switch')) return;
-      var sw = document.createElement('div');
-      sw.className = 'admin-content-switch';
-      sw.innerHTML = '<button type="button" data-cs="articles">Artículos</button><button type="button" data-cs="datos">Datos curiosos</button>';
-      host.insertBefore(sw, host.firstChild);
-      sw.querySelectorAll('[data-cs]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var nav = document.querySelector('.admin-nav-item[data-view="' + b.getAttribute('data-cs') + '"]');
-          if (nav) nav.click();
-        });
-      });
-    }
-    addSwitch('articles-view');
-    addSwitch('datos-view');
-    function syncSwitch() {
-      var av = document.getElementById('articles-view'), dv = document.getElementById('datos-view');
-      var mode = av && !av.hidden ? 'articles' : (dv && !dv.hidden ? 'datos' : null);
-      document.querySelectorAll('.admin-content-switch').forEach(function (sw) {
-        sw.querySelectorAll('[data-cs]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-cs') === mode); });
-        sw.style.display = mode ? '' : 'none';
-      });
-    }
-    var av = document.getElementById('articles-view'), dv = document.getElementById('datos-view');
-    if (av && dv && window.MutationObserver) {
-      var mo = new MutationObserver(syncSwitch);
-      mo.observe(av, { attributes: true, attributeFilter: ['hidden', 'class'] });
-      mo.observe(dv, { attributes: true, attributeFilter: ['hidden', 'class'] });
-    }
-    syncSwitch();
 
     /* ---------- Burbuja de formato al seleccionar ---------- */
         var CMDS = [
@@ -409,7 +372,7 @@
     if (delBtn0 && delBtn0.parentElement) delBtn0.parentElement.style.display = 'none';
 
     function currentAdminView() {
-      var ids = ['editor-view', 'datos-view', 'articles-view', 'dashboard-view', 'questions-view', 'categories-view'];
+      var ids = ['editor-view', 'articles-view', 'dashboard-view', 'categories-view'];
       for (var i = 0; i < ids.length; i++) {
         var el = document.getElementById(ids[i]);
         if (el && !el.hidden) return ids[i].replace('-view', '');
@@ -433,8 +396,7 @@
       if (!dyn) return;
       dyn.innerHTML = '';
       var v = currentAdminView();
-      var API = window.QPS_DATOS_API || {};
-      var inContent = (v === 'articles' || v === 'editor' || v === 'datos');
+      var inContent = (v === 'articles' || v === 'editor');
       if (qaSection) qaSection.style.display = inContent ? '' : 'none';
       if (!inContent) { if (window.lucide) window.lucide.createIcons(); return; }
       if (v === 'editor') {
@@ -443,11 +405,6 @@
         qbtn('rocket', 'Publicar', 'admin-button-primary', 'publish-article-btn');
         var d = $('delete-article-btn');
         if (d && !d.hidden) qbtn('trash-2', 'Eliminar', 'admin-button-danger', 'delete-article-btn');
-      } else if (v === 'datos') {
-        qbtn('plus', 'Nuevo dato', 'admin-button-primary', null, function () { if (API.newDatum) API.newDatum(); });
-        qbtn('upload', 'Exportar JSON', '', null, function () { if (API.exportJson) API.exportJson(); });
-        qbtn('download', 'Importar JSON', '', null, function () { if (API.importJson) API.importJson(); });
-        qbtn('external-link', 'Ver en el sitio', '', null, function () { if (API.openSite) API.openSite(); });
       } else {
         qbtn('plus', 'Nuevo artículo', 'admin-button-primary', 'new-article-btn');
         qbtn('upload', 'Exportar JSON', '', 'export-articles-btn');
@@ -456,7 +413,7 @@
       }
       if (window.lucide) window.lucide.createIcons();
     }
-    var viewNodes = ['articles-view', 'editor-view', 'datos-view', 'dashboard-view', 'questions-view', 'categories-view']
+    var viewNodes = ['articles-view', 'editor-view', 'dashboard-view', 'categories-view']
       .map(function (id) { return document.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver && viewNodes.length) {
       var moQ = new MutationObserver(renderQuick);
@@ -475,7 +432,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  /* ---------- Editor de fuentes reutilizable (artículos y datos) ---------- */
+  /* ---------- Editor de fuentes reutilizable (artículos) ---------- */
 window.QPS_SOURCES = (function () {
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function row(s) {

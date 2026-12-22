@@ -9,7 +9,6 @@
 <title>Administrar artículos — DeCuriosos</title>
 <link rel="stylesheet" href="styles.css" />
 <link rel="stylesheet" href="admin.css" />
-<link rel="stylesheet" href="admin-datos.css" />
 <link rel="stylesheet" href="admin-ui.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,7 +18,6 @@
 <script src="config.js"></script>
 <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <script src="admin.js" defer></script>
-<script src="admin-datos.js" defer></script>
 <script src="admin-ui.js" defer></script>
 <script src="admin-translate.js" defer></script>
 <script src="admin-seo.js" defer></script>
@@ -75,11 +73,6 @@
             <span>Artículos</span>
             <span id="article-count" class="admin-nav-badge">0</span>
           </button>
-          <button class="admin-nav-item" data-view="questions">
-            <span class="admin-nav-icon"><i data-lucide="message-circle" class="lucide-icon"></i></span>
-            <span>Preguntas</span>
-            <span id="question-count" class="admin-nav-badge admin-nav-badge-warning">0</span>
-          </button>
           <button class="admin-nav-item" data-view="categories">
             <span class="admin-nav-icon"><i data-lucide="tags" class="lucide-icon"></i></span>
             <span>Categorías</span>
@@ -116,27 +109,12 @@
 
      <div class="admin-stats-grid">
   <section class="admin-stat-group">
-    <h3 class="admin-stat-group-title">Contenido</h3>
+    <h3 class="admin-stat-group-title">Contenido nuevo</h3>
     <div class="admin-stat-group-row">
-      <button type="button" class="admin-stat-mini" data-jump="articles" data-filter="all"><strong id="stat-articles">0</strong><span>Artículos</span></button>
-      <button type="button" class="admin-stat-mini" data-jump="datos"><strong id="stat-datos">0</strong><span>Datos</span></button>
+      <button type="button" class="admin-stat-mini" data-jump="articles" data-filter="new"><strong id="stat-articles">0</strong><span>Episodios</span></button>
       <button type="button" class="admin-stat-mini" data-jump="articles" data-filter="published"><strong id="stat-published">0</strong><span>Publicados</span></button>
       <button type="button" class="admin-stat-mini" data-jump="articles" data-filter="draft"><strong id="stat-drafts">0</strong><span>Borradores</span></button>
-    </div>
-  </section>
-  <section class="admin-stat-group">
-    <h3 class="admin-stat-group-title">Comentarios</h3>
-    <div class="admin-stat-group-row">
-      <button type="button" class="admin-stat-mini" data-jump="questions" data-status="pending"><strong id="stat-pending">0</strong><span>Pendientes</span></button>
-      <button type="button" class="admin-stat-mini" data-jump="questions" data-status="approved"><strong id="stat-approved">0</strong><span>Aprobadas</span></button>
-      <button type="button" class="admin-stat-mini" data-jump="questions" data-status="rejected"><strong id="stat-rejected">0</strong><span>Rechazadas</span></button>
-      <button type="button" class="admin-stat-mini" data-jump="questions" data-status="done"><strong id="stat-done">0</strong><span>Historial</span></button>
-    </div>
-  </section>
-  <section class="admin-stat-group">
-    <h3 class="admin-stat-group-title">Comunidad</h3>
-    <div class="admin-stat-group-row">
-      <button type="button" class="admin-stat-mini"><strong id="stat-subs">0</strong><span>Suscriptores</span></button>
+      <button type="button" class="admin-stat-mini" data-jump="articles" data-filter="archive"><strong id="stat-archive">0</strong><span>Archivo anterior</span></button>
     </div>
   </section>
 </div>
@@ -159,10 +137,12 @@
             <h2 class="admin-view-title">Artículos</h2>
             <div class="admin-view-actions">
               <input type="text" id="article-search" placeholder="Buscar artículos..." class="admin-search-input" />
-              <select id="article-filter" class="admin-select" aria-label="Filtrar por estado">
-                <option value="all">Todos</option>
+              <select id="article-filter" class="admin-select" aria-label="Filtrar artículos">
+                <option value="new" selected>Episodios nuevos</option>
                 <option value="published">Publicados</option>
-                <option value="draft">Borradores</option>
+                <option value="draft">Borradores nuevos</option>
+                <option value="archive">Archivo anterior</option>
+                <option value="all">Todos (incl. archivo)</option>
               </select>
               <select id="article-category-filter" class="admin-select" aria-label="Filtrar por categoría">
                 <option value="all">Todas las categorías</option>
@@ -173,24 +153,6 @@
           <p id="article-list-status" class="admin-muted"></p>
         </div>
 
-        <!-- QUESTIONS -->
-        <div id="questions-view" class="admin-view" hidden>
-          <div class="admin-view-header">
-            <h2 class="admin-view-title">Preguntas de la comunidad</h2>
-            <button id="reload-questions-btn" class="admin-button admin-button-light"><i data-lucide="refresh-cw" class="lucide-icon"></i><span>Actualizar</span></button>
-          </div>
-          <div class="admin-question-controls">
-            <select id="question-status-filter" class="admin-select">
-              <option value="pending">Pendientes</option>
-              <option value="approved">Aprobadas</option>
-              <option value="rejected">Rechazadas</option>
-              <option value="done">Historial · hechas artículo</option>
-            </select>
-            <input type="text" id="question-search" placeholder="Buscar pregunta…" class="admin-search-input" />
-          </div>
-          <div id="question-list" class="admin-question-list"></div>
-          <p id="question-status" class="admin-status" role="status"></p>
-        </div>
 
                 <!-- CATEGORIES -->
         <div id="categories-view" class="admin-view" hidden>
@@ -358,11 +320,6 @@
         <i data-lucide="file-text" class="lucide-icon"></i>
         <span>Artículos</span>
         <span id="tab-articles-count" class="admin-tab-badge">0</span>
-      </button>
-      <button type="button" class="admin-tab" data-view="questions" aria-label="Preguntas">
-        <i data-lucide="message-circle" class="lucide-icon"></i>
-        <span>Preguntas</span>
-        <span id="tab-questions-count" class="admin-tab-badge admin-tab-badge-warning">0</span>
       </button>
       <button type="button" class="admin-tab" data-view="categories" aria-label="Categorías">
         <i data-lucide="tags" class="lucide-icon"></i>

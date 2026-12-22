@@ -455,3 +455,105 @@ body.admin-page {
 .admin-unified-group { color: var(--admin-ink-2) !important; }
 .admin-unified-scrim { background: rgba(62, 47, 37, .5); }
 .da-scrim { background: rgba(62, 47, 37, .45); }
+
+/* ============================================================
+   Correcciones tras prueba en teléfono (2026-12-22)
+   1) Editor legible en claro y oscuro: admin-ui.css pinta
+      p/h2/h3/strong/blockquote en #111 (pensado para fondo
+      blanco); sobre la superficie oscura LoFi quedaba texto
+      casi negro. Aquí todo el contenido hereda la tinta del
+      tema y los resaltados no tapan el texto.
+   2) Sheet de Ajustes sólido: fondo opaco, por encima de
+      tabbar/topbar, scrim que oscurece y botón de cierre.
+   ============================================================ */
+.admin-rich-editor,
+.admin-rich-editor p,
+.admin-rich-editor li,
+.admin-rich-editor h2,
+.admin-rich-editor h3,
+.admin-rich-editor h4,
+.admin-rich-editor blockquote,
+.admin-rich-editor span,
+.admin-rich-editor div {
+  color: var(--admin-ink) !important;
+}
+.admin-rich-editor p:first-of-type { color: var(--admin-ink) !important; }
+.admin-rich-editor strong, .admin-rich-editor b {
+  color: var(--admin-ink) !important;
+  background: linear-gradient(transparent 62%, var(--admin-amber-light) 0) !important;
+}
+.admin-rich-editor u {
+  color: var(--admin-ink) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-soft, #c96f4a);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.admin-rich-editor a { color: var(--admin-violet) !important; }
+.admin-rich-editor .fact-box, .admin-rich-editor .verdict-box {
+  background: var(--admin-surface-2) !important;
+  border: 1px solid var(--admin-line) !important;
+  color: var(--admin-ink) !important;
+}
+.admin-rich-editor .fact-box .label,
+.admin-rich-editor .verdict-box .label,
+.admin-rich-editor .fact-box > p:first-child,
+.admin-rich-editor .verdict-box > p:first-child {
+  color: var(--admin-violet) !important;
+}
+.admin-preview-content, .admin-preview-content p,
+.admin-preview-content li, .admin-preview-content h2,
+.admin-preview-content h3, .admin-preview-content strong,
+.admin-preview-content b, .admin-preview-content blockquote {
+  color: var(--admin-ink) !important;
+}
+.admin-preview-content strong, .admin-preview-content b {
+  background: linear-gradient(transparent 62%, var(--admin-amber-light) 0) !important;
+}
+
+/* Sheet de Ajustes: sólido, encima de todo, con cierre */
+.admin-unified-scrim {
+  z-index: 200 !important;
+  background: rgba(36, 26, 19, .62) !important;
+}
+.admin-unified-sheet {
+  z-index: 201 !important;
+  left: 8px !important; right: 8px !important;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: min(86dvh, 680px) !important;
+  overflow-y: auto !important;
+  background: var(--admin-surface) !important;
+  background-color: var(--admin-surface) !important;
+  opacity: 1 !important;
+  color: var(--admin-ink) !important;
+  border: 1px solid var(--admin-line) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--admin-shadow-lg) !important;
+  padding: 14px 16px 18px !important;
+}
+[data-theme="dark"] .admin-unified-sheet { background: #32241a !important; }
+.admin-unified-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 2px 2px 10px;
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  font-size: 20px; font-weight: 800; color: var(--admin-ink);
+}
+.admin-unified-close { flex: none; }
+.admin-unified-sheet .admin-button {
+  background: var(--admin-surface-2) !important;
+  color: var(--admin-ink) !important;
+  border: 1px solid var(--admin-line) !important;
+  justify-content: flex-start;
+}
+.admin-unified-sheet .admin-button-primary {
+  background: var(--accent, #9c4a24) !important;
+  border-color: var(--accent, #9c4a24) !important;
+  color: var(--on-accent, #fff7ea) !important;
+}
+[data-theme="dark"] .admin-unified-sheet .admin-button-primary { color: #2b1c11 !important; }
+.admin-unified-sheet .admin-button-danger {
+  background: var(--admin-red) !important;
+  border-color: var(--admin-red) !important;
+  color: #fff7ea !important;
+}
+.admin-unified-group { color: var(--admin-ink-2) !important; }

@@ -8,10 +8,6 @@ var $ = function (id) { return document.getElementById(id); };
 var client = null;
 var currentArticle = null;
 var allArticles = [];
-var questionsCache = [];
-var pendingCount = 0;
-var currentQStatus = 'pending';
-var qSearch = '';
 var draftKey = 'admin_draft';
 var currentView = 'articles';
 
@@ -22,8 +18,6 @@ var saveStatus = $('save-status');
 var form = $('article-form');
 var editorEmpty = $('editor-empty');
 var articleList = $('article-list');
-var questionList = $('question-list');
-var questionStatus = $('question-status');
 var toast = $('toast');
 var toastMessage = $('toast-message');
 
@@ -90,6 +84,11 @@ function articleTitle(article) {
   return (article.content_es && article.content_es.title) || article.slug;
 }
 
+var NEW_CATEGORY_SLUGS = ['misterios-domesticos', 'animales-con-problemas-humanos', 'que-pasaria-si'];
+function isNewArticle(article) { return NEW_CATEGORY_SLUGS.indexOf(article && article.category) !== -1; }
+function newArticles() { return allArticles.filter(isNewArticle); }
+function archiveArticles() { return allArticles.filter(function (a) { return !isNewArticle(a); }); }
+
 function switchView(view) {
   currentView = view;
   document.querySelectorAll('.admin-tab').forEach(function (t) {
@@ -105,68 +104,23 @@ function switchView(view) {
   if (navBtn) navBtn.classList.add('active');
 
   if (view === 'articles') paintList();
-  if (view === 'questions') loadQuestions();
-  if (view === 'categories') { loadDatosUsage().then(function () { paintCategories(); }); }
+  if (view === 'categories') paintCategories();
   if (view === 'dashboard') loadDashboard();
-}
-
-function updateQuestionBadge() {
-  var qc = $('question-count'); if (qc) qc.textContent = pendingCount;
-  var sp = $('stat-pending'); if (sp) sp.textContent = pendingCount;
-  var tq = $('tab-questions-count'); if (tq) tq.textContent = pendingCount;
-}
-
-async function loadPendingCount() {
-  try {
-    var r = await client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-    if (!r.error) pendingCount = r.count || 0;
-  } catch (e) {}
-  updateQuestionBadge();
 }
 
 async function loadDashboard() {
   var set = function (id, v) { var el = $(id); if (el) el.textContent = v; };
-  var publishedArticles = allArticles.filter(function (a) { return a.status === 'published'; }).length;
-  var drafts = allArticles.filter(function (a) { return a.status === 'draft'; }).length;
-  var datosCount = 0;
-  try {
-    var rd = await client.from('datos').select('id', { count: 'exact', head: true });
-    if (!rd.error) datosCount = rd.count || 0;
-  } catch (e) {}
-  set('stat-articles', allArticles.length);
-  set('stat-datos', datosCount);
-  set('stat-published', publishedArticles + datosCount);
+  var fresh = newArticles();
+  var publishedArticles = fresh.filter(function (a) { return a.status === 'published'; }).length;
+  var drafts = fresh.filter(function (a) { return a.status === 'draft'; }).length;
+  set('stat-articles', fresh.length);
+  set('stat-published', publishedArticles);
   set('stat-drafts', drafts);
-  set('article-count', allArticles.length);
-  var ta = $('tab-articles-count'); if (ta) ta.textContent = allArticles.length;
-  updateQuestionBadge();
-
-  // Preguntas por estado (3 queries en paralelo)
-  try {
-    var results = await Promise.all([
-      client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-      client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
-      client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'rejected'),
-      client.from('community_questions').select('*', { count: 'exact', head: true }).eq('status', 'done')
-    ]);
-    if (!results[0].error) set('stat-pending', results[0].count || 0);
-    if (!results[1].error) set('stat-approved', results[1].count || 0);
-    if (!results[2].error) set('stat-rejected', results[2].count || 0);
-    if (!results[3].error) set('stat-done', results[3].count || 0);
-  } catch (e) {}
-
-  // Suscriptores
-  try {
-    var r = await client.from('newsletter_subscribers').select('*', { count: 'exact', head: true });
-    if (!r.error) set('stat-subs', r.count || 0);
-  } catch (e) {}
-  
-
-  // Barras por categoría
+  set('stat-archive', archiveArticles().length);
+  set('article-count', fresh.length);
+  var ta = $('tab-articles-count'); if (ta) ta.textContent = fresh.length;
   renderCategoryBars();
-
-  // Actividad reciente
-  var recent = allArticles.slice(0, 6);
+  var recent = fresh.slice(0, 6);
   var activityList = $('recent-activity-list');
   if (activityList) {
     activityList.innerHTML = '';
@@ -189,9 +143,9 @@ async function loadDashboard() {
 function renderCategoryBars() {
   var container = $('category-bars');
   if (!container) return;
-  var total = allArticles.length || 1;
+  var total = newArticles().length || 1;
   container.innerHTML = '';
-  categories.forEach(function (c) {
+  categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).forEach(function (c) {
     var count = categoryUsage(c.slug);
     var pct = Math.round((count / total) * 100);
     var row = document.createElement('div');
@@ -215,13 +169,17 @@ function paintList() {
   articleList.innerHTML = '';
   var filter = $('article-filter');
   var search = $('article-search');
-  var filterValue = filter ? filter.value : 'all';
+  var filterValue = filter ? filter.value : 'new';
   var searchValue = search ? search.value.toLowerCase() : '';
   var catFilter = $('article-category-filter');
   var catValue = catFilter ? catFilter.value : 'all';
 
   var filtered = allArticles.filter(function (article) {
-    var matchFilter = filterValue === 'all' || article.status === filterValue;
+    var matchFilter =
+      filterValue === 'all' ? true :
+      filterValue === 'archive' ? !isNewArticle(article) :
+      filterValue === 'published' || filterValue === 'draft' ? (isNewArticle(article) && article.status === filterValue) :
+      isNewArticle(article);
     var matchCat = catValue === 'all' || article.category === catValue;
     var matchSearch = !searchValue || articleTitle(article).toLowerCase().indexOf(searchValue) !== -1 || article.slug.toLowerCase().indexOf(searchValue) !== -1;
     return matchFilter && matchCat && matchSearch;
@@ -241,7 +199,7 @@ function paintList() {
   });
 
   var statusEl = $('article-list-status');
-  if (statusEl) statusEl.textContent = filtered.length ? filtered.length + ' artículos' : 'No hay artículos.';
+  if (statusEl) statusEl.textContent = filtered.length ? filtered.length + (filterValue === 'archive' ? ' en el archivo anterior' : ' episodios') : 'No hay artículos en este filtro.';
 }
 
 async function loadArticles() {
@@ -260,23 +218,12 @@ async function loadArticles() {
 
 /* ---------- CATEGORÍAS ---------- */
 var DEFAULT_CATEGORIES = [
-  { slug: 'historia', label_es: 'Historia', label_en: 'History', color: '#5B21B6' },
-  { slug: 'animales', label_es: 'Animales', label_en: 'Animals', color: '#BE185D' },
-  { slug: 'espacio',  label_es: 'Espacio',  label_en: 'Space',   color: '#0E7490' },
-  { slug: 'musica',   label_es: 'Música',   label_en: 'Music',   color: '#B45309' },
-  { slug: 'internet', label_es: 'Internet', label_en: 'Internet', color: '#15803D' }
+  { slug: 'misterios-domesticos', label_es: 'Misterios Domésticos', label_en: 'Domestic Mysteries', color: '#B45309' },
+  { slug: 'animales-con-problemas-humanos', label_es: 'Animales con problemas humanos', label_en: 'Animals with Human Problems', color: '#BE185D' },
+  { slug: 'que-pasaria-si', label_es: '¿Qué pasaría si?', label_en: 'What If?', color: '#0E7490' }
 ];
 var categories = DEFAULT_CATEGORIES.slice();
 
-var datosByCat = {};
-async function loadDatosUsage() {
-  datosByCat = {};
-  try {
-    var r = await client.from('datos').select('cat');
-    if (!r.error) (r.data || []).forEach(function (d) { datosByCat[d.cat] = (datosByCat[d.cat] || 0) + 1; });
-  } catch (e) {}
-}
-function datosUsage(slug) { return datosByCat[slug] || 0; }
 
 function publishCategories() {
   window.QPS_ADMIN_CATEGORIES = categories.slice();
@@ -284,14 +231,14 @@ function publishCategories() {
 }
 
 function updateCategoryBadge() {
-  var el = $('category-count'); if (el) el.textContent = categories.length;
+  var el = $('category-count'); if (el) el.textContent = categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).length;
 }
 
 function paintCategoryFilter() {
   var sel = $('article-category-filter');
   if (!sel) return;
   var current = sel.value || 'all';
-  sel.innerHTML = '<option value="all">Todas las categorías</option>' + categories.map(function (c) {
+  sel.innerHTML = '<option value="all">Todas las categorías nuevas</option>' + categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).map(function (c) {
     return '<option value="' + c.slug + '">' + (c.label_es || c.slug) + '</option>';
   }).join('');
   sel.value = categories.some(function (c) { return c.slug === current; }) ? current : 'all';
@@ -306,7 +253,7 @@ async function loadCategories() {
     categories = DEFAULT_CATEGORIES.slice();
   }
   updateCategoryBadge();
-  renderCategoryOptions($('article-category') ? $('article-category').value : 'historia');
+  renderCategoryOptions($('article-category') ? $('article-category').value : 'que-pasaria-si');
   paintCategories();
   paintCategoryFilter();
   renderCategoryBars();
@@ -315,7 +262,7 @@ async function loadCategories() {
 
 function renderCategoryOptions(selected) {
   var sel = $('article-category'); if (!sel) return;
-  var value = selected || sel.value || 'historia';
+  var value = selected || sel.value || 'que-pasaria-si';
   sel.innerHTML = '';
   var known = categories.some(function (c) { return c.slug === value; });
   if (!known && value && value !== '__new__') {
@@ -323,7 +270,7 @@ function renderCategoryOptions(selected) {
     tmp.value = value; tmp.textContent = value;
     sel.appendChild(tmp);
   }
-  categories.forEach(function (c) {
+  categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).forEach(function (c) {
     var o = document.createElement('option');
     o.value = c.slug; o.textContent = c.label_es;
     sel.appendChild(o);
@@ -341,7 +288,7 @@ function categoryUsage(slug) {
 function paintCategories() {
   var box = $('category-list'); if (!box) return;
   box.innerHTML = '';
-  categories.forEach(function (c) {
+  categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).forEach(function (c) {
     var card = document.createElement('article');
     card.className = 'admin-cat-card';
     var dot = document.createElement('span');
@@ -354,8 +301,7 @@ function paintCategories() {
     var usage = document.createElement('span');
     usage.className = 'admin-cat-usage';
     var n = categoryUsage(c.slug);
-    var m = datosUsage(c.slug);
-    usage.textContent = n + (n === 1 ? ' artículo' : ' artículos') + (m ? ' · ' + m + (m === 1 ? ' dato' : ' datos') : '');
+    usage.textContent = n + (n === 1 ? ' episodio' : ' episodios');
     var actions = document.createElement('div');
     actions.className = 'admin-question-actions';
     actions.append(
@@ -366,7 +312,7 @@ function paintCategories() {
     box.appendChild(card);
   });
   var st = $('category-list-status');
-  if (st) st.textContent = categories.length + ' categorías · las que están en uso no se pueden eliminar';
+  if (st) st.textContent = 'Categorías del nuevo DeCuriosos · las que están en uso no se pueden eliminar';
   if (window.lucide) lucide.createIcons();
 }
 
@@ -401,11 +347,6 @@ async function saveCategoryEdit(c, es, en, color) {
 async function deleteCategory(c) {
   var n = categoryUsage(c.slug);
   if (n > 0) { showToast('No se puede eliminar: ' + n + ' artículo(s) la usan.'); return; }
-  var m = datosUsage(c.slug);
-if (m > 0) { showToast('No se puede eliminar: ' + m + ' dato(s) inútil(es) la usan.'); return; }
-  var nd = 0;
-  try { var rd = await client.from('datos').select('id', { count: 'exact', head: true }).eq('cat', c.slug); nd = rd.count || 0; } catch (e) {}
-  if (nd > 0) { showToast('No se puede eliminar: ' + nd + ' dato(s) inútil(es) la usan.'); return; }
   if (!window.confirm('¿Eliminar la categoría "' + c.label_es + '"?')) return;
   try {
     var r = await client.from('categories').delete().eq('slug', c.slug);
@@ -481,115 +422,12 @@ if (quickCreateBtn) quickCreateBtn.addEventListener('click', async function () {
   } else status(st, 'No se pudo crear.', 'error');
 });
 
-/* ---------- PREGUNTAS (control completo) ---------- */
-function paintQuestions() {
-  if (!questionList) return;
-  questionList.innerHTML = '';
-  var list = questionsCache.filter(function (q) { return !qSearch || q.text.toLowerCase().indexOf(qSearch) !== -1; });
-
-  if (!list.length) {
-    var emptyIcon = currentQStatus === 'pending' ? '🎉' : '🔍';
-    var emptyMsg = currentQStatus === 'pending' ? 'No hay preguntas pendientes.' : 'Ninguna pregunta en este estado.';
-    questionList.innerHTML = '<div class="admin-empty-state"><div class="admin-empty-icon">' + emptyIcon + '</div><p>' + emptyMsg + '</p></div>';
-    return;
-  }
-  list.forEach(buildQuestionCard);
-    if (window.lucide) lucide.createIcons();
-}
-
 function makeAction(label, cls, fn, iconName) {
   var b = document.createElement('button');
   b.type = 'button'; b.className = 'admin-button ' + cls;
   b.innerHTML = (iconName ? '<i data-lucide="' + iconName + '" class="lucide-icon"></i>' : '') + '<span>' + label + '</span>';
   b.addEventListener('click', fn);
   return b;
-}
-
-function buildQuestionCard(q) {
-  var card = document.createElement('article');
-  card.className = 'admin-question-card';
-
-  var p = document.createElement('p'); p.className = 'admin-question-text'; p.textContent = q.text;
-  var meta = document.createElement('div'); meta.className = 'admin-question-meta';
-  var time = document.createElement('span'); time.className = 'admin-question-date';
-  time.textContent = new Date(q.created_at).toLocaleString();
-  var actions = document.createElement('div'); actions.className = 'admin-question-actions';
-
-      if (currentQStatus === 'pending') {
-    actions.append(makeAction('Aprobar', 'admin-button-approve', function () { setQuestionStatus(q.id, 'approved'); }, 'check'));
-    actions.append(makeAction('Editar', 'admin-button-light', function () { startEditQuestion(q, card); }, 'pencil'));
-  } else if (currentQStatus === 'approved') {
-    actions.append(makeAction('Revocar', 'admin-button-light', function () { setQuestionStatus(q.id, 'pending'); }, 'undo-2'));
-    actions.append(makeAction('Hecha', 'admin-button-approve', function () { setQuestionStatus(q.id, 'done'); }, 'archive'));
-  } else if (currentQStatus === 'done') {
-    actions.append(makeAction('Restaurar', 'admin-button-light', function () { setQuestionStatus(q.id, 'approved'); }, 'rotate-ccw'));
-  } else {
-    actions.append(makeAction('Recuperar', 'admin-button-light', function () { setQuestionStatus(q.id, 'pending'); }, 'rotate-ccw'));
-  }
-
-  meta.append(time, actions);
-  card.append(p, meta);
-  questionList.appendChild(card);
-}
-
-function startEditQuestion(q, card) {
-  card.innerHTML = '';
-  var ta = document.createElement('textarea'); ta.className = 'admin-question-edit'; ta.value = q.text; ta.maxLength = 140;
-  var row = document.createElement('div'); row.className = 'admin-question-edit-actions';
-  row.append(
-    makeAction('Guardar', 'admin-button-primary', function () { saveQuestionText(q, ta.value.trim()); }, 'save'),
-    makeAction('Cancelar', 'admin-button-ghost', function () { paintQuestions(); }, 'x')
-  );
-    if (currentQStatus === 'pending') {
-    row.append(makeAction('Rechazar', 'admin-button-reject', function () { setQuestionStatus(q.id, 'rejected'); }, 'x'));
-  }
-  card.append(ta, row);
-  ta.focus();
-}
-
-async function saveQuestionText(q, text) {
-  if (!text) { status(questionStatus, 'El texto no puede quedar vacío.', 'error'); return; }
-  if (text.length > 140) { status(questionStatus, 'Máximo 140 caracteres.', 'error'); return; }
-  status(questionStatus, 'Guardando…');
-  try {
-    var r = await client.from('community_questions').update({ text: text }).eq('id', q.id).select('id').single();
-    if (r.error) throw r.error;
-    showToast('✏️ Pregunta actualizada');
-    await loadQuestions();
-  } catch (error) {
-    status(questionStatus, friendlyError(error), 'error');
-  }
-}
-
-async function setQuestionStatus(id, next) {
-  status(questionStatus, next === 'approved' ? 'Aprobando…' : next === 'rejected' ? 'Rechazando…' : 'Moviendo…');
-  try {
-    var r = await client.from('community_questions').update({ status: next }).eq('id', id).select('id').single();
-    if (r.error) throw r.error;
-    showToast(next === 'approved' ? '✅ Aprobada' : next === 'rejected' ? '❌ Rechazada' : next === 'done' ? '📦 Archivada en historial' : '↩︎ Movida a pendientes');
-    await loadQuestions();
-  } catch (error) {
-    status(questionStatus, friendlyError(error), 'error');
-  }
-}
-
-async function loadQuestions(statusVal) {
-  if (statusVal) currentQStatus = statusVal;
-  if (!questionList) return;
-  status(questionStatus, 'Cargando preguntas…');
-  try {
-    var r = await client.from('community_questions')
-      .select('id,text,created_at')
-      .eq('status', currentQStatus)
-      .order('created_at', { ascending: true });
-    if (r.error) throw r.error;
-    questionsCache = r.data || [];
-    paintQuestions();
-    await loadPendingCount();
-    status(questionStatus, '');
-  } catch (error) {
-    status(questionStatus, friendlyError(error), 'error');
-  }
 }
 
 /* ---------- EDITOR ---------- */
@@ -798,7 +636,6 @@ async function signIn(event) {
     showWorkspace();
     await loadArticles();
     await loadCategories();
-    await loadQuestions();
   } catch (error) {
     showLogin(friendlyError(error), true);
   }
@@ -940,7 +777,6 @@ if (!requireClient()) return;
 
 var loginForm = $('login-form'); if (loginForm) loginForm.addEventListener('submit', signIn);
 var logoutBtn = $('logout-button'); if (logoutBtn) logoutBtn.addEventListener('click', signOut);
-var reloadQuestionsBtn = $('reload-questions-btn'); if (reloadQuestionsBtn) reloadQuestionsBtn.addEventListener('click', loadQuestions);
 
 // ---- EDITOR: botón principal inteligente + atajos ----
 function currentStatusFromForm() {
@@ -985,26 +821,13 @@ if (audioTestBtn) audioTestBtn.addEventListener('click', function () {
 var statusSel = $('article-status');
 if (statusSel) statusSel.addEventListener('change', syncMainButtonLabel);
 
-// ---- PREGUNTAS ----
-var qFilter = $('question-status-filter'); if (qFilter) qFilter.addEventListener('change', function () { loadQuestions(this.value); });
-var qSearchEl = $('question-search'); if (qSearchEl) qSearchEl.addEventListener('input', function () { qSearch = this.value.toLowerCase(); paintQuestions(); });
 
 // Salto desde tarjetas del dashboard
 document.querySelectorAll('[data-jump]').forEach(function (card) {
   card.addEventListener('click', function () {
-    var view = card.getAttribute('data-jump');
-    if (view === 'articles') {
-      var f = $('article-filter'); if (f) f.value = card.getAttribute('data-filter') || 'all';
-      switchView('articles');
-    } else if (view === 'questions') {
-      var newStatus = card.getAttribute('data-status') || 'pending';
-      currentQStatus = newStatus;
-      var sf = $('question-status-filter'); if (sf) sf.value = newStatus;
-      switchView('questions');
-    } else if (view === 'datos') {
-      var dn = document.querySelector('.admin-nav-item[data-view="datos"]');
-      if (dn) dn.click();
-    }
+    if (card.getAttribute('data-jump') !== 'articles') return;
+    var f = $('article-filter'); if (f) f.value = card.getAttribute('data-filter') || 'new';
+    switchView('articles');
   });
 });
 
@@ -1065,7 +888,6 @@ client.auth.getSession().then(async function (result) {
     showWorkspace();
     await loadArticles();
     await loadCategories();
-    await loadQuestions();
   } catch (error) { showLogin(friendlyError(error), true); }
 }).catch(function (error) { showLogin(friendlyError(error), true); });
 
