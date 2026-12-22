@@ -252,8 +252,6 @@
     /* ---------- Burbuja de formato al seleccionar ---------- */
         var CMDS = [
       { cmd: 'bold', html: '<i data-lucide="bold" class="lucide-icon"></i>', title: 'Negrita' },
-      { cmd: 'insertLab', type: 'fact', html: '<i data-lucide="info" class="lucide-icon"></i>', title: 'Dato incómodo' },
-      { cmd: 'insertLab', type: 'verdict', html: '<i data-lucide="scale" class="lucide-icon"></i>', title: 'Veredicto del laboratorio' },
       { cmd: 'formatBlock', val: 'h2', html: '<i data-lucide="heading-2" class="lucide-icon"></i>', title: 'Subtítulo' },
       { cmd: 'formatBlock', val: 'h3', html: '<i data-lucide="heading-3" class="lucide-icon"></i>', title: 'Sección' }
     ];
