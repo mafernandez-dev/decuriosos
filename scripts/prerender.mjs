@@ -1,126 +1,497 @@
+/* ============================================================
+   DECURIOSOS · scripts/prerender.mjs
+   ------------------------------------------------------------
+   Genera en el build de Vercel las páginas estáticas LoFi:
+     /articulos/<slug>/index.html
+     /categorias/<slug>/index.html
+     /sitemap.xml · /robots.txt
+   Fuente de datos:
+     1) Artículos publicados en Supabase de las 3 categorías nuevas
+        (misterios-domesticos, animales-con-problemas-humanos,
+        que-pasaria-si).
+     2) Si aún no hay ninguno publicado ahí, los 7 episodios de
+        episodios-respaldo.js, para que el build ya genere las
+        páginas LoFi y nunca las viejas de /escenarios/.
+   Cada página carga /styles.css, /episodios-respaldo.js y
+   /script.js: el HTML prerenderizado sirve para Google y para
+   quien entra sin JavaScript, y script.js lo vuelve interactivo
+   (buscador, mini-reproductor) al cargar.
+   ============================================================ */
 import fs from 'node:fs';
 import path from 'node:path';
+
 const root = process.cwd();
-const load = f => { const w = {}; new Function('window', fs.readFileSync(path.join(root, f), 'utf8'))(w); return w; };
-const CFG = load('config.js').QPS_CONFIG;
-let ART = [];
-const sb = CFG.supabase || {};
-if (sb.enabled && sb.url) {
+const DOMINIO = 'https://www.decuriosos.com';
+const MARCA = 'DeCuriosos';
+const MARCADOR = '<!-- generado por scripts/prerender.mjs -->';
+
+const CATEGORIAS_BASE = [
+  { slug: 'misterios-domesticos', nombre: 'Misterios Domésticos', descripcion: 'Cosas de la casa investigadas como crímenes', metaDescripcion: 'Misterios domésticos con humor absurdo: calcetines desaparecidos, sillas llenas de ropa y otros crímenes cotidianos para leer y escuchar.' },
+  { slug: 'animales-con-problemas-humanos', nombre: 'Animales con problemas humanos', descripcion: 'Trabajo, estrés y jefes peludos', metaDescripcion: 'Animales con problemas humanos: gatos jefes, palomas inspectoras y humor absurdo sobre trabajo, estrés y vida cotidiana.' },
+  { slug: 'que-pasaria-si', nombre: '¿Qué pasaría si?', descripcion: 'Ideas imposibles llevadas al extremo', metaDescripcion: '¿Qué pasaría si los lunes fueran opcionales o pudiéramos hibernar? Ideas imposibles con humor absurdo para leer y escuchar.' }
+];
+
+/* ---------------- Utilidades ---------------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slugify = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'seccion';
+const recortar = (s, n) => {
+  const limpio = String(s || '').replace(/\s+/g, ' ').trim();
+  if (limpio.length <= n) return limpio;
+  let corte = limpio.slice(0, n - 1);
+  const antesDeBarra = corte.split('|')[0].trim();
+  if (antesDeBarra.length >= 20) return antesDeBarra;
+  corte = corte.replace(/\s+\S*$/, '').replace(/[ ,;:—-]+$/, '');
+  return corte + '…';
+};
+const sinMarkdown = s => String(s || '')
+  .replace(/^#{1,6}\s+/gm, '').replace(/^>\s?/gm, '')
+  .replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1')
+  .replace(/<u>([^<]+)<\/u>/g, '$1').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1')
+  .replace(/\s+/g, ' ').trim();
+const sinHtml = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const inline = s => esc(s)
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  .replace(/&lt;u&gt;([^&]+)&lt;\/u&gt;/g, '<u>$1</u>')
+  .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+const jsonLdSeguro = obj => JSON.stringify(obj).replace(/</g, '\\u003c');
+const urlAbsoluta = ruta => DOMINIO + (ruta.startsWith('/') ? ruta : '/' + ruta);
+const urlImagenPublica = src => {
+  const s = String(src || '');
+  if (!s || s.startsWith('data:')) return DOMINIO + '/img/logos/logo-decuriosos.png';
+  if (/^https?:\/\//.test(s)) return s;
+  return urlAbsoluta(s.replace(/^\.?\//, ''));
+};
+
+/* ---------------- Datos locales (respaldo) ---------------- */
+function leerRespaldo() {
+  try {
+    const texto = fs.readFileSync(path.join(root, 'episodios-respaldo.js'), 'utf8');
+    const inicio = texto.indexOf('{');
+    const fin = texto.lastIndexOf('}');
+    if (inicio < 0 || fin <= inicio) return null;
+    return JSON.parse(texto.slice(inicio, fin + 1));
+  } catch (e) {
+    console.warn('No se pudo leer episodios-respaldo.js:', e.message);
+    return null;
+  }
+}
+const respaldo = leerRespaldo();
+const categorias = CATEGORIAS_BASE.map(base => {
+  const local = respaldo && (respaldo.categorias || []).find(c => c.slug === base.slug);
+  return { ...base, ...(local || {}) };
+});
+const categoriaPorSlug = slug => categorias.find(c => c.slug === slug);
+const categoriaPorNombre = nombre => categorias.find(c => c.nombre === nombre) || categorias[0];
+
+/* ---------------- Supabase (solo lectura pública) ---------------- */
+function leerConfigSupabase() {
+  try {
+    const texto = fs.readFileSync(path.join(root, 'config.js'), 'utf8');
+    const bloque = texto.match(/supabase\s*:\s*\{([\s\S]*?)\}/);
+    if (!bloque) return null;
+    const url = (bloque[1].match(/url\s*:\s*'([^']+)'/) || [])[1];
+    const clave = (bloque[1].match(/publishableKey\s*:\s*'([^']+)'/) || [])[1];
+    const activo = /enabled\s*:\s*true/.test(bloque[1]);
+    return activo && url && clave ? { url, clave } : null;
+  } catch { return null; }
+}
+
+async function episodiosDesdeSupabase() {
+  const sb = leerConfigSupabase();
+  if (!sb) return [];
   try {
     const u = new URL('/rest/v1/articles', sb.url);
-    u.searchParams.set('select', 'slug,category,filter_tags,gradient,emoji_start,emoji_end,minutes,published_at,requested_by,image,content_es,sources,seo_title_es,seo_desc_es,seo_title_en,seo_desc_en,audio_url_es');
+    u.searchParams.set('select', 'slug,category,filter_tags,minutes,published_at,updated_at,image,cover_image_url,content_es,sources,seo_title_es,seo_desc_es,audio_url_es');
     u.searchParams.set('status', 'eq.published');
+    u.searchParams.set('category', 'in.(' + categorias.map(c => c.slug).join(',') + ')');
     u.searchParams.set('order', 'published_at.desc');
-    const r = await fetch(u, { headers: { apikey: sb.publishableKey } });
-    if (r.ok) {
-      const rows = await r.json();
-      if (rows.length) ART = rows.map(x => ({ slug: x.slug, cat: x.category, filterTags: x.filter_tags || [], grad: x.gradient || 'g-medieval', e1: x.emoji_start || '', e2: x.emoji_end || '', minutes: x.minutes || 5, date: (x.published_at || '').slice(0, 10), req: x.requested_by || '', img: x.image || '', es: x.content_es || {}, sources: x.sources || [], seo_title_es: x.seo_title_es || '', seo_desc_es: x.seo_desc_es || '', seo_title_en: x.seo_title_en || '', seo_desc_en: x.seo_desc_en || '', audio_url_es: x.audio_url_es || '' }));
+    const r = await fetch(u, { headers: { apikey: sb.clave, Authorization: 'Bearer ' + sb.clave } });
+    if (!r.ok) throw new Error('Supabase respondió ' + r.status);
+    const filas = await r.json();
+    return filas.filter(f => f.slug && f.content_es && f.content_es.title).map(f => {
+      const cat = categoriaPorSlug(f.category) || categoriaPorNombre(f.category);
+      const imagen = f.cover_image_url || f.image || '';
+      return {
+        slug: f.slug,
+        titulo: f.content_es.title,
+        descripcion: f.content_es.excerpt || '',
+        tldr: f.content_es.hook || '',
+        contenido: f.content_es.body || '',
+        esHtml: true,
+        categoria: cat.nombre,
+        categoriaSlug: cat.slug,
+        metaTitle: f.seo_title_es || '',
+        metaDescripcion: f.seo_desc_es || f.content_es.excerpt || '',
+        fechaPublicacion: (f.published_at || '').slice(0, 10),
+        fechaModificacion: (f.updated_at || f.published_at || '').slice(0, 10),
+        duracion: f.minutes ? f.minutes + ' min de lectura' : '',
+        palabraClave: (f.filter_tags || []).join(', '),
+        audio: f.audio_url_es || '',
+        imagen: imagen && !/^https?:\/\//.test(imagen) ? '/' + imagen.replace(/^\/+/, '') : imagen,
+        altImagen: f.content_es.title,
+        fuentes: f.sources || []
+      };
+    });
+  } catch (e) {
+    console.warn('Supabase no estuvo disponible en el build; se usa episodios-respaldo.js.', e.message);
+    return [];
+  }
+}
+
+let episodios = await episodiosDesdeSupabase();
+let fuente = 'Supabase';
+if (!episodios.length) {
+  fuente = 'episodios-respaldo.js';
+  episodios = ((respaldo && respaldo.episodios) || []).map(ep => ({
+    ...ep,
+    esHtml: false,
+    categoriaSlug: categoriaPorNombre(ep.categoria).slug
+  }));
+}
+
+/* ---------------- Contenido: markdown o HTML ---------------- */
+function parsearMarkdown(contenido) {
+  const bloques = String(contenido || '').split(/\n\s*\n/);
+  let h1 = '';
+  const html = [];
+  const preguntas = [];
+  const ids = {};
+  let enFaq = false;
+  let preguntaActual = null;
+  const idUnico = texto => {
+    const base = slugify(sinMarkdown(texto));
+    let id = base, n = 2;
+    while (ids[id]) { id = base + '-' + n; n++; }
+    ids[id] = true;
+    return id;
+  };
+  for (const crudo of bloques) {
+    const bloque = crudo.trim();
+    if (!bloque) continue;
+    if (bloque.startsWith('# ')) { h1 = sinMarkdown(bloque.slice(2)); continue; }
+    if (bloque.startsWith('### ')) {
+      const t = bloque.slice(4).trim();
+      html.push('<h3 id="' + idUnico(t) + '" tabindex="-1">' + inline(t) + '</h3>');
+      if (enFaq) { preguntaActual = { pregunta: sinMarkdown(t), respuesta: '' }; preguntas.push(preguntaActual); }
+      continue;
     }
-  } catch (e) { console.warn('Supabase no estuvo disponible durante el build; no hay respaldo local de artículos.', e.message); }
+    if (bloque.startsWith('## ')) {
+      const t = bloque.slice(3).trim();
+      html.push('<h2 id="' + idUnico(t) + '" tabindex="-1">' + inline(t) + '</h2>');
+      enFaq = /preguntas frecuentes/i.test(t);
+      preguntaActual = null;
+      continue;
+    }
+    if (bloque.startsWith('> ')) {
+      html.push('<blockquote><p>' + inline(bloque.replace(/^>\s?/gm, '')) + '</p></blockquote>');
+      continue;
+    }
+    const lineas = bloque.split('\n').map(l => l.trim()).filter(Boolean);
+    const esLista = lineas.length && lineas.every(l => /^[-*]\s/.test(l));
+    const esOrdenada = lineas.length && lineas.every(l => /^\d+[.)]\s/.test(l));
+    if (esLista || esOrdenada) {
+      const etiqueta = esOrdenada ? 'ol' : 'ul';
+      html.push('<' + etiqueta + '>' + lineas.map(l => '<li>' + inline(l.replace(/^([-*]|\d+[.)])\s/, '')) + '</li>').join('') + '</' + etiqueta + '>');
+      continue;
+    }
+    const parrafo = bloque.replace(/\n/g, ' ');
+    html.push('<p>' + inline(parrafo) + '</p>');
+    if (enFaq && preguntaActual && !preguntaActual.respuesta) preguntaActual.respuesta = sinMarkdown(parrafo);
+  }
+  return { h1, html: html.join('\n'), preguntas: preguntas.filter(p => p.pregunta && p.respuesta) };
 }
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const domain = CFG.brand.domain.replace(/\/+$/, '');
-const clean = s => domain + '/escenarios/' + s;
-const cover = a => a.img ? domain + '/' + String(a.img).replace(/^\/+/, '') : domain + '/articles/' + a.slug + '.png';
-const card = a => '<article class="scenario-card"><a class="card-hit" href="/escenarios/' + a.slug + '" aria-label="' + esc(a.es.title) + '"></a><div class="card-media"><img src="/' + (a.img || 'articles/' + a.slug + '.png') + '" width="1600" height="1000" loading="lazy" decoding="async" alt="' + esc(a.es.title) + '"></div><div class="card-body"><p class="card-cat cat-' + a.cat + '">' + esc(a.cat) + '</p><h4 class="card-title">' + esc(a.es.title) + '</h4><p class="card-excerpt">' + esc(a.es.excerpt) + '</p></div></article>';
-function sourcesHtml(a) {
-  if (!a.sources || !a.sources.length) return '';
-  const items = a.sources.map(s => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.note ? ' <span class="src-note">— ' + esc(s.note) + '</span>' : '') + '</li>').join('');
-  return '<aside class="post-sources"><p class="sources-title">📚 Si quieres seguir leyendo sobre esto</p><ul>' + items + '</ul><p class="sources-note">Estas fuentes nos ayudaron a documentar el experimento. Los veredictos, como siempre, son del laboratorio.</p></aside>';
+
+function parsearHtml(contenido) {
+  // El cuerpo de Supabase ya es HTML: se quitan scripts y se baja
+  // cualquier H1 a H2 para que la página tenga un solo H1.
+  let html = String(contenido || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<h1(\s[^>]*)?>/gi, '<h2$1>').replace(/<\/h1>/gi, '</h2>');
+  const preguntas = [];
+  const seccionFaq = html.split(/preguntas frecuentes/i)[1] || '';
+  const re = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+  let m;
+  while ((m = re.exec(seccionFaq)) && preguntas.length < 10) {
+    preguntas.push({ pregunta: sinHtml(m[1]), respuesta: sinHtml(m[2]) });
+  }
+  return { h1: '', html, preguntas: preguntas.filter(p => p.pregunta && p.respuesta) };
 }
-function articleHtml(a) {
-  const v = a.es, i = ART.indexOf(a);
-  const prev = ART[(i - 1 + ART.length) % ART.length], next = ART[(i + 1) % ART.length];
-  const rel = ART.filter(x => x !== a).slice(0, 3);
-  return '<header class="post-hero"><div class="container post-hero-inner">' +
-    '<div class="post-cover-wrap"><img src="/' + (a.img || 'articles/' + a.slug + '.png') + '" width="1600" height="1000" fetchpriority="high" decoding="async" alt="' + esc(v.title) + '"></div>' +
-    '<p class="post-cat cat-' + a.cat + '">' + esc(a.cat) + '</p>' +
-    '<h1 class="post-title">' + esc(v.title) + '</h1>' +
-    '<p class="post-dek">' + esc(v.excerpt) + '</p>' +
-    '<div class="post-meta"><span>' + esc(a.date) + '</span><span>' + a.minutes + ' min</span></div>' +
-    '<div class="post-actions"><button class="btn btn-primary" type="button" id="post-share">Compartir</button><button class="btn btn-ghost" type="button" id="post-random">🎲 Otro al azar</button><a class="btn btn-light" href="/articulos">Ver todos</a></div>' +
-    '</div></header>' +
-    '<div class="container post-layout">' +
-    '<aside class="post-aside"><div><p class="toc-title">En este experimento</p><nav class="toc-list" id="toc-list" aria-label="En este experimento"></nav></div></aside>' +
-    '<div class="post-body article-content" id="article-body">' +
-    (v.hook ? '<aside class="tldr-box"><p class="tldr-label">Respuesta rápida</p><p>' + esc(v.hook) + '</p></aside>' : '') +
-    (v.body || '') +
-    (a.req ? '<aside class="post-credit">🙏 Este artículo fue solicitado por ' + esc(a.req) + '.</aside>' : '') +
-sourcesHtml(a) +
-'</div></div>' +
-    '<nav class="container post-nav" aria-label="Anterior / Siguiente">' +
-    '<a class="post-nav-link" href="/escenarios/' + prev.slug + '"><span>← Anterior</span><strong>' + esc(prev.es.title) + '</strong></a>' +
-    '<a class="post-nav-link next" href="/escenarios/' + next.slug + '"><span>Siguiente →</span><strong>' + esc(next.es.title) + '</strong></a></nav>' +
-    '<section class="container post-related"><h2>Sigue explorando el caos</h2><div class="scenario-grid" style="margin-top:32px">' + rel.map(card).join('') + '</div></section>';
+
+/* ---------------- Plantilla LoFi ---------------- */
+function imagenDe(ep) {
+  const cat = categoriaPorSlug(ep.categoriaSlug) || categoriaPorNombre(ep.categoria);
+  return {
+    src: ep.imagen || cat.imagen || '',
+    alt: ep.altImagen || cat.alt || ('Ilustración del episodio ' + ep.titulo),
+    ancho: ep.anchoImagen || cat.ancho || 1408,
+    alto: ep.altoImagen || cat.alto || 1760
+  };
 }
-function page(a) {
-  const v = a.es;
-  const trim = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const c = s.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); return (i > n * 0.5 ? c.slice(0, i + 1) : c.slice(0, n - 1).trim() + '…'); };
-  const ovT = a.seo_title_es || '', ovD = a.seo_desc_es || '';
-  const seoTitle = ovT ? trim(ovT, 60) : (v.title.length <= 45 ? v.title + ' | ' + CFG.brand.name : trim(v.title, 60));
-  const seoDesc = trim(ovD || v.excerpt, 155);
-  const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: v.title, description: v.excerpt, image: cover(a), datePublished: a.date, inLanguage: 'es', author: { '@type': 'Organization', name: CFG.brand.name }, publisher: { '@type': 'Organization', name: CFG.brand.name }, mainEntityOfPage: clean(a.slug) });
-  return `<!DOCTYPE html>
-<html lang="es">
+const imgTag = (img, prioritaria) => img.src
+  ? '<img src="' + esc(img.src) + '" alt="' + esc(img.alt) + '" width="' + Number(img.ancho) + '" height="' + Number(img.alto) + '" loading="' + (prioritaria ? 'eager' : 'lazy') + '"' + (prioritaria ? ' fetchpriority="high"' : '') + ' decoding="async">'
+  : '';
+
+function tarjeta(ep) {
+  const img = imagenDe(ep);
+  return '<article class="tarjeta"><a href="/articulos/' + ep.slug + '/" aria-label="' + esc(ep.titulo) + '">'
+    + '<span class="tarjeta-media">' + imgTag(img, false) + '</span>'
+    + '<span class="tarjeta-texto"><span class="etiqueta">' + esc(ep.categoria) + '</span>'
+    + '<h3>' + esc(ep.titulo) + '</h3>'
+    + '<span class="tarjeta-descripcion">' + esc(recortar(ep.descripcion, 140)) + '</span>'
+    + (ep.duracion ? '<span class="duracion">' + esc(ep.duracion) + '</span>' : '')
+    + '</span></a></article>';
+}
+
+function cabeza({ titulo, descripcion, canonical, tipo, imagen, jsonld }) {
+  const t = recortar(titulo, 60);
+  const d = recortar(descripcion, 155);
+  return `<!doctype html>
+${MARCADOR}
+<html lang="es-MX">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#FAFAFA">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="${CFG.brand.name}">
-<link rel="icon" type="image/png" sizes="48x48" href="/img/logos/favicon.png">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/img/logos/pwa-192.png">
-<title>${esc(seoTitle)}</title>
-<meta name="description" content="${esc(seoDesc)}">
-<meta name="twitter:title" content="${esc(seoTitle)}">
-<meta name="twitter:description" content="${esc(seoDesc)}">
-<link rel="canonical" id="canonical" href="${clean(a.slug)}">
-<meta property="og:type" content="article">
-<meta property="og:title" id="og-title" content="${esc(seoTitle)}">
-<meta property="og:description" id="og-desc" content="${esc(seoDesc)}">
-<meta property="og:image" id="og-image" content="${cover(a)}">
-<meta property="og:url" id="og-url" content="${clean(a.slug)}">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../styles.css">
-<script id="qps-jsonld" type="application/ld+json">${jsonld}</script>
-<script>window.QPS_PRERENDERED=${JSON.stringify({ slug: a.slug, article: a })};</script>
-</head>
-<body data-page="article" data-root="../..">
-<a class="skip-link" href="#contenido">Saltar al contenido</a>
-<div id="header-mount"></div>
-<main id="contenido">
-<div id="read-progress" class="read-progress"></div>
-<div id="post-mount">${articleHtml(a)}</div>
-</main>
-<div id="footer-mount"></div>
-<div class="toast" id="toast"><span id="toast-msg"></span><button id="toast-action" hidden></button></div>
-<script src="../../config.js"></script>
-<script src="../../i18n.js"></script>
-<script src="../../datos.js"></script>
-<script src="../../script.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../../">
+  <title>${esc(t)}</title>
+  <meta name="description" content="${esc(d)}">
+  <meta name="author" content="Miguel">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="${esc(canonical)}">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf3e4">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#241a13">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="${MARCA}">
+  <meta property="og:type" content="${tipo}">
+  <meta property="og:site_name" content="${MARCA}">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="${esc(t)}">
+  <meta property="og:description" content="${esc(d)}">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:image" content="${esc(imagen)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(t)}">
+  <meta name="twitter:description" content="${esc(d)}">
+  <meta name="twitter:image" content="${esc(imagen)}">
+  <link rel="icon" href="/img/logos/favicon.png" type="image/png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script type="application/ld+json">${jsonLdSeguro(jsonld)}</script>
+  <style>:root{color-scheme:light dark;--bg:#fbf3e4;--text:#3e2f25;--dim:#6f5847}@media (prefers-color-scheme:dark){:root{--bg:#241a13;--text:#f6e9d7;--dim:#d8bfa5}}*{box-sizing:border-box}img{max-width:100%;height:auto}body{margin:0;background:var(--bg);color:var(--text);font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}.skip-link{position:fixed;left:1rem;top:-5rem;z-index:100;background:var(--text);color:var(--bg);padding:.75rem 1rem;border-radius:999px;font-weight:800}.skip-link:focus{top:1rem}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap"></noscript>
+  <link rel="preload" as="style" href="/styles.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/styles.css"></noscript>
+  <script src="/episodios-respaldo.js" defer></script>
+  <script src="/script.js" defer></script>
+</head>`;
+}
+
+const piePagina = `
+  <div id="mini-reproductor" hidden></div>
+  <audio id="audio-global" preload="metadata" aria-hidden="true"></audio>
+  <p id="anuncios" class="sr-only" role="status" aria-live="polite"></p>
 </body>
 </html>`;
+
+const migas = items => '<nav class="migas" aria-label="Ruta de navegación"><ol>'
+  + items.map((it, i) => '<li>' + (it.href && i < items.length - 1
+    ? '<a href="' + it.href + '">' + esc(it.nombre) + '</a>'
+    : '<span aria-current="page">' + esc(it.nombre) + '</span>') + '</li>').join('')
+  + '</ol></nav>';
+
+const migasJsonLd = items => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.nombre, item: urlAbsoluta(it.href || '/') }))
+});
+
+function paginaArticulo(ep, indice) {
+  const cat = categoriaPorSlug(ep.categoriaSlug) || categoriaPorNombre(ep.categoria);
+  const parseado = ep.esHtml ? parsearHtml(ep.contenido) : parsearMarkdown(ep.contenido);
+  const h1 = parseado.h1 || ep.titulo;
+  const canonical = urlAbsoluta('/articulos/' + ep.slug + '/');
+  const img = imagenDe(ep);
+  const imagenPublica = urlImagenPublica(img.src);
+  const anterior = episodios[(indice - 1 + episodios.length) % episodios.length];
+  const siguiente = episodios[(indice + 1) % episodios.length];
+  const relacionados = episodios.filter(x => x.slug !== ep.slug)
+    .sort((a, b) => (b.categoriaSlug === ep.categoriaSlug) - (a.categoriaSlug === ep.categoriaSlug))
+    .slice(0, 3);
+  const ruta = [
+    { nombre: 'Inicio', href: '/' },
+    { nombre: cat.nombre, href: '/categorias/' + cat.slug + '/' },
+    { nombre: ep.titulo, href: '/articulos/' + ep.slug + '/' }
+  ];
+  const grafo = [
+    {
+      '@type': 'BlogPosting',
+      headline: h1,
+      alternativeHeadline: ep.seoTitle || ep.titulo,
+      description: recortar(ep.metaDescripcion || ep.descripcion, 155),
+      image: [imagenPublica],
+      datePublished: ep.fechaPublicacion || undefined,
+      dateModified: ep.fechaModificacion || ep.fechaPublicacion || undefined,
+      inLanguage: 'es-MX',
+      articleSection: cat.nombre,
+      keywords: ep.palabraClave || undefined,
+      author: { '@type': 'Person', name: 'Miguel' },
+      editor: { '@type': 'Person', name: 'Miguel' },
+      publisher: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' },
+      mainEntityOfPage: canonical,
+      ...(ep.audio ? { associatedMedia: { '@type': 'AudioObject', contentUrl: ep.audio, encodingFormat: 'audio/mpeg' } } : {})
+    },
+    migasJsonLd(ruta)
+  ];
+  if (parseado.preguntas.length) {
+    grafo.push({
+      '@type': 'FAQPage',
+      mainEntity: parseado.preguntas.map(p => ({
+        '@type': 'Question', name: p.pregunta,
+        acceptedAnswer: { '@type': 'Answer', text: p.respuesta }
+      }))
+    });
+  }
+  const fuentes = (ep.fuentes || []).length
+    ? '<aside class="fuentes"><h2>Fuentes</h2><ul>' + ep.fuentes.map(f =>
+      '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.title || f.titulo || f.url) + '</a>'
+      + (f.note || f.nota ? ' — ' + esc(f.note || f.nota) : '') + '</li>').join('') + '</ul></aside>'
+    : '';
+  return cabeza({
+    titulo: ep.metaTitle || (ep.titulo + ' | ' + MARCA),
+    descripcion: ep.metaDescripcion || ep.descripcion,
+    canonical, tipo: 'article', imagen: imagenPublica,
+    jsonld: { '@context': 'https://schema.org', '@graph': grafo }
+  }) + `
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+  <div id="app">
+    <main id="contenido" class="pagina contenedor articulo-ancho" tabindex="-1">
+      ${migas(ruta)}
+      <article class="articulo">
+        <p class="etiqueta"><a href="/categorias/${cat.slug}/">${esc(cat.nombre)}</a></p>
+        <h1>${esc(h1)}</h1>
+        <p class="descripcion-pagina">${esc(ep.descripcion)}</p>
+        <p class="datos-episodio">${ep.fechaPublicacion ? '<time datetime="' + esc(ep.fechaPublicacion) + '">' + esc(ep.fechaPublicacion) + '</time>' : ''}${ep.duracion ? ' · <span class="duracion">' + esc(ep.duracion) + '</span>' : ''}</p>
+        ${imgTag(img, true)}
+        ${ep.audio ? '<section class="reproductor" aria-label="Escucha el episodio"><h2>Escucha el episodio</h2><audio controls preload="metadata" src="' + esc(ep.audio) + '"></audio></section>' : ''}
+        ${ep.tldr ? '<aside class="tldr"><h2>Respuesta rápida</h2><p>' + esc(ep.tldr) + '</p></aside>' : ''}
+        <div class="cuerpo-articulo">
+${parseado.html}
+        </div>
+        ${ep.veredicto ? '<aside class="veredicto"><p>' + esc(ep.veredicto) + '</p></aside>' : ''}
+        ${fuentes}
+      </article>
+      <nav class="anterior-siguiente" aria-label="Episodio anterior y siguiente">
+        <a href="/articulos/${anterior.slug}/"><span>← Anterior</span><strong>${esc(anterior.titulo)}</strong></a>
+        <a class="siguiente" href="/articulos/${siguiente.slug}/"><span>Siguiente →</span><strong>${esc(siguiente.titulo)}</strong></a>
+      </nav>
+      <section class="relacionados" aria-labelledby="relacionados-titulo">
+        <h2 id="relacionados-titulo">Sigue escuchando</h2>
+        <div class="parrilla">${relacionados.map(tarjeta).join('')}</div>
+      </section>
+    </main>
+    <footer class="pie"><nav aria-label="Pie de página"><a href="/">${MARCA}</a> · ${categorias.map(c => '<a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a>').join(' · ')} · <a href="/legal">Legal</a></nav></footer>
+  </div>${piePagina}`;
 }
-let n = 0;
-for (const a of ART) {
-  if (!a.slug || !a.es || !a.es.title) continue;
-  const dir = path.join(root, 'escenarios', a.slug);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), page(a));
-  n++;
+
+function paginaCategoria(cat) {
+  const deLaCategoria = episodios.filter(ep => ep.categoriaSlug === cat.slug);
+  const canonical = urlAbsoluta('/categorias/' + cat.slug + '/');
+  const ruta = [
+    { nombre: 'Inicio', href: '/' },
+    { nombre: cat.nombre, href: '/categorias/' + cat.slug + '/' }
+  ];
+  const img = { src: cat.imagen || '', alt: cat.alt || ('Ilustración de ' + cat.nombre), ancho: cat.ancho || 1408, alto: cat.alto || 1760 };
+  return cabeza({
+    titulo: cat.nombre + ' | ' + MARCA,
+    descripcion: cat.metaDescripcion || cat.descripcion,
+    canonical, tipo: 'website', imagen: urlImagenPublica(img.src),
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage', name: cat.nombre, description: cat.metaDescripcion || cat.descripcion,
+          url: canonical, inLanguage: 'es-MX',
+          author: { '@type': 'Person', name: 'Miguel' }, editor: { '@type': 'Person', name: 'Miguel' }
+        },
+        {
+          '@type': 'ItemList', name: cat.nombre, url: canonical, numberOfItems: deLaCategoria.length,
+          itemListElement: deLaCategoria.map((ep, i) => ({
+            '@type': 'ListItem', position: i + 1,
+            url: urlAbsoluta('/articulos/' + ep.slug + '/'), name: ep.titulo
+          }))
+        },
+        migasJsonLd(ruta)
+      ]
+    }
+  }) + `
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+  <div id="app">
+    <main id="contenido" class="pagina contenedor" tabindex="-1">
+      ${migas(ruta)}
+      <section class="categoria-hero">
+        <h1>${esc(cat.nombre)}</h1>
+        <p class="descripcion-pagina">${esc(cat.descripcion)}</p>
+        ${imgTag(img, true)}
+      </section>
+      <section aria-labelledby="episodios-categoria">
+        <h2 id="episodios-categoria">Episodios</h2>
+        <div class="parrilla">${deLaCategoria.map(tarjeta).join('')}</div>
+      </section>
+      <nav aria-label="Otras categorías"><h2>Otras categorías</h2><ul>${categorias.filter(c => c.slug !== cat.slug).map(c => '<li><a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a></li>').join('')}</ul></nav>
+    </main>
+    <footer class="pie"><nav aria-label="Pie de página"><a href="/">${MARCA}</a> · <a href="/legal">Legal</a></nav></footer>
+  </div>${piePagina}`;
 }
-const statics = ['/', '/articulos', '/datos', '/agradecimientos', '/legal?page=privacidad', '/legal?page=cookies', '/legal?page=terminos', '/legal?page=contacto'];
-const urls = statics.concat(ART.map(a => '/escenarios/' + a.slug));
-fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(u => '  <url><loc>' + domain + u + '</loc></url>').join('\n') + '\n</urlset>\n');
-fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /admin\n\nSitemap: ' + domain + '/sitemap.xml\n');
+
+/* ---------------- Escritura de páginas ---------------- */
+function limpiarGeneradas(carpeta, slugsVigentes) {
+  const base = path.join(root, carpeta);
+  if (!fs.existsSync(base)) return;
+  for (const nombre of fs.readdirSync(base)) {
+    if (slugsVigentes.has(nombre)) continue;
+    const indice = path.join(base, nombre, 'index.html');
+    try {
+      if (fs.existsSync(indice) && fs.readFileSync(indice, 'utf8').includes(MARCADOR)) {
+        fs.rmSync(path.join(base, nombre), { recursive: true, force: true });
+      }
+    } catch { /* si no se puede leer, no se toca */ }
+  }
+}
+const escribir = (rutaRelativa, contenido) => {
+  const destino = path.join(root, rutaRelativa);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.writeFileSync(destino, contenido);
+};
+
+limpiarGeneradas('articulos', new Set(episodios.map(e => e.slug)));
+limpiarGeneradas('categorias', new Set(categorias.map(c => c.slug)));
+episodios.forEach((ep, i) => escribir(path.join('articulos', ep.slug, 'index.html'), paginaArticulo(ep, i)));
+categorias.forEach(cat => escribir(path.join('categorias', cat.slug, 'index.html'), paginaCategoria(cat)));
+
+/* ---------------- Sitemap, robots y extras ---------------- */
+const urls = [
+  { loc: DOMINIO + '/' },
+  ...categorias.map(c => ({ loc: urlAbsoluta('/categorias/' + c.slug + '/') })),
+  ...episodios.map(ep => ({ loc: urlAbsoluta('/articulos/' + ep.slug + '/'), lastmod: ep.fechaModificacion || ep.fechaPublicacion }))
+];
+escribir('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + urls.map(u => '  <url><loc>' + u.loc + '</loc>' + (u.lastmod ? '<lastmod>' + u.lastmod + '</lastmod>' : '') + '</url>').join('\n')
+  + '\n</urlset>\n');
+escribir('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /admin\n\nSitemap: ' + DOMINIO + '/sitemap.xml\n');
+
 const adminPath = path.join(root, 'admin.html');
 if (fs.existsSync(adminPath)) {
-  let h = fs.readFileSync(adminPath, 'utf8');
-  if (!/name="robots"/.test(h)) h = h.replace('</head>', '<meta name="robots" content="noindex,nofollow">\n</head>');
-  fs.writeFileSync(adminPath, h);
+  const h = fs.readFileSync(adminPath, 'utf8');
+  if (!/name="robots"/.test(h)) {
+    fs.writeFileSync(adminPath, h.replace('</head>', '<meta name="robots" content="noindex,nofollow">\n</head>'));
+  }
 }
-fs.writeFileSync(path.join(root, 'articulo.html'), '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Redirigiendo… — ' + CFG.brand.name + '</title><noscript><meta http-equiv="refresh" content="0;url=/articulos"></noscript><script>var m=location.search.match(/[?&]slug=([\\w-]+)/);location.replace(m?("/escenarios/"+m[1]):"/articulos");</script></head><body><p>Este artículo se mudó a <a href="/articulos">/escenarios/</a>.</p></body></html>');
-console.log('✅ Pre-render: ' + n + ' artículos en /escenarios/, sitemap.xml, robots.txt, admin noindex, articulo.html→redirect.');
+escribir('articulo.html', '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Redirigiendo… — ' + MARCA + '</title><noscript><meta http-equiv="refresh" content="0;url=/"></noscript><script>var m=location.search.match(/[?&]slug=([\\w-]+)/);location.replace(m?("/articulos/"+m[1]+"/"):"/");</script></head><body><p>Este episodio se mudó a <a href="/">DeCuriosos</a>.</p></body></html>');
+
+console.log('✅ Prerender LoFi (' + fuente + '): ' + episodios.length + ' artículos en /articulos/, '
+  + categorias.length + ' categorías en /categorias/, sitemap.xml, robots.txt, admin noindex.');
