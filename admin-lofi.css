@@ -693,3 +693,85 @@ html:not([data-theme="dark"]) body.admin-page .admin-toast {
   background-color: #3e2f25 !important;
   color: #fbf3e4 !important;
 }
+
+/* ============================================================
+   Sheet de Ajustes marrón oscuro en ambos temas
+   (2026-12-22, cuarta prueba)
+   Miguel: el crema claro se ve muy brilloso. El sheet pasa
+   a marrón oscuro sólido #32241a tanto en tema claro como
+   oscuro, con título, etiquetas y cierre en crema legible.
+   Mismo criterio para vista previa y toast.
+   ============================================================ */
+html[data-theme="light"] body.admin-page .admin-unified-sheet,
+html[data-theme="dark"] body.admin-page .admin-unified-sheet,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-sheet {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+  color: #f6e9d7 !important;
+  border-color: #5a4230 !important;
+}
+html[data-theme="light"] body.admin-page .admin-unified-head,
+html[data-theme="dark"] body.admin-page .admin-unified-head,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-head {
+  color: #f6e9d7 !important;
+}
+html[data-theme="light"] body.admin-page .admin-unified-group,
+html[data-theme="dark"] body.admin-page .admin-unified-group,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-group {
+  color: #d8bfa5 !important;
+}
+html[data-theme="light"] body.admin-page .admin-unified-close,
+html[data-theme="dark"] body.admin-page .admin-unified-close,
+html:not([data-theme="dark"]) body.admin-page .admin-unified-close {
+  color: #f6e9d7 !important;
+  border-color: #6b4e36 !important;
+  background: #453222 !important;
+}
+/* Botones del sheet: café medio, distinguibles del fondo */
+html body.admin-page .admin-unified-sheet .admin-button:not(.admin-button-primary):not(.admin-button-danger) {
+  background: #453222 !important;
+  background-color: #453222 !important;
+  color: #f6e9d7 !important;
+  border-color: #6b4e36 !important;
+}
+/* Vista previa y toast: misma superficie marrón oscura */
+html[data-theme="light"] body.admin-page .admin-modal-content,
+html[data-theme="dark"] body.admin-page .admin-modal-content,
+html:not([data-theme="dark"]) body.admin-page .admin-modal-content,
+html[data-theme="light"] body.admin-page .admin-modal-header,
+html[data-theme="dark"] body.admin-page .admin-modal-header,
+html:not([data-theme="dark"]) body.admin-page .admin-modal-header {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+  color: #f6e9d7 !important;
+  border-color: #5a4230 !important;
+}
+html body.admin-page .admin-modal-content .admin-preview-content,
+html body.admin-page .admin-modal-content .admin-preview-content p,
+html body.admin-page .admin-modal-content .admin-preview-content li,
+html body.admin-page .admin-modal-content .admin-preview-content h2,
+html body.admin-page .admin-modal-content .admin-preview-content h3,
+html body.admin-page .admin-modal-content .admin-preview-content strong,
+html body.admin-page .admin-modal-content .admin-preview-content b,
+html body.admin-page .admin-modal-content .admin-preview-content blockquote {
+  color: #f6e9d7 !important;
+}
+html[data-theme="light"] body.admin-page .admin-toast,
+html[data-theme="dark"] body.admin-page .admin-toast,
+html:not([data-theme="dark"]) body.admin-page .admin-toast {
+  background: #32241a !important;
+  background-color: #32241a !important;
+  color: #f6e9d7 !important;
+  border: 1px solid #5a4230 !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
