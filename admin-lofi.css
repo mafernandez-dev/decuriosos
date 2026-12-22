@@ -775,3 +775,45 @@ html:not([data-theme="dark"]) body.admin-page .admin-toast {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* ============================================================
+   Correcciones editor (2026-12-22, capturas de Miguel)
+   - Resaltado de negritas: banda ámbar translúcida baja,
+     sin tapar glifos, como la página pública.
+   - Separación Fuentes / Guardar y aire bajo la barra fija.
+   ============================================================ */
+.admin-rich-editor {
+  line-height: 1.75 !important;
+  font-size: 1.02rem;
+}
+.admin-rich-editor p, .admin-rich-editor li { line-height: 1.75 !important; }
+.admin-rich-editor strong, .admin-rich-editor b,
+.admin-preview-content strong, .admin-preview-content b {
+  color: var(--admin-ink) !important;
+  font-weight: 800;
+  background: linear-gradient(transparent 78%, rgba(227, 179, 76, .38) 0) !important;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 .06em;
+}
+html[data-theme="dark"] .admin-rich-editor strong,
+html[data-theme="dark"] .admin-rich-editor b,
+html[data-theme="dark"] .admin-preview-content strong,
+html[data-theme="dark"] .admin-preview-content b {
+  background: linear-gradient(transparent 78%, rgba(238, 194, 106, .30) 0) !important;
+}
+.admin-rich-editor u, .admin-preview-content u {
+  background: none !important;
+  text-decoration: underline wavy var(--mustard, #e3b34c) 2px;
+  text-underline-offset: 4px;
+}
+/* Fuentes vs. barra de guardar */
+#sources-editor-wrap { margin-top: 28px; margin-bottom: 30px; }
+.src-editor { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.src-add { align-self: flex-start; margin-top: 2px; }
+.admin-form-actions { margin-top: 30px; }
+#article-form { padding-bottom: 110px; }
+@media (max-width: 760px) {
+  #article-form { padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+  .admin-form-actions { margin-top: 34px; }
+}
