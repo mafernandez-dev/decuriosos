@@ -1,0 +1,146 @@
+<!doctype html>
+<!--
+  ============================================================
+  DECURIOSOS · 404.html
+  ------------------------------------------------------------
+  Archivo editable manualmente.
+  - Los textos y episodios viven en episodios-respaldo.js.
+  - El diseño vive en styles.css.
+  - La navegación, el buscador y el reproductor viven en script.js.
+  - config.urlSitio ya apunta a https://www.decuriosos.com.
+  - Las rutas limpias son /articulos/<slug>/ y /categorias/<slug>/.
+    En local (doble clic) se usa automáticamente #/articulos/<slug>.
+  ============================================================
+-->
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- Base dinámica: permite abrir en local y también servir rutas limpias
+       como /articulos/mi-episodio/ sin romper CSS, JS, imágenes ni audio. -->
+  <base id="base-del-sitio" href="/">
+  <script>
+    (function () {
+      var path = window.location.pathname || "";
+      var marker = path.match(/\/(articulos|categorias)\/[^/]+\/?$/);
+      if (marker) {
+        document.getElementById("base-del-sitio").href = "../../";
+      }
+    })();
+  </script>
+
+  <!-- SEO principal de portada. script.js actualiza estos valores en cada
+       artículo/categoría: título único (máx. 60), descripción única
+       (máx. 155), canonical, Open Graph, Twitter Cards y JSON-LD. -->
+  <title>Episodio no encontrado | DeCuriosos</title>
+  <meta name="description" content="DeCuriosos: humor absurdo y curiosidad en español mexicano. Misterios domésticos, animales con problemas humanos y ¿qué pasaría si?">
+  <meta name="keywords" content="podcast de humor, humor absurdo, humor cotidiano, misterios domésticos, animales con problemas humanos, qué pasaría si">
+  <meta name="author" content="Miguel">
+  <meta name="robots" content="noindex,follow">
+  <!-- Sin canonical: una página 404 no debe indexarse. -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf3e4">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#241a13">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="DeCuriosos">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DeCuriosos">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="DeCuriosos | Humor absurdo y curiosidad LoFi">
+  <meta property="og:description" content="Calcetines desaparecidos, gatos jefes, palomas inspectoras y lunes opcionales. Humor absurdo y cómodo, episodio a episodio.">
+  <meta property="og:url" content="https://www.decuriosos.com/">
+  <meta property="og:image" content="https://www.decuriosos.com/img/logos/logo-decuriosos.png">
+  <meta property="og:image:alt" content="Ilustración LoFi de una sala acogedora con un gato, una paloma inspectora, una lavadora y un micrófono junto a una taza de café">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DeCuriosos | Humor absurdo y curiosidad LoFi">
+  <meta name="twitter:description" content="Calcetines desaparecidos, gatos jefes, palomas inspectoras y lunes opcionales. Humor absurdo y cómodo, episodio a episodio.">
+  <meta name="twitter:image" content="https://www.decuriosos.com/img/logos/logo-decuriosos.png">
+  <meta name="twitter:image:alt" content="Ilustración LoFi de una sala acogedora con un gato, una paloma inspectora, una lavadora y un micrófono junto a una taza de café">
+
+  <link rel="icon" href="/img/logos/favicon.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Datos estructurados de portada. script.js agrega ItemList con los
+       episodios y, en cada artículo, BlogPosting + FAQPage si hay preguntas. -->
+  <script type="application/ld+json" id="jsonld-sitio">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "DeCuriosos",
+    "description": "Humor absurdo y curiosidad en español mexicano sobre misterios domésticos, animales con problemas humanos y preguntas de ¿qué pasaría si?",
+    "url": "https://www.decuriosos.com/",
+    "inLanguage": "es-MX",
+    "author": { "@type": "Person", "name": "Miguel" },
+    "editor": { "@type": "Person", "name": "Miguel" }
+  }
+  </script>
+
+  <!-- CSS crítico inline: pinta el fondo y el texto principal sin esperar
+       a que descargue styles.css. El resto del diseño carga sin bloquear. -->
+  <style>
+    :root{color-scheme:light dark;--bg:#fbf3e4;--surface:#fffaf0;--text:#3e2f25;--dim:#6f5847;--accent:#9c4a24}
+    @media (prefers-color-scheme:dark){:root{--bg:#241a13;--surface:#32241a;--text:#f6e9d7;--dim:#d8bfa5;--accent:#eda276}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .skip-link{position:fixed;left:1rem;top:-5rem;z-index:100;background:var(--text);color:var(--bg);padding:.75rem 1rem;border-radius:999px;font-weight:800}
+    .skip-link:focus{top:1rem}.carga-inicial{max-width:72rem;margin:0 auto;padding:2rem 1rem}.carga-inicial h1{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:clamp(2.1rem,7vw,3.4rem);line-height:1.08}.carga-inicial p{color:var(--dim);font-size:1.08rem;line-height:1.65;max-width:42rem}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+
+  <!-- Fuentes con preload y carga no bloqueante. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap"></noscript>
+
+  <!-- Hoja principal sin bloquear el primer pintado. -->
+  <link rel="preload" as="style" href="styles.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="styles.css"></noscript>
+
+  <!-- defer: el navegador sigue pintando mientras descarga el JS. -->
+  <script src="episodios-respaldo.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+  <!-- script.js reemplaza este contenido por la portada, una categoría,
+       un artículo, mantenimiento o la página 404 según la URL. -->
+  <div id="app">
+    <main id="contenido" class="carga-inicial" tabindex="-1">
+      <header>
+        <p>Error 404</p>
+        <h1>Este episodio se escondió como calcetín</h1>
+        <p>No encontramos ese artículo. Puede que haya cambiado de dirección o que el enlace tenga un error.</p>
+      </header>
+      <nav aria-label="Enlaces útiles">
+        <ul>
+          <li><a href="./">Ver todos los episodios</a></li>
+          <li><a href="categorias/misterios-domesticos/">Misterios Domésticos</a></li>
+          <li><a href="categorias/animales-con-problemas-humanos/">Animales con problemas humanos</a></li>
+          <li><a href="categorias/que-pasaria-si/">¿Qué pasaría si?</a></li>
+        </ul>
+      </nav>
+      <noscript>
+        <p>Activa JavaScript para buscar, filtrar por categoría y usar el reproductor de audio.</p>
+      </noscript>
+    </main>
+  </div>
+
+  <!-- Mini-reproductor global: sigue sonando mientras navegas. -->
+  <div id="mini-reproductor" hidden></div>
+
+  <!-- Audio único de toda la página. -->
+  <audio id="audio-global" preload="metadata" aria-hidden="true"></audio>
+
+  <!-- Avisos discretos para lectores de pantalla. -->
+  <p id="anuncios" class="sr-only" role="status" aria-live="polite"></p>
+</body>
+</html>

@@ -3,16 +3,62 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/articulos.html", "destination": "/articulos", "permanent": true },
-    { "source": "/datos.html", "destination": "/datos", "permanent": true },
-    { "source": "/agradecimientos.html", "destination": "/agradecimientos", "permanent": true },
-    { "source": "/legal.html", "destination": "/legal", "permanent": true },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/articulos.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/articulos",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/datos.html",
+      "destination": "/datos",
+      "permanent": true
+    },
+    {
+      "source": "/agradecimientos.html",
+      "destination": "/agradecimientos",
+      "permanent": true
+    },
+    {
+      "source": "/legal.html",
+      "destination": "/legal",
+      "permanent": true
+    },
+    {
+      "source": "/escenarios/:slug",
+      "destination": "/articulos/:slug",
+      "permanent": true
+    },
     {
       "source": "/articulo.html",
-      "has": [{ "type": "query", "key": "slug", "value": "(?<slug>[^&]+)" }],
-      "destination": "/escenarios/:slug",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<slug>[^&]+)"
+        }
+      ],
+      "destination": "/articulos/:slug",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/articulos/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/categorias/:slug",
+      "destination": "/index.html"
     }
   ]
 }
