@@ -34,18 +34,14 @@
   var injected = false;
   function inject() {
     if (injected) return;
-    var es = field('excerpt-es'), en = field('excerpt-en');
-    if (!es || !en) return;
+    var es = field('excerpt-es');
+    if (!es) return;
     injected = true;
-    var wes = wrapOf(es), wen = wrapOf(en);
+    var wes = wrapOf(es);
     var tEs = makeField('seo-title-es', 'Título SEO (opcional)', 'Cómo se verá en Google…', false, 60);
     var dEs = makeField('seo-desc-es', 'Descripción SEO (opcional)', 'Resumen para el resultado de búsqueda…', true, 160);
     wes.parentNode.insertBefore(tEs, wes.nextSibling);
     tEs.parentNode.insertBefore(dEs, tEs.nextSibling);
-    var tEn = makeField('seo-title-en', 'SEO title (optional)', 'How it will look on Google…', false, 60);
-    var dEn = makeField('seo-desc-en', 'SEO description (optional)', 'Search result summary…', true, 160);
-    wen.parentNode.insertBefore(tEn, wen.nextSibling);
-    tEn.parentNode.insertBefore(dEn, tEn.nextSibling);
   }
 
   function findByTitle(title, cb) {
@@ -64,11 +60,10 @@
     var t = val('title-es');
     if (t === lastTitle) return;
     lastTitle = t;
-    if (!t) { set('seo-title-es', '', 60); set('seo-desc-es', '', 160); set('seo-title-en', '', 60); set('seo-desc-en', '', 160); return; }
+    if (!t) { set('seo-title-es', '', 60); set('seo-desc-es', '', 160); return; }
     findByTitle(t, function (row) {
       if (!row) return;
       set('seo-title-es', row.seo_title_es, 60); set('seo-desc-es', row.seo_desc_es, 160);
-      set('seo-title-en', row.seo_title_en, 60); set('seo-desc-en', row.seo_desc_en, 160);
     });
   }
   setInterval(sync, 600);
@@ -77,10 +72,15 @@
   function tryPatch(vals, attempt) {
     var t = val('title-es'); var c = db();
     if (!c || !t) { patching = false; return; }
-    c.from('articles').update(vals).eq('content_es->>title', t).select('id').then(function (r) {
+    c.from('articles').select('seo_title_en,seo_desc_en').eq('content_es->>title', t).limit(1).maybeSingle().then(function (cur) {
+      var row = (cur && cur.data) || {};
+      vals.seo_title_en = row.seo_title_en || vals.seo_title_es || t.slice(0, 60);
+      vals.seo_desc_en = row.seo_desc_en || vals.seo_desc_es || '';
+      c.from('articles').update(vals).eq('content_es->>title', t).select('id').then(function (r) {
       var ok = !r.error && r.data && r.data.length;
       if (!ok && attempt < 12) setTimeout(function () { tryPatch(vals, attempt + 1); }, 500);
       else patching = false;
+      });
     });
   }
   document.addEventListener('click', function (e) {
@@ -91,7 +91,7 @@
     if (patching) return;
     patching = true;
     setTimeout(function () {
-      tryPatch({ seo_title_es: val('seo-title-es'), seo_desc_es: val('seo-desc-es'), seo_title_en: val('seo-title-en'), seo_desc_en: val('seo-desc-en') }, 0);
+      tryPatch({ seo_title_es: val('seo-title-es'), seo_desc_es: val('seo-desc-es') }, 0);
     }, 400);
   }, true);
 })();

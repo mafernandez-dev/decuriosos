@@ -296,7 +296,7 @@ function paintCategories() {
     var info = document.createElement('div');
     info.className = 'admin-cat-info';
     var strong = document.createElement('strong'); strong.textContent = c.label_es;
-    var sub = document.createElement('span'); sub.textContent = c.label_en + ' · ' + c.slug;
+    var sub = document.createElement('span'); sub.textContent = c.slug;
     info.append(strong, sub);
     var usage = document.createElement('span');
     usage.className = 'admin-cat-usage';
@@ -319,22 +319,21 @@ function paintCategories() {
 function startEditCategory(c, card) {
   card.innerHTML = '';
   var es = document.createElement('input'); es.type = 'text'; es.value = c.label_es; es.className = 'admin-cat-edit-input';
-  var en = document.createElement('input'); en.type = 'text'; en.value = c.label_en; en.className = 'admin-cat-edit-input';
   var col = document.createElement('input'); col.type = 'color'; col.value = c.color; col.className = 'admin-cat-edit-color';
   var row = document.createElement('div'); row.className = 'admin-question-edit-actions';
   row.append(
-    makeAction('Guardar', 'admin-button-primary', function () { saveCategoryEdit(c, es.value.trim(), en.value.trim(), col.value); }, 'save'),
+    makeAction('Guardar', 'admin-button-primary', function () { saveCategoryEdit(c, es.value.trim(), col.value); }, 'save'),
     makeAction('Cancelar', 'admin-button-ghost', function () { paintCategories(); }, 'x')
   );
-  card.append(es, en, col, row);
+  card.append(es, col, row);
   es.focus();
 }
 
-async function saveCategoryEdit(c, es, en, color) {
+async function saveCategoryEdit(c, es, color) {
   var st = $('category-form-status');
-  if (!es || !en) { status(st, 'Los dos nombres son obligatorios.', 'error'); return; }
+  if (!es) { status(st, 'El nombre es obligatorio.', 'error'); return; }
   try {
-    var r = await client.from('categories').update({ label_es: es, label_en: en, color: color }).eq('slug', c.slug).select().single();
+    var r = await client.from('categories').update({ label_es: es, label_en: c.label_en || es, color: color }).eq('slug', c.slug).select().single();
     if (r.error) throw r.error;
     c.label_es = r.data.label_es; c.label_en = r.data.label_en; c.color = r.data.color;
     renderCategoryOptions($('article-category').value);
@@ -360,13 +359,12 @@ async function deleteCategory(c) {
   publishCategories();
 }
 
-async function createCategory(labelEs, labelEn, color) {
+async function createCategory(labelEs, color) {
   var slug = slugify(labelEs || '');
-  if (!slug) { showToast('Escribe un nombre en español.'); return null; }
-  if (!labelEn) { showToast('Escribe el nombre en inglés.'); return null; }
+  if (!slug) { showToast('Escribe un nombre.'); return null; }
   if (categories.some(function (c) { return c.slug === slug; })) { showToast('Ya existe la categoría "' + slug + '".'); return null; }
   try {
-    var r = await client.from('categories').insert({ slug: slug, label_es: labelEs, label_en: labelEn, color: color || '#6D28D9' }).select().single();
+    var r = await client.from('categories').insert({ slug: slug, label_es: labelEs, label_en: labelEs, color: color || '#6D28D9' }).select().single();
     if (r.error) throw r.error;
     categories.push(r.data);
     updateCategoryBadge();
@@ -389,7 +387,7 @@ if (catForm) catForm.addEventListener('submit', async function (e) {
   e.preventDefault();
   var st = $('category-form-status');
   status(st, 'Creando…');
-  var slug = await createCategory($('cat-label-es').value.trim(), $('cat-label-en').value.trim(), $('cat-color').value);
+  var slug = await createCategory($('cat-label-es').value.trim(), $('cat-color').value);
   if (slug) {
     catForm.reset(); $('cat-color').value = '#6D28D9'; $('cat-slug-preview').textContent = '';
     status(st, 'Categoría creada.', 'ok');
@@ -413,11 +411,11 @@ var quickCreateBtn = $('quickcat-create');
 if (quickCreateBtn) quickCreateBtn.addEventListener('click', async function () {
   var st = $('quickcat-status');
   status(st, 'Creando…');
-  var slug = await createCategory($('quickcat-es').value.trim(), $('quickcat-en').value.trim(), $('quickcat-color').value);
+  var slug = await createCategory($('quickcat-es').value.trim(), $('quickcat-color').value);
   if (slug) {
     renderCategoryOptions(slug);
     quickBox.hidden = true;
-    $('quickcat-es').value = ''; $('quickcat-en').value = ''; $('quickcat-color').value = '#6D28D9';
+    $('quickcat-es').value = ''; $('quickcat-color').value = '#6D28D9';
     status(st, '');
   } else status(st, 'No se pudo crear.', 'error');
 });
@@ -493,8 +491,6 @@ function selectArticle(article) {
 
     fillContent('es', article && article.content_es);
   var bodyEs = $('body-es'); if (bodyEs) bodyEs.setAttribute('spellcheck', 'false');
-  var bodyEn = $('body-en'); if (bodyEn) bodyEn.setAttribute('spellcheck', 'false');
-  fillContent('en', article && article.content_en);
 
   // Fuentes de investigación
   ensureSourcesEditor();
@@ -555,7 +551,17 @@ function contentFrom(language) {
 
 function updateFromForm() {
   var es = contentFrom('es');
-  var en = contentFrom('en');
+  // Sin UI en inglés: se conservan los valores EN existentes;
+  // si están vacíos se rellenan provisionales desde el español
+  // (seo_title_en es NOT NULL en Supabase).
+  var prevEn = (currentArticle && currentArticle.content_en) || {};
+  var en = {
+    title: prevEn.title || es.title,
+    excerpt: prevEn.excerpt || es.excerpt,
+    hook: prevEn.hook || es.hook,
+    tags: (prevEn.tags && prevEn.tags.length) ? prevEn.tags : es.tags,
+    body: prevEn.body || es.body
+  };
   var g = function (id) { var el = $(id); return el ? el.value : ''; };
   var date = new Date(g('article-published-at'));
   if (isNaN(date.getTime())) throw new Error('Indica una fecha de publicación válida.');
@@ -581,6 +587,8 @@ function updateFromForm() {
     published_at: date.toISOString(),
     content_es: es,
     content_en: en,
+    seo_title_en: (currentArticle && currentArticle.seo_title_en) || es.title.slice(0, 60),
+    seo_desc_en: (currentArticle && currentArticle.seo_desc_en) || es.excerpt.slice(0, 155),
     requested_by: g('article-requested-by').trim() || null,
     image: g('article-image').trim() || null,
     audio_url_es: g('article-audio').trim() || null,
