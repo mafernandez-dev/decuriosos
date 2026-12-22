@@ -613,8 +613,20 @@ body.sin-nav-inferior .mini-reproductor { padding-bottom: var(--safe-bottom); }
 .veredicto blockquote { margin: 0; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.45; }
 .creditos { background: var(--surface); border: 1px solid var(--border); color: var(--dim); font-weight: 700; }
 .creditos strong { color: var(--text); }
-.fuentes ul { margin: .5rem 0 0; padding-left: 1.25rem; }
-.fuentes a { color: var(--accent); font-weight: 800; }
+.fuentes {
+  margin-top: 1.75rem; padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow);
+  line-height: 1.6;
+}
+.fuentes h2 { margin: 0 0 .6rem; font-size: 1.15rem; color: var(--accent); }
+.fuentes ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .85rem; }
+.fuentes li { display: grid; gap: .15rem; }
+.fuentes a {
+  color: var(--accent); font-weight: 800; text-decoration: underline;
+  text-underline-offset: .18em; padding: .35rem 0; overflow-wrap: anywhere;
+}
+.fuente-nota { color: var(--dim); font-weight: 600; }
 
 .lateral-articulo { display: grid; gap: 1rem; margin-top: 1.75rem; }
 @media (min-width: 768px) {

@@ -844,12 +844,14 @@
       "</dl></aside>";
 
     var fuentes = Array.isArray(ep.fuentes) ? ep.fuentes.filter(function (f) {
-      return f && f.titulo && /^https?:\/\//.test(f.url || "");
+      return f && (f.title || f.titulo) && /^https?:\/\//.test(f.url || "");
     }) : [];
     var fuentesHtml = fuentes.length
-      ? '<div class="fuentes"><h3>Fuentes</h3><ul>' + fuentes.map(function (f) {
-          return '<li><a href="' + escapar(f.url) + '" target="_blank" rel="noopener noreferrer">' + escapar(f.titulo) + "</a></li>";
-        }).join("") + "</ul></div>"
+      ? '<aside class="fuentes" aria-labelledby="fuentes-titulo"><h2 id="fuentes-titulo">Fuentes</h2><ul>' + fuentes.map(function (f) {
+          var nota = f.note || f.nota;
+          return '<li><a href="' + escapar(f.url) + '" target="_blank" rel="noopener noreferrer">' + escapar(f.title || f.titulo) + "</a>" +
+            (nota ? '<span class="fuente-nota">' + escapar(nota) + "</span>" : "") + "</li>";
+        }).join("") + "</ul></aside>"
       : "";
 
     app.innerHTML =
@@ -874,9 +876,9 @@
           (ep.veredicto ? '<section class="veredicto" aria-labelledby="veredicto-titulo"><h2 id="veredicto-titulo">Veredicto absurdo</h2><blockquote><p>' + escapar(ep.veredicto) + "</p></blockquote></section>" : "") +
           '<section class="creditos" aria-labelledby="creditos-titulo"><h2 id="creditos-titulo">Créditos</h2>' +
             "<p><strong>Autor y editor:</strong> " + escapar(CONFIG.autor || "Miguel") + ". Episodio de <strong>" + escapar(CONFIG.nombre) + "</strong>, categoría " + escapar(ep.categoria) + ".</p>" +
-            fuentesHtml +
           "</section>" +
           (ep.palabraClave ? '<p class="tema-episodio">Tema de este episodio: <strong>' + escapar(ep.palabraClave) + "</strong> · Categoría: " + escapar(ep.categoria) + " · DeCuriosos, humor cotidiano en español.</p>" : "") +
+          fuentesHtml +
         "</article>" +
         ((anterior || siguiente)
           ? '<nav class="anterior-siguiente" aria-label="Episodio anterior y siguiente">' +
