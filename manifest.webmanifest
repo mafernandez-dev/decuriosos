@@ -1,18 +1,36 @@
 {
-  "name": "DeCuriosos — Laboratorio de caos",
+  "name": "DeCuriosos — Humor absurdo y curiosidad",
   "short_name": "DeCuriosos",
-  "description": "Experimentos mentales absurdamente documentados para millennials con curiosidad, poco tiempo y mucha imaginación.",
+  "description": "Humor absurdo y curiosidad en español mexicano: misterios domésticos, animales con problemas humanos y ¿qué pasaría si?",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FAFAFA",
-  "theme_color": "#FAFAFA",
-  "lang": "es",
-  "categories": ["entertainment", "education"],
+  "background_color": "#fbf3e4",
+  "theme_color": "#fbf3e4",
+  "lang": "es-MX",
+  "categories": [
+    "entertainment",
+    "education"
+  ],
   "icons": [
-    { "src": "/img/logos/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/img/logos/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/img/logos/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/img/logos/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/logos/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/logos/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
