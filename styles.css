@@ -449,7 +449,31 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   padding: .28rem .7rem; border-radius: 999px;
   font-size: .78rem; font-weight: 800; pointer-events: none;
 }
-.insignia-audio { left: .75rem; top: .75rem; background: var(--surface); color: var(--accent); }
+.insignias { position: absolute; left: .75rem; top: .75rem; display: flex; gap: .4rem; flex-wrap: wrap; max-width: calc(100% - 1.5rem); }
+.insignias .insignia { position: static; }
+.insignia-audio { background: var(--surface); color: var(--accent); }
+.insignias .insignia-nuevo {
+  position: relative;
+  background: var(--accent); color: var(--on-accent, #fff8ee);
+  animation: pulso-nuevo 2s ease-in-out infinite;
+}
+.insignias .insignia-nuevo::after {
+  content: ""; position: absolute; inset: 0;
+  border: 2px solid var(--accent); border-radius: inherit;
+  pointer-events: none;
+  animation: halo-nuevo 2s ease-out infinite;
+}
+@keyframes pulso-nuevo {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes halo-nuevo {
+  0% { opacity: .55; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.28, 1.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insignias .insignia-nuevo, .insignias .insignia-nuevo::after { animation: none; }
+}
 .insignia-duracion { left: .75rem; bottom: .75rem; background: rgba(0,0,0,.62); color: #fff; font-size: .88rem; }
 .ecualizador {
   position: absolute; right: .75rem; top: .75rem;
