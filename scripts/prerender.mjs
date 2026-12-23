@@ -301,7 +301,7 @@ ${MARCADOR}
   <base href="../../">
   <title>${esc(t)}</title>
   <meta name="description" content="${esc(d)}">
-  <meta name="author" content="Miguel">
+  <meta name="author" content="DeCuriosos">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="${esc(canonical)}">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf3e4">
@@ -379,7 +379,7 @@ const capaCarga = `
   <!-- Pantalla de carga temporal: el contenido real sigue debajo en el
        HTML para SEO; script.js retira esta capa al renderizar. -->
   <div class="carga-lofi" id="carga-lofi" aria-hidden="true">
-    <div class="carga-barra"><img class="carga-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><span class="carga-marca"><strong>Podcast absurdo</strong><span>de Miguel · humor LoFi</span></span></div>
+    <div class="carga-barra"><img class="carga-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><span class="carga-marca"><strong>DeCuriosos</strong><span>Humor absurdo, sin prisa</span></span></div>
     <div class="carga-centro"><img class="carga-logo" src="/img/logos/logo-gato-jefe.png" alt="" width="128" height="128"><span class="carga-nombre">DeCuriosos</span><span class="carga-lema">Humor absurdo, sin prisa</span><span class="carga-puntos"><i></i><i></i><i></i></span></div>
   </div>
   <noscript><style>.carga-lofi{display:none}</style></noscript>
@@ -402,6 +402,8 @@ const migasJsonLd = items => ({
   '@type': 'BreadcrumbList',
   itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.nombre, item: urlAbsoluta(it.href || '/') }))
 });
+
+const pieHtml = () => '<footer class="pie"><a class="pie-marca" href="/"><img src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><span><strong>' + MARCA + '</strong><small>Humor absurdo, sin prisa.</small></span></a><nav class="pie-enlaces" aria-label="Pie de página">' + categorias.map(c => '<a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a>').join('') + '<a href="/legal">Legal y privacidad</a><button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav><p class="pie-copy">© ' + new Date().getFullYear() + ' ' + MARCA + '</p></footer>';
 
 function paginaArticulo(ep, indice) {
   const cat = categoriaPorSlug(ep.categoriaSlug) || categoriaPorNombre(ep.categoria);
@@ -432,8 +434,8 @@ function paginaArticulo(ep, indice) {
       inLanguage: 'es-MX',
       articleSection: cat.nombre,
       keywords: ep.palabraClave || undefined,
-      author: { '@type': 'Person', name: 'Miguel' },
-      editor: { '@type': 'Person', name: 'Miguel' },
+      author: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' },
+      editor: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' },
       publisher: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' },
       mainEntityOfPage: canonical,
       ...(ep.audio ? { associatedMedia: { '@type': 'AudioObject', contentUrl: ep.audio, encodingFormat: 'audio/mpeg' } } : {})
@@ -454,16 +456,7 @@ function paginaArticulo(ep, indice) {
       + parseado.encabezados.map(h => '<li class="nivel-' + h.nivel + '"><a href="#' + h.id + '">' + esc(h.texto) + '</a></li>').join('')
       + '</ol></nav>'
     : '';
-  const datosHtml = '<div class="bloque-zona" aria-labelledby="datos-episodio"><h2 id="datos-episodio">Datos del episodio</h2>'
-    + '<dl class="datos-episodio">'
-    + '<div><dt>Categoría</dt><dd>' + esc(cat.nombre) + '</dd></div>'
-    + (ep.duracion ? '<div><dt>Duración</dt><dd>' + esc(ep.duracion) + ' minutos</dd></div>' : '')
-    + (ep.fechaPublicacion ? '<div><dt>Publicado</dt><dd><time datetime="' + esc(ep.fechaPublicacion) + '">' + esc(ep.fechaPublicacion) + '</time></dd></div>' : '')
-    + (ep.palabraClave ? '<div><dt>Tema</dt><dd>' + esc(ep.palabraClave) + '</dd></div>' : '')
-    + '<div><dt>Autor</dt><dd>Miguel</dd></div>'
-    + '<div><dt>Idioma</dt><dd>Español mexicano</dd></div>'
-    + '</dl></div>';
-  const bloqueHtml = '<section class="bloque-episodio" aria-label="Contenido y datos del episodio">' + indiceHtml + datosHtml + '</section>';
+  const bloqueHtml = indiceHtml ? '<section class="bloque-episodio" aria-label="Contenido del episodio">' + indiceHtml + '</section>' : '';
   const fuentes = (ep.fuentes || []).length
     ? '<aside class="fuentes"><h2>Fuentes</h2><ul>' + ep.fuentes.map(f =>
       '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.title || f.titulo || f.url) + '</a>'
@@ -503,7 +496,7 @@ ${parseado.html}
         <div class="parrilla">${relacionados.map(tarjeta).join('')}</div>
       </section>
     </main>
-    <footer class="pie"><nav aria-label="Pie de página"><a href="/">${MARCA}</a> · ${categorias.map(c => '<a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a>').join(' · ')} · <a href="/legal">Legal</a> · <button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav></footer>
+    ${pieHtml()}
   </div>${piePagina}`;
 }
 
@@ -525,7 +518,7 @@ function paginaCategoria(cat) {
         {
           '@type': 'CollectionPage', name: cat.nombre, description: cat.metaDescripcion || cat.descripcion,
           url: canonical, inLanguage: 'es-MX',
-          author: { '@type': 'Person', name: 'Miguel' }, editor: { '@type': 'Person', name: 'Miguel' }
+          author: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' }, editor: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' }
         },
         {
           '@type': 'ItemList', name: cat.nombre, url: canonical, numberOfItems: deLaCategoria.length,
@@ -553,7 +546,7 @@ function paginaCategoria(cat) {
       </section>
       <nav aria-label="Otras categorías"><h2>Otras categorías</h2><ul>${categorias.filter(c => c.slug !== cat.slug).map(c => '<li><a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a></li>').join('')}</ul></nav>
     </main>
-    <footer class="pie"><nav aria-label="Pie de página"><a href="/">${MARCA}</a> · <a href="/legal">Legal</a> · <button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav></footer>
+    ${pieHtml()}
   </div>${piePagina}`;
 }
 

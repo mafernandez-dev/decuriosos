@@ -17,8 +17,8 @@
 window.PODCAST_DATA = {
   "config": {
     "nombre": "DeCuriosos",
-    "autor": "Miguel",
-    "editor": "Miguel",
+    "autor": "DeCuriosos",
+    "editor": "DeCuriosos",
     "idioma": "es-MX",
     "urlSitio": "https://www.decuriosos.com",
     "usarUrlsLimpias": true,

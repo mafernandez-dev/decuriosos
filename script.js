@@ -1,5 +1,5 @@
 /* ============================================================
-   PODCAST ABSURDO DE MIGUEL · script.js
+   DEcuriosos — PODCAST ABSURDO · script.js
    ------------------------------------------------------------
    JavaScript sin frameworks. Controla:
    - Rutas limpias: /articulos/<slug>/ y /categorias/<slug>/
@@ -263,7 +263,7 @@
     document.documentElement.lang = CONFIG.idioma || "es-MX";
     ponerMeta("description", descripcion);
     ponerMeta("keywords", opciones.keywords || CONFIG.palabrasClave || "");
-    ponerMeta("author", CONFIG.autor || "Miguel");
+    ponerMeta("author", "DeCuriosos");
     ponerMeta("robots", opciones.robots || "index,follow,max-image-preview:large");
 
     var linkCanonical = document.head.querySelector('link[rel="canonical"]');
@@ -299,8 +299,8 @@
     });
   }
 
-  function persona() {
-    return { "@type": "Person", name: CONFIG.autor || "Miguel" };
+  function organizacion() {
+    return { "@type": "Organization", name: "DeCuriosos", url: urlAbsoluta("/") };
   }
 
   function jsonLdWebSite() {
@@ -311,8 +311,8 @@
       description: CONFIG.metaDescripcion,
       url: urlAbsoluta("/"),
       inLanguage: CONFIG.idioma || "es-MX",
-      author: persona(),
-      editor: { "@type": "Person", name: CONFIG.editor || CONFIG.autor || "Miguel" },
+      author: organizacion(),
+      editor: { "@type": "Organization", name: "DeCuriosos", url: urlAbsoluta("/") },
       potentialAction: {
         "@type": "SearchAction",
         target: urlAbsoluta("/") + "?buscar={search_term_string}",
@@ -331,8 +331,8 @@
       image: urlImagen(CONFIG.imagenPrincipal || ""),
       inLanguage: CONFIG.idioma || "es-MX",
       genre: ["Comedy", "Humor cotidiano"],
-      author: persona(),
-      editor: { "@type": "Person", name: CONFIG.editor || CONFIG.autor || "Miguel" }
+      author: organizacion(),
+      editor: { "@type": "Organization", name: "DeCuriosos", url: urlAbsoluta("/") }
     };
   }
 
@@ -372,9 +372,9 @@
       keywords: ep.palabraClave || "",
       wordCount: textoPlano ? textoPlano.split(/\s+/).filter(Boolean).length : undefined,
       articleBody: textoPlano || undefined,
-      author: persona(),
-      editor: { "@type": "Person", name: CONFIG.editor || CONFIG.autor || "Miguel" },
-      publisher: { "@type": "Person", name: CONFIG.autor || "Miguel" },
+      author: organizacion(),
+      editor: { "@type": "Organization", name: "DeCuriosos", url: urlAbsoluta("/") },
+      publisher: { "@type": "Organization", name: "DeCuriosos", url: urlAbsoluta("/") },
       mainEntityOfPage: { "@type": "WebPage", "@id": urlAbsoluta(rutaArticulo(ep.slug)) },
       isPartOf: { "@type": "PodcastSeries", name: CONFIG.nombre, url: urlAbsoluta("/") }
     };
@@ -564,7 +564,7 @@
     return '<header class="barra-app"><div class="contenedor barra-app-interior">' +
       '<a class="marca" href="' + hrefRuta("/") + '" data-route="/" aria-label="Ir al inicio del podcast">' +
         '<img class="marca-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72">' +
-        '<span class="marca-texto"><strong>Podcast absurdo</strong><span>de Miguel · humor LoFi</span></span>' +
+        '<span class="marca-texto"><strong>DeCuriosos</strong><span>Humor absurdo, sin prisa</span></span>' +
       "</a>" +
       '<nav class="nav-tableta" aria-label="Navegación principal">' +
         '<a class="nav-boton" href="' + hrefRuta("/") + '" data-route="/"' + (activa === "inicio" ? ' aria-current="page"' : "") + ">" + icono("inicio") + "Inicio</a>" +
@@ -586,13 +586,20 @@
   }
 
   function pie() {
-    return '<footer class="pie"><nav aria-label="Categorías del podcast"><ul>' +
-      CATEGORIAS.map(function (c) {
-        return '<li><a href="' + hrefRuta(rutaCategoria(c.slug)) + '" data-route="' + rutaCategoria(c.slug) + '">' + escapar(c.nombre) + "</a></li>";
-      }).join("") +
-      "</ul></nav>" +
-      "<p>Misterios Domésticos · Animales con problemas humanos · ¿Qué pasaría si?</p>" +
-      "<p>Hecho con humor cotidiano, café y una silla llena de ropa. Autor y editor: " + escapar(CONFIG.autor || "Miguel") + ". <a href=\"/legal\">Legal y privacidad</a> · <button type=\"button\" class=\"dc-cookies-enlace\" data-cookies>Cookies</button></p>" +
+    var anio = new Date().getFullYear();
+    return '<footer class="pie">' +
+      '<a class="pie-marca" href="' + hrefRuta("/") + '" data-route="/" aria-label="DeCuriosos, ir al inicio">' +
+        '<img src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72">' +
+        '<span><strong>DeCuriosos</strong><small>Humor absurdo, sin prisa.</small></span>' +
+      "</a>" +
+      '<nav class="pie-enlaces" aria-label="Pie de página">' +
+        CATEGORIAS.map(function (c) {
+          return '<a href="' + hrefRuta(rutaCategoria(c.slug)) + '" data-route="' + rutaCategoria(c.slug) + '">' + escapar(c.nombre) + "</a>";
+        }).join("") +
+        '<a href="/legal">Legal y privacidad</a>' +
+        '<button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button>' +
+      "</nav>" +
+      '<p class="pie-copy">© ' + anio + ' DeCuriosos</p>' +
     "</footer>";
   }
 
@@ -733,8 +740,8 @@
           description: categoria.metaDescripcion || categoria.descripcion,
           url: urlAbsoluta(rutaCategoria(slug)),
           inLanguage: CONFIG.idioma || "es-MX",
-          author: persona(),
-          editor: { "@type": "Person", name: CONFIG.editor || CONFIG.autor || "Miguel" }
+          author: organizacion(),
+          editor: { "@type": "Organization", name: "DeCuriosos", url: urlAbsoluta("/") }
         },
         jsonLdItemList(deCategoria, "Episodios de " + categoria.nombre, rutaCategoria(slug)),
         jsonLdMigas([
@@ -846,15 +853,6 @@
         }).join("") + "</ol></nav>"
       : "";
 
-    var datosHtml = '<div class="bloque-zona" aria-labelledby="datos-episodio"><h2 id="datos-episodio">Datos del episodio</h2>' +
-      '<dl class="datos-episodio">' +
-        "<div><dt>Categoría</dt><dd>" + escapar(ep.categoria) + "</dd></div>" +
-        (ep.duracion ? "<div><dt>Duración</dt><dd>" + escapar(ep.duracion) + " minutos</dd></div>" : "") +
-        (ep.fechaPublicacion ? "<div><dt>Publicado</dt><dd><time datetime=\"" + escapar(ep.fechaPublicacion) + '">' + escapar(fechaLegible(ep.fechaPublicacion)) + "</time></dd></div>" : "") +
-        (ep.palabraClave ? "<div><dt>Tema</dt><dd>" + escapar(ep.palabraClave) + "</dd></div>" : "") +
-        "<div><dt>Autor</dt><dd>" + escapar(CONFIG.autor || "Miguel") + "</dd></div>" +
-        "<div><dt>Idioma</dt><dd>Español mexicano</dd></div>" +
-      "</dl></div>";
 
     var fuentes = Array.isArray(ep.fuentes) ? ep.fuentes.filter(function (f) {
       return f && (f.title || f.titulo) && /^https?:\/\//.test(f.url || "");
@@ -884,7 +882,7 @@
           '<section class="tldr" aria-labelledby="tldr-titulo"><h2 id="tldr-titulo">Resumen rápido</h2><p>' + escapar(ep.tldr || ep.descripcion) + "</p></section>" +
           imgHtml({ src: img.src, alt: img.alt, ancho: img.ancho, alto: img.alto, prioritaria: true, clase: "img-principal" }) +
           reproductorHtml(ep) +
-          '<section class="bloque-episodio" aria-label="Contenido y datos del episodio">' + indiceHtml + datosHtml + "</section>" +
+          (indiceHtml ? '<section class="bloque-episodio" aria-label="Contenido del episodio">' + indiceHtml + "</section>" : "") +
           '<div class="cuerpo-articulo">' + parseado.html + "</div>" +
           (ep.veredicto ? '<section class="veredicto" aria-labelledby="veredicto-titulo"><h2 id="veredicto-titulo">Veredicto absurdo</h2><blockquote><p>' + escapar(ep.veredicto) + "</p></blockquote></section>" : "") +
           fuentesHtml +
@@ -927,8 +925,8 @@
         "@type": "WebPage",
         name: "Episodio no encontrado",
         inLanguage: CONFIG.idioma || "es-MX",
-        author: persona(),
-        editor: { "@type": "Person", name: CONFIG.editor || CONFIG.autor || "Miguel" }
+        author: organizacion(),
+        editor: { "@type": "Organization", name: "DeCuriosos", url: urlAbsoluta("/") }
       }]
     });
     app.innerHTML =
