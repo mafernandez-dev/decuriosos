@@ -324,7 +324,24 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   display: grid; gap: 1.25rem;
   margin: 1.25rem 0 0; padding: 0; list-style: none;
 }
-@media (min-width: 1024px) { .parrilla { grid-template-columns: repeat(3, 1fr); column-gap: 1.5rem; row-gap: 2.5rem; } }
+@media (min-width: 1024px) {
+  .parrilla { grid-template-columns: repeat(3, 1fr); column-gap: 1.5rem; row-gap: 2.5rem; }
+  .parrilla > li.oculto-escritorio { display: none; }
+}
+.cargar-mas { display: none; }
+@media (min-width: 1024px) {
+  .cargar-mas { display: grid; justify-items: center; gap: .6rem; margin-top: 2.5rem; text-align: center; }
+  .cargar-mas-conteo { margin: 0; color: var(--dim); font-size: .9rem; font-weight: 800; }
+  .boton-cargar-mas {
+    min-height: 3rem; padding: .8rem 1.6rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font: inherit; font-weight: 900; cursor: pointer; box-shadow: var(--shadow);
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .boton-cargar-mas:hover { border-color: var(--accent); }
+  .boton-cargar-mas:active { transform: scale(.97); }
+  .boton-cargar-mas:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+}
 
 /* Carrusel horizontal en móvil y tablet */
 .carrusel-controles { display: none; }
@@ -347,7 +364,13 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
     display: flex; align-items: center; justify-content: center; gap: .9rem;
     padding-inline: var(--pad);
   }
-  .carrusel-puntos { display: flex; gap: .4rem; }
+  .carrusel-puntos { display: flex; gap: .4rem; align-items: center; }
+  .carrusel-contador {
+    padding: .3rem .85rem; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--dim); font-size: .85rem; font-weight: 900;
+    font-variant-numeric: tabular-nums; letter-spacing: .02em;
+  }
   .carrusel-punto {
     width: .5rem; height: .5rem; border-radius: 999px;
     background: var(--border); transition: width .25s ease, background .25s ease;
