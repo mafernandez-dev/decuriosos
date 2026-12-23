@@ -1572,10 +1572,69 @@
     if (usarHash) renderizar(true);
   });
 
-  /* Service Worker: caché para hosting http/https. En local se omite. */
+  /* Service Worker + actualización automática.
+     Nadie tiene que borrar historial: al publicarse una versión nueva
+     (sw.js con VERSION distinta) el navegador la detecta, se activa
+     sola y aquí decidimos cómo aplicarla:
+     - Sin audio sonando: la página se recarga una sola vez, sola.
+     - Con audio sonando: NO se interrumpe; aparece un aviso discreto
+       "Hay una versión nueva" con botón Actualizar.
+     En la primera visita no hay controlador previo, así que no se
+     recarga nada. La ruta es absoluta (/sw.js) para que también
+     funcione dentro de /articulos/<slug> y /categorias/<slug>. */
   if (/^https?:$/.test(window.location.protocol) && "serviceWorker" in navigator) {
+    var habiaControlador = !!navigator.serviceWorker.controller;
+    var actualizacionAplicada = false;
+
+    function audioSonando() {
+      return !!(audio && !audio.paused && !audio.ended && audio.currentTime > 0);
+    }
+
+    function mostrarAvisoVersionNueva() {
+      if (document.getElementById("aviso-version")) return;
+      var aviso = document.createElement("div");
+      aviso.id = "aviso-version";
+      aviso.className = "aviso-version anim-pop-in";
+      aviso.setAttribute("role", "status");
+      aviso.innerHTML =
+        '<img src="/img/logos/logo-gato-jefe.png" alt="" width="256" height="256" />' +
+        "<div><strong>Hay una versión nueva</strong>" +
+        "<span>Se aplica cuando quieras, sin cortar tu episodio.</span></div>" +
+        '<button type="button" class="aviso-version-boton">Actualizar</button>' +
+        '<button type="button" class="aviso-version-cerrar" aria-label="Ahora no">Ahora no</button>';
+      aviso.querySelector(".aviso-version-boton").addEventListener("click", function () {
+        window.location.reload();
+      });
+      aviso.querySelector(".aviso-version-cerrar").addEventListener("click", function () {
+        aviso.remove();
+      });
+      document.body.appendChild(aviso);
+    }
+
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!habiaControlador || actualizacionAplicada) return;
+      actualizacionAplicada = true;
+      if (audioSonando()) { mostrarAvisoVersionNueva(); return; }
+      /* Guarda anti-loop: como máximo una recarga automática por minuto. */
+      try {
+        var ultima = Number(sessionStorage.getItem("dc-recarga-version") || 0);
+        if (Date.now() - ultima < 60000) return;
+        sessionStorage.setItem("dc-recarga-version", String(Date.now()));
+      } catch (e) { /* sessionStorage no disponible: se recarga igual */ }
+      window.location.reload();
+    });
+
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function (registro) {
+        /* Revisar si hay versión nueva al volver a la pestaña y cada
+           hora en sesiones largas, sin esperar a la próxima visita. */
+        function revisarActualizacion() { registro.update().catch(function () {}); }
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") revisarActualizacion();
+        });
+        window.addEventListener("focus", revisarActualizacion);
+        setInterval(revisarActualizacion, 60 * 60 * 1000);
+      }).catch(function () {
         /* Si el hosting no lo permite, la página sigue funcionando. */
       });
     });
