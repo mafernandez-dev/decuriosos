@@ -40,7 +40,7 @@
     tipo: "inicio",
     categoriaSlug: "",
     busqueda: params.get("buscar") || "",
-    limiteLista: 9,
+    limiteLista: 6,
     hojaAbierta: false,
     ultimoFoco: null,
     reproductor: {
@@ -718,14 +718,14 @@
         "<p>Ningún episodio coincide con esa búsqueda en esta categoría.</p>" +
         '<button class="boton-principal" type="button" data-action="ver-todos">Ver todos los episodios</button></div>';
     }
-    var limite = estado.limiteLista || 9;
+    var limite = estado.limiteLista || 6;
     var tarjetasHtml = episodios.map(function (ep, i) {
       return tarjeta(ep, i, i >= limite ? "oculto-escritorio" : "");
     }).join("");
     var cargarMas = episodios.length > limite
       ? '<div class="cargar-mas"><p class="cargar-mas-conteo" aria-live="polite">Mostrando ' + limite + " de " + episodios.length + ' episodios</p>' +
         '<button class="boton-cargar-mas" type="button" data-action="cargar-mas">Ver más episodios</button></div>'
-      : (episodios.length > 9
+      : (episodios.length > 6
         ? '<div class="cargar-mas"><p class="cargar-mas-conteo" aria-live="polite">Mostrando ' + episodios.length + " de " + episodios.length + ' episodios</p></div>'
         : "");
     return '<div class="encabezado-lista"><h2>' + escapar(titulo) + '</h2>' +
@@ -736,7 +736,7 @@
 
   /* ------------------------------- Portada ------------------------------- */
   function renderInicio() {
-    estado.limiteLista = 9;
+    estado.limiteLista = 6;
     estado.tipo = "inicio";
     estado.categoriaSlug = "";
     var totalMinutos = EPISODIOS.reduce(function (suma, ep) {
@@ -786,7 +786,7 @@
 
   /* ------------------------------ Categoría ------------------------------ */
   function renderCategoria(slug) {
-    estado.limiteLista = 9;
+    estado.limiteLista = 6;
     var categoria = categoriaPorSlug(slug);
     if (!categoria) { render404(); return; }
     estado.tipo = "categoria";
@@ -1387,7 +1387,7 @@
     if (!input) return;
     input.addEventListener("input", function () {
       estado.busqueda = input.value;
-      estado.limiteLista = 9;
+      estado.limiteLista = 6;
       actualizarLista();
       var limpiar = document.querySelector('[data-action="limpiar-busqueda"]');
       if (estado.busqueda && !limpiar) {
@@ -1480,7 +1480,7 @@
         accion.remove();
         actualizarLista();
       } else if (nombre === "cargar-mas") {
-        estado.limiteLista = (estado.limiteLista || 9) + 9;
+        estado.limiteLista = (estado.limiteLista || 6) + 6;
         actualizarLista();
         var nuevoBoton = document.querySelector('[data-action="cargar-mas"]');
         if (nuevoBoton) nuevoBoton.focus({ preventScroll: true });
