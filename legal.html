@@ -42,14 +42,21 @@ h3{font-size:1.05rem;margin:1.4rem 0 .35rem}
 .tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:1.1rem;padding:1.1rem 1.3rem;margin:1.2rem 0}
 .indice{list-style:none;padding:0;margin:.4rem 0}
 .indice li{margin:.3rem 0}
-footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave);font-size:.92rem}
+footer{max-width:64rem;margin:0 auto;padding:1.4rem 1.25rem 2.5rem;border-top:1px solid var(--borde);color:var(--suave);font-size:.92rem;font-weight:700;text-align:center;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .65rem}
+.pie-marca{display:inline-flex;align-items:center;gap:.5rem;color:var(--tinta);text-decoration:none}
+.pie-marca img{width:2rem;height:2rem;border-radius:.65rem;object-fit:cover}
+.pie-marca strong{font-family:"Baloo 2",Nunito,sans-serif;font-size:1.02rem;line-height:1.15}
+.pie-lema{color:var(--suave);font-size:.9rem;font-weight:800}.pie-sep{opacity:.5;font-weight:800}
+.pie-enlaces{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .65rem}
+.pie-enlaces a,.pie-enlaces button{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--acento);font:inherit;font-weight:800;text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
+.pie-copy{margin:0;font-size:.88rem;font-weight:700}
 </style>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <header>
   <a href="/" aria-label="DeCuriosos, ir al inicio"><img src="/img/logos/logo-gato-jefe.png" alt="Gato jefe de DeCuriosos con audífonos" width="256" height="256" /></a>
-  <a class="marca" href="/">DeCuriosos<small>Humor absurdo, sin prisa</small></a>
+  <a class="marca" href="/">DeCuriosos<small>Dónde la curiosidad no tiene límites</small></a>
 </header>
 <main id="contenido">
   <h1>Legal y aviso de privacidad</h1>
@@ -130,7 +137,7 @@ footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave)
   <p>Podemos actualizar este aviso y estos términos cuando cambien el sitio, sus proveedores o la legislación aplicable. La versión vigente será siempre la publicada en esta página, con su fecha de última actualización.</p>
 </main>
 <footer>
-  <nav aria-label="Pie de página"><a href="/">DeCuriosos</a> · Humor absurdo, sin prisa · <button type="button" class="dc-cookies-enlace" data-cookies>Cambiar elección de cookies</button></nav>
+  <a class="pie-marca" href="/" aria-label="DeCuriosos, ir al inicio"><img src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72" /><strong>DeCuriosos</strong></a><span class="pie-sep" aria-hidden="true">·</span><span class="pie-lema">Dónde la curiosidad no tiene límites.</span><span class="pie-sep" aria-hidden="true">·</span><nav class="pie-enlaces" aria-label="Pie de página"><a href="/legal">Legal y privacidad</a><span class="pie-sep" aria-hidden="true">·</span><button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav><span class="pie-sep" aria-hidden="true">·</span><p class="pie-copy">© 2026 DeCuriosos</p>
 </footer>
   <!-- Google Analytics 4 (solo sitio público; no se carga en el admin).
        gtag.js va async para no bloquear el render; el page_view inicial y

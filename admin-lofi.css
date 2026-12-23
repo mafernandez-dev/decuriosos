@@ -697,7 +697,7 @@ html:not([data-theme="dark"]) body.admin-page .admin-toast {
 /* ============================================================
    Sheet de Ajustes marrón oscuro en ambos temas
    (2026-12-22, cuarta prueba)
-   Miguel: el crema claro se ve muy brilloso. El sheet pasa
+   Nota: el crema claro se ve muy brilloso. El sheet pasa
    a marrón oscuro sólido #32241a tanto en tema claro como
    oscuro, con título, etiquetas y cierre en crema legible.
    Mismo criterio para vista previa y toast.
@@ -777,7 +777,7 @@ html:not([data-theme="dark"]) body.admin-page .admin-toast {
 }
 
 /* ============================================================
-   Correcciones editor (2026-12-22, capturas de Miguel)
+   Correcciones editor (2026-12-22, capturas de revisión)
    - Resaltado de negritas: banda ámbar translúcida baja,
      sin tapar glifos, como la página pública.
    - Separación Fuentes / Guardar y aire bajo la barra fija.
