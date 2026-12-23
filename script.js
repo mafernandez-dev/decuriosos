@@ -80,7 +80,10 @@
     adelantar: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
     lavadora: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6h.01M11 6h5"/>',
     gato: '<path d="M5 10V4l4 3h6l4-3v6a7 7 0 1 1-14 0z"/><path d="M9 14h.01M15 14h.01M10 17c.6.5 1.4.5 2 0"/>',
-    luna: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'
+    luna: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+    calcetin: '<path d="M9 3h7v8.5l3.2 3.2a4 4 0 0 1-5.6 5.6L9 15.5z"/><path d="M9 7h7"/>',
+    huella: '<circle cx="6" cy="9" r="1.8"/><circle cx="10" cy="5.5" r="1.9"/><circle cx="14.5" cy="5.5" r="1.9"/><circle cx="18.5" cy="9" r="1.8"/><path d="M12 11c3 0 5.5 2.6 5.5 5.2 0 2-1.6 3.3-3.6 3.3-1.2 0-1.6-.4-1.9-.4s-.7.4-1.9.4c-2 0-3.6-1.3-3.6-3.3C6.5 13.6 9 11 12 11z"/>',
+    pregunta: '<path d="M9.5 9.2A2.8 2.8 0 1 1 12 12v1.6"/><path d="M12 17.6h.01"/>'
   };
 
   function icono(nombre, clase) {
@@ -783,21 +786,26 @@
       barraSuperior("inicio") +
       '<main id="contenido" class="pagina contenedor" tabindex="-1">' +
         '<section class="hero" aria-labelledby="titulo-portada">' +
-          "<div>" +
-            '<p class="etiqueta">' + icono("cafe", "icono-pequeno") + "Humor absurdo, sin prisa</p>" +
-            '<h1 id="titulo-portada" tabindex="-1" data-foco>DeCuriosos</h1>' +
+          '<span class="hero-decor hero-decor-calcetin" aria-hidden="true">' + icono("calcetin", "icono") + "</span>" +
+          '<span class="hero-decor hero-decor-pregunta" aria-hidden="true">' + icono("pregunta", "icono") + "</span>" +
+          '<span class="hero-decor hero-decor-huella" aria-hidden="true">' + icono("huella", "icono") + "</span>" +
+          '<span class="hero-decor hero-decor-lupa" aria-hidden="true">' + icono("buscar", "icono") + "</span>" +
+          '<div class="hero-texto">' +
+            '<p class="etiqueta etiqueta-vapor"><span class="vapor" aria-hidden="true"><i></i><i></i></span>' + icono("cafe", "icono-pequeno") + "Humor absurdo, sin prisa</p>" +
+            '<h1 id="titulo-portada" tabindex="-1" data-foco><span class="titulo-garabato">DeCuriosos<svg class="garabato" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 40 3, 75 12, 112 7 S 185 4, 217 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span></h1>' +
             '<p class="hero-descripcion">Calcetines que desaparecen, gatos que son jefes, palomas inspectoras y lunes opcionales. Episodios cortitos de humor cotidiano para leer y escuchar con un café en la mano.</p>' +
             '<ul class="datos-temporada" aria-label="Datos de la temporada">' +
-              "<li>" + EPISODIOS.length + (EPISODIOS.length === 1 ? " episodio" : " episodios") + "</li>" +
-              (minutos ? "<li>" + minutos + " minutos de temporada</li>" : "") +
-              "<li>" + CATEGORIAS.length + " categorías</li>" +
+              "<li>" + icono("audifonos", "icono-pequeno") + EPISODIOS.length + (EPISODIOS.length === 1 ? " episodio" : " episodios") + "</li>" +
+              (minutos ? "<li>" + icono("reloj", "icono-pequeno") + minutos + " minutos de temporada</li>" : "") +
+              "<li>" + icono("categorias", "icono-pequeno") + CATEGORIAS.length + " categorías</li>" +
             "</ul>" +
           "</div>" +
+          '<figure class="hero-foto"><span class="cinta" aria-hidden="true"></span>' +
           imgHtml({
             src: CONFIG.imagenPrincipal, alt: CONFIG.altImagenPrincipal,
             ancho: CONFIG.anchoImagenPrincipal, alto: CONFIG.altoImagenPrincipal,
             prioritaria: true, clase: "hero-img"
-          }) +
+          }) + "</figure>" +
         "</section>" +
         herramientas("") +
         '<div id="lista-episodios">' + listaEpisodios(visibles, "Episodios", "") + "</div>" +
