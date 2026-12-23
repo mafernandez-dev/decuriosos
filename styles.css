@@ -258,7 +258,8 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
    el carrusel (la barra inferior ya trae Buscar, que enfoca el campo);
    solo en escritorio quedan pegados arriba. */
 .herramientas {
-  margin-top: 1.75rem; padding: .75rem 0;
+  position: relative; z-index: 2;
+  margin-top: 2.25rem; padding: .75rem 0;
 }
 @media (min-width: 1024px) {
   .herramientas {
@@ -1008,7 +1009,7 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
 }
 
 /* ---------------- Hero acogedor: detallitos decorativos ----------------
-   Manchas cálidas, iconitos flotantes y foto pegada. Solo CSS/SVG,
+   Manchas cálidas y foto pegada. Solo CSS/SVG,
    sin imágenes extra ni librerías; nada tapa el texto. */
 .hero { position: relative; isolation: isolate; }
 .hero::before, .hero::after {
@@ -1020,46 +1021,10 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
   background: color-mix(in srgb, var(--accent-soft) 26%, transparent);
 }
 .hero::after {
-  width: 18rem; height: 18rem; right: -5rem; bottom: -7rem;
+  width: 18rem; height: 18rem; right: -5rem; bottom: -1.5rem;
   background: color-mix(in srgb, var(--sage) 22%, transparent);
 }
 .hero-texto { position: relative; z-index: 1; min-width: 0; }
-.hero-decor {
-  position: absolute; z-index: 0; display: grid; place-items: center;
-  width: 2.6rem; height: 2.6rem; border-radius: 38% 62% 55% 45% / 48% 42% 58% 52%;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  color: var(--accent-soft); opacity: .55; pointer-events: none;
-  animation: hero-flota 7s ease-in-out infinite;
-}
-.hero-decor .icono { width: 1.35rem; height: 1.35rem; }
-.hero-decor-calcetin { top: -.4rem; right: 46%; transform: rotate(-12deg); }
-.hero-decor-pregunta { top: 38%; left: -1.4rem; color: var(--sage); animation-delay: -2s; }
-.hero-decor-huella { bottom: 6%; right: 44%; color: var(--mustard); animation-delay: -4s; }
-.hero-decor-lupa { top: -1rem; right: 2%; color: var(--sage); animation-delay: -1s; }
-@keyframes hero-flota {
-  0%, 100% { translate: 0 0; rotate: -3deg; }
-  50% { translate: 0 -9px; rotate: 4deg; }
-}
-@media (max-width: 767px) {
-  .hero-decor-pregunta, .hero-decor-huella { display: none; }
-  .hero-decor-calcetin { right: 4%; top: -.8rem; width: 2.2rem; height: 2.2rem; opacity: .45; }
-  .hero-decor-lupa { display: none; }
-}
-/* Vaporcito sobre la taza de la pastilla superior */
-.etiqueta-vapor { position: relative; }
-.vapor { position: absolute; left: .95rem; top: -.55rem; display: flex; gap: .28rem; pointer-events: none; }
-.vapor i {
-  width: .22rem; height: .7rem; border-radius: 999px;
-  background: linear-gradient(to top, transparent, var(--accent-soft));
-  opacity: 0; animation: vapor-sube 2.6s ease-in-out infinite;
-}
-.vapor i:last-child { animation-delay: 1.3s; }
-@keyframes vapor-sube {
-  0% { transform: translateY(3px) scaleY(.6); opacity: 0; }
-  35% { opacity: .75; }
-  100% { transform: translateY(-5px) scaleY(1.15); opacity: 0; }
-}
 /* Subrayado garabato bajo el título */
 .titulo-garabato { position: relative; display: inline-block; }
 .garabato {
@@ -1073,7 +1038,7 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
 .hero-foto { position: relative; margin: 0; z-index: 1; }
 .hero-foto .hero-img {
   transform: rotate(-1.1deg);
-  box-shadow: 0 18px 38px rgba(122, 74, 40, .20), 0 4px 10px rgba(122, 74, 40, .12);
+  box-shadow: 0 10px 24px rgba(122, 74, 40, .16), 0 3px 8px rgba(122, 74, 40, .10);
   transition: transform .45s ease, box-shadow .45s ease;
 }
 .hero-foto:hover .hero-img { transform: rotate(0deg) translateY(-3px); }
@@ -1097,9 +1062,8 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
   background: var(--surface-2);
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-decor, .vapor i, .garabato path { animation: none; }
+  .garabato path { animation: none; }
   .garabato path { stroke-dashoffset: 0; }
-  .vapor { display: none; }
   .hero-foto .hero-img, .datos-temporada li { transition: none; }
   .hero-foto:hover .hero-img, .datos-temporada li:hover { transform: none; }
 }
