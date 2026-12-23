@@ -601,19 +601,17 @@ body.sin-nav-inferior .mini-reproductor { padding-bottom: var(--safe-bottom); }
 }
 .articulo .img-principal { margin-top: 1.75rem; }
 
-.tldr, .veredicto, .creditos {
+.tldr, .veredicto {
   margin-top: 1.75rem; padding: 1.1rem 1.25rem;
   border-radius: var(--radius);
   background: var(--surface-2);
   line-height: 1.7;
 }
-.tldr h2, .veredicto h2, .creditos h2 {
+.tldr h2, .veredicto h2 {
   margin: 0 0 .4rem; font-size: 1.15rem; color: var(--accent);
 }
-.tldr p, .veredicto p, .creditos p { margin: 0; }
+.tldr p, .veredicto p { margin: 0; }
 .veredicto blockquote { margin: 0; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.45; }
-.creditos { background: var(--surface); border: 1px solid var(--border); color: var(--dim); font-weight: 700; }
-.creditos strong { color: var(--text); }
 .fuentes {
   margin-top: 1.75rem; padding: 1.1rem 1.25rem;
   border: 1px solid var(--border); border-radius: var(--radius);
@@ -629,16 +627,19 @@ body.sin-nav-inferior .mini-reproductor { padding-bottom: var(--safe-bottom); }
 }
 .fuente-nota { color: var(--dim); font-weight: 600; }
 
-.lateral-articulo { display: grid; gap: 1rem; margin-top: 1.75rem; }
-@media (min-width: 768px) {
-  .lateral-articulo { grid-template-columns: 1fr 1fr; align-items: start; }
-}
-.caja {
-  padding: 1.1rem 1.25rem;
+/* Un solo bloque: índice + datos del episodio. */
+.bloque-episodio {
+  display: grid; gap: 1.25rem; margin-top: 1.75rem;
+  padding: 1.25rem;
   border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--surface); box-shadow: var(--shadow);
 }
-.caja h2 { margin: 0 0 .7rem; font-size: 1.2rem; }
+.bloque-zona + .bloque-zona { border-top: 1px solid var(--border); padding-top: 1.25rem; }
+.bloque-zona h2 { margin: 0 0 .7rem; font-size: 1.2rem; }
+@media (min-width: 768px) {
+  .bloque-episodio { grid-template-columns: 1.15fr 1fr; align-items: start; }
+  .bloque-zona + .bloque-zona { border-top: 0; border-left: 1px solid var(--border); padding-top: 0; padding-left: 1.25rem; }
+}
 .indice ol { margin: 0; padding-left: 1.2rem; line-height: 1.55; }
 .indice li { margin: .35rem 0; }
 .indice li.nivel-3 { margin-left: 1rem; font-size: .94rem; }
@@ -767,12 +768,27 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
 }
 .cuerpo-articulo li { margin: .4rem 0; }
 
-.tema-episodio {
-  margin-top: 3rem; padding: 1rem 1.25rem;
-  border-radius: 20px; background: var(--surface-2);
-  color: var(--dim); font-size: .92rem; font-weight: 700; line-height: 1.65;
+/* Preguntas frecuentes desplegables (details/summary nativo). */
+.faq-item {
+  margin: .75rem 0; border: 1px solid var(--border); border-radius: 20px;
+  background: var(--surface); overflow: hidden;
 }
-.tema-episodio strong { color: var(--text); }
+.faq-item summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.25rem; cursor: pointer; list-style: none; min-height: 3.5rem;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.faq-item summary h3 { margin: 0; font-size: 1.08rem; }
+.faq-flecha { flex: none; color: var(--accent); font-size: 1.4rem; font-weight: 900; line-height: 1; transition: transform .25s ease; }
+.faq-item[open] .faq-flecha { transform: rotate(180deg); }
+.faq-respuesta { padding: 0 1.25rem 1.1rem; animation: faq-abrir .25s ease; }
+.faq-respuesta p { margin: 0; }
+@keyframes faq-abrir { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .faq-flecha, .faq-respuesta { transition: none; animation: none; }
+}
+
 
 /* Anterior / siguiente y relacionados: enlazado interno. */
 .anterior-siguiente {
@@ -844,7 +860,7 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
 /* Impresión limpia. */
 @media print {
   .barra-app, .barra-articulo, .pila-inferior, .herramientas,
-  .reproductor, .lateral-articulo, .anterior-siguiente, .relacionados {
+  .reproductor, .bloque-episodio, .anterior-siguiente, .relacionados {
     display: none !important;
   }
   body { background: #fff; color: #000; }

@@ -449,6 +449,11 @@
     var idsUsados = {};
     var enFaq = false;
     var preguntaActual = null;
+    var faqAbierto = false;
+    var faqPrimera = true;
+    function cerrarFaq() {
+      if (faqAbierto) { html.push("</div></details>"); faqAbierto = false; }
+    }
 
     function idUnico(texto) {
       var base = slugify(textoSinMarkdown(texto));
@@ -471,14 +476,20 @@
         var titulo3 = bloque.slice(4).trim();
         var id3 = idUnico(titulo3);
         encabezados.push({ nivel: 3, texto: textoSinMarkdown(titulo3), id: id3 });
-        html.push('<h3 id="' + id3 + '" tabindex="-1">' + inline(titulo3) + "</h3>");
         if (enFaq) {
+          cerrarFaq();
           preguntaActual = { pregunta: textoSinMarkdown(titulo3), respuesta: "" };
           preguntas.push(preguntaActual);
+          html.push('<details class="faq-item"' + (faqPrimera ? " open" : "") + '><summary><h3 id="' + id3 + '">' + inline(titulo3) + '</h3><span class="faq-flecha" aria-hidden="true">⌄</span></summary><div class="faq-respuesta">');
+          faqPrimera = false;
+          faqAbierto = true;
+        } else {
+          html.push('<h3 id="' + id3 + '" tabindex="-1">' + inline(titulo3) + "</h3>");
         }
         return;
       }
       if (bloque.indexOf("## ") === 0) {
+        cerrarFaq();
         var titulo2 = bloque.slice(3).trim();
         var id2 = idUnico(titulo2);
         encabezados.push({ nivel: 2, texto: textoSinMarkdown(titulo2), id: id2 });
@@ -508,6 +519,7 @@
       }
     });
 
+    cerrarFaq();
     return {
       h1: h1,
       html: html.join("\n"),
@@ -827,13 +839,13 @@
     });
 
     var indiceHtml = parseado.encabezados.length
-      ? '<nav class="caja indice" aria-label="Índice de contenidos"><h2>En este episodio</h2><ol>' +
+      ? '<nav class="bloque-zona indice" aria-label="Índice de contenidos"><h2>En este episodio</h2><ol>' +
         parseado.encabezados.map(function (h) {
           return '<li class="nivel-' + h.nivel + '"><a href="#' + h.id + '" data-anchor="' + h.id + '">' + escapar(h.texto) + "</a></li>";
         }).join("") + "</ol></nav>"
       : "";
 
-    var datosHtml = '<aside class="caja" aria-labelledby="datos-episodio"><h2 id="datos-episodio">Datos del episodio</h2>' +
+    var datosHtml = '<div class="bloque-zona" aria-labelledby="datos-episodio"><h2 id="datos-episodio">Datos del episodio</h2>' +
       '<dl class="datos-episodio">' +
         "<div><dt>Categoría</dt><dd>" + escapar(ep.categoria) + "</dd></div>" +
         (ep.duracion ? "<div><dt>Duración</dt><dd>" + escapar(ep.duracion) + " minutos</dd></div>" : "") +
@@ -841,7 +853,7 @@
         (ep.palabraClave ? "<div><dt>Tema</dt><dd>" + escapar(ep.palabraClave) + "</dd></div>" : "") +
         "<div><dt>Autor</dt><dd>" + escapar(CONFIG.autor || "Miguel") + "</dd></div>" +
         "<div><dt>Idioma</dt><dd>Español mexicano</dd></div>" +
-      "</dl></aside>";
+      "</dl></div>";
 
     var fuentes = Array.isArray(ep.fuentes) ? ep.fuentes.filter(function (f) {
       return f && (f.title || f.titulo) && /^https?:\/\//.test(f.url || "");
@@ -871,13 +883,9 @@
           '<section class="tldr" aria-labelledby="tldr-titulo"><h2 id="tldr-titulo">Resumen rápido</h2><p>' + escapar(ep.tldr || ep.descripcion) + "</p></section>" +
           imgHtml({ src: img.src, alt: img.alt, ancho: img.ancho, alto: img.alto, prioritaria: true, clase: "img-principal" }) +
           reproductorHtml(ep) +
-          '<aside class="lateral-articulo" aria-label="Índice y datos del episodio">' + indiceHtml + datosHtml + "</aside>" +
+          '<section class="bloque-episodio" aria-label="Contenido y datos del episodio">' + indiceHtml + datosHtml + "</section>" +
           '<div class="cuerpo-articulo">' + parseado.html + "</div>" +
           (ep.veredicto ? '<section class="veredicto" aria-labelledby="veredicto-titulo"><h2 id="veredicto-titulo">Veredicto absurdo</h2><blockquote><p>' + escapar(ep.veredicto) + "</p></blockquote></section>" : "") +
-          '<section class="creditos" aria-labelledby="creditos-titulo"><h2 id="creditos-titulo">Créditos</h2>' +
-            "<p><strong>Autor y editor:</strong> " + escapar(CONFIG.autor || "Miguel") + ". Episodio de <strong>" + escapar(CONFIG.nombre) + "</strong>, categoría " + escapar(ep.categoria) + ".</p>" +
-          "</section>" +
-          (ep.palabraClave ? '<p class="tema-episodio">Tema de este episodio: <strong>' + escapar(ep.palabraClave) + "</strong> · Categoría: " + escapar(ep.categoria) + " · DeCuriosos, humor cotidiano en español.</p>" : "") +
           fuentesHtml +
         "</article>" +
         ((anterior || siguiente)
@@ -1353,6 +1361,8 @@
       evento.preventDefault();
       var destino = document.getElementById(ancla.getAttribute("data-anchor"));
       if (destino) {
+        var detalle = destino.closest("details.faq-item");
+        if (detalle) detalle.open = true;
         destino.scrollIntoView({ behavior: movimientoReducido ? "auto" : "smooth", block: "start" });
         destino.focus({ preventScroll: true });
         if (!usarHash) history.replaceState(null, "", "#" + destino.id);
