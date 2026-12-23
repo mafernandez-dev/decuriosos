@@ -654,6 +654,47 @@
     });
   }
 
+
+  function carruselHtml(itemsHtml, etiqueta) {
+    return '<div class="carrusel">' +
+      '<ul class="parrilla" tabindex="0" role="region" aria-label="' + escapar(etiqueta) + ', desliza para ver más episodios">' + itemsHtml + "</ul>" +
+      '<div class="carrusel-controles">' +
+        '<button class="carrusel-flecha" type="button" data-carrusel="-1" aria-label="Episodios anteriores">‹</button>' +
+        '<div class="carrusel-puntos" aria-hidden="true"></div>' +
+        '<button class="carrusel-flecha" type="button" data-carrusel="1" aria-label="Episodios siguientes">›</button>' +
+      "</div></div>";
+  }
+
+  function activarCarruseles() {
+    document.querySelectorAll(".carrusel").forEach(function (carrusel) {
+      var lista = carrusel.querySelector(".parrilla");
+      var puntos = carrusel.querySelector(".carrusel-puntos");
+      if (!lista || !puntos || lista.dataset.carruselActivo) return;
+      lista.dataset.carruselActivo = "1";
+      var tarjetas = lista.children.length;
+      for (var i = 0; i < tarjetas; i++) {
+        var punto = document.createElement("span");
+        punto.className = "carrusel-punto" + (i === 0 ? " activo" : "");
+        puntos.appendChild(punto);
+      }
+      var ticking = false;
+      lista.addEventListener("scroll", function () {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          ticking = false;
+          var tarjeta = lista.querySelector("li");
+          if (!tarjeta) return;
+          var paso = tarjeta.getBoundingClientRect().width + 20;
+          var indice = Math.min(tarjetas - 1, Math.max(0, Math.round(lista.scrollLeft / paso)));
+          puntos.querySelectorAll(".carrusel-punto").forEach(function (p, j) {
+            p.classList.toggle("activo", j === indice);
+          });
+        });
+      }, { passive: true });
+    });
+  }
+
   function listaEpisodios(episodios, titulo, tagline) {
     if (!episodios.length) {
       return '<div class="estado-vacio"><h2>Nada por aquí… ni un calcetín</h2>' +
@@ -663,8 +704,7 @@
     return '<div class="encabezado-lista"><h2>' + escapar(titulo) + '</h2>' +
       '<p class="conteo">' + episodios.length + (episodios.length === 1 ? " episodio" : " episodios") + "</p></div>" +
       (tagline ? '<p class="tagline-categoria">' + escapar(tagline) + "</p>" : "") +
-      '<section aria-label="Episodios"><ul class="parrilla">' +
-      episodios.map(tarjeta).join("") + "</ul></section>";
+      '<section aria-label="Episodios">' + carruselHtml(episodios.map(tarjeta).join(""), "Episodios") + "</section>";
   }
 
   /* ------------------------------- Portada ------------------------------- */
@@ -896,8 +936,7 @@
             "</nav>"
           : "") +
         (relacionados.length
-          ? '<section class="relacionados" aria-labelledby="relacionados-titulo"><h2 id="relacionados-titulo">Sigue con otro episodio</h2><ul class="parrilla">' +
-            relacionados.map(tarjeta).join("") + "</ul></section>"
+          ? '<section class="relacionados" aria-labelledby="relacionados-titulo"><h2 id="relacionados-titulo">Sigue con otro episodio</h2>' + carruselHtml(relacionados.map(tarjeta).join(""), "Episodios relacionados") + "</section>"
           : "") +
         pie() +
       "</main></div>";
@@ -1280,6 +1319,7 @@
     }
 
     enlazarBuscador();
+    activarCarruseles();
     observarRevelado();
     retirarCarga();
     actualizarReproductor();
@@ -1308,6 +1348,7 @@
     } else {
       contenedor.innerHTML = listaEpisodios(filtrar(EPISODIOS), "Episodios", "");
     }
+    activarCarruseles();
     observarRevelado();
     actualizarBotonesPlay();
   }
@@ -1388,6 +1429,14 @@
       return;
     }
 
+    var flecha = evento.target.closest("[data-carrusel]");
+    if (flecha) {
+      var listaC = flecha.closest(".carrusel").querySelector(".parrilla");
+      var tarjetaC = listaC.querySelector("li");
+      var pasoC = tarjetaC ? tarjetaC.getBoundingClientRect().width + 20 : listaC.clientWidth;
+      listaC.scrollBy({ left: Number(flecha.getAttribute("data-carrusel")) * pasoC, behavior: movimientoReducido ? "auto" : "smooth" });
+      return;
+    }
     var accion = evento.target.closest("[data-action]");
     if (accion) {
       var nombre = accion.getAttribute("data-action");
