@@ -20,7 +20,7 @@
   --sage: #4f6d49;
   --mustard: #e3b34c;
   --danger: #9f1d1d;
-  --shadow: 0 10px 30px rgba(62, 47, 37, .10);
+  --shadow: 0 6px 18px rgba(62, 47, 37, .08);
   --radius: 24px;
   --font-display: "Baloo 2", ui-rounded, system-ui, sans-serif;
   --font-body: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -41,7 +41,7 @@
     --sage: #b7d3ad;
     --mustard: #eec26a;
     --danger: #ffb4a8;
-    --shadow: 0 10px 30px rgba(0, 0, 0, .28);
+    --shadow: 0 6px 18px rgba(0, 0, 0, .22);
   }
 }
 
@@ -49,9 +49,9 @@
 * { box-sizing: border-box; }
 html {
   -webkit-tap-highlight-color: transparent;
-  scroll-behavior: smooth;
   overflow-x: clip;
 }
+html:focus-within { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--bg);
@@ -135,7 +135,7 @@ section[id], h2[id], h3[id], article[id], aside[id] { scroll-margin-top: 4.5rem;
 @keyframes slide-in { from { opacity: .4; transform: translateX(48px); } to { opacity: 1; transform: none; } }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@keyframes eq-bounce { 0%,100% { height: 6px; } 50% { height: 14px; } }
+@keyframes eq-bounce { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
 .anim-fade-up { animation: fade-up .45s cubic-bezier(.22,.9,.3,1) both; }
 .anim-slide-in { animation: slide-in .32s cubic-bezier(.22,.9,.3,1) both; }
 .anim-sheet-up { animation: sheet-up .34s cubic-bezier(.22,.9,.3,1) both; }
@@ -155,8 +155,7 @@ section[id], h2[id], h3[id], article[id], aside[id] { scroll-margin-top: 4.5rem;
 .barra-app {
   position: sticky; top: 0; z-index: 30;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bg) 97%, transparent);
 }
 .barra-app-interior {
   display: flex; align-items: center; gap: .75rem;
@@ -264,9 +263,8 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 @media (min-width: 1024px) {
   .herramientas {
     position: sticky; top: 0; z-index: 20;
-    background: color-mix(in srgb, var(--bg) 95%, transparent);
-    backdrop-filter: blur(12px);
-  }
+    background: color-mix(in srgb, var(--bg) 97%, transparent);
+    }
 }
 .buscador {
   display: flex; align-items: center; gap: .75rem;
@@ -483,7 +481,7 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   border-radius: 999px; background: rgba(0,0,0,.55); pointer-events: none;
 }
 .eq-bar {
-  display: block; width: 3px; height: 10px; border-radius: 999px;
+  display: block; width: 3px; height: 14px; border-radius: 999px; transform-origin: bottom;
   background: #fff; animation: eq-bounce .7s ease-in-out infinite;
 }
 .boton-play-tarjeta {
@@ -529,6 +527,7 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 .boton-principal:active, .boton-secundario:active { transform: scale(.95); }
 
 .pie {
+  content-visibility: auto; contain-intrinsic-size: auto 6rem;
   margin-top: 4rem; padding: 1.4rem 0 .5rem;
   border-top: 1px solid var(--border);
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
@@ -563,8 +562,7 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 .nav-inferior {
   pointer-events: auto;
   border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--surface) 98%, transparent);
   box-shadow: 0 -6px 24px rgba(62,47,37,.08);
   padding-bottom: var(--safe-bottom);
 }
@@ -594,8 +592,7 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 .mini-reproductor {
   pointer-events: auto; position: relative;
   border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--surface) 98%, transparent);
 }
 body.sin-nav-inferior .mini-reproductor { padding-bottom: var(--safe-bottom); }
 @media (min-width: 768px) {
@@ -695,8 +692,7 @@ body.sin-nav-inferior .mini-reproductor { padding-bottom: var(--safe-bottom); }
 .barra-articulo {
   position: sticky; top: 0; z-index: 20;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bg) 97%, transparent);
 }
 .barra-articulo-interior {
   display: flex; align-items: center; gap: .5rem;
@@ -1012,17 +1008,24 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
    Manchas cálidas y foto pegada. Solo CSS/SVG,
    sin imágenes extra ni librerías; nada tapa el texto. */
 .hero { position: relative; isolation: isolate; }
+/* Degradado radial que se apaga solo: sin filter blur (caro al
+   desplazar) y sin desbordar hacia el buscador, así no se ve
+   ningún borde ni recorte sobre la barra de búsqueda. */
 .hero::before, .hero::after {
-  content: ""; position: absolute; z-index: -1; border-radius: 50%;
-  pointer-events: none; filter: blur(48px);
+  content: ""; position: absolute; z-index: -1;
+  pointer-events: none;
 }
 .hero::before {
-  width: 22rem; height: 22rem; top: -6rem; left: -7rem;
-  background: color-mix(in srgb, var(--accent-soft) 26%, transparent);
+  width: 34rem; height: 34rem; top: -14rem; left: -12rem;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--accent-soft) 30%, transparent),
+    transparent 72%);
 }
 .hero::after {
-  width: 18rem; height: 18rem; right: -5rem; bottom: -1.5rem;
-  background: color-mix(in srgb, var(--sage) 22%, transparent);
+  width: 30rem; height: 30rem; right: -10rem; bottom: 0;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--sage) 26%, transparent),
+    transparent 72%);
 }
 .hero-texto { position: relative; z-index: 1; min-width: 0; }
 /* Subrayado garabato bajo el título */
