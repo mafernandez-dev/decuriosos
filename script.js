@@ -40,7 +40,6 @@
     tipo: "inicio",
     categoriaSlug: "",
     busqueda: params.get("buscar") || "",
-    limiteLista: 6,
     hojaAbierta: false,
     ultimoFoco: null,
     reproductor: {
@@ -656,8 +655,8 @@
   }
 
 
-  function carruselHtml(itemsHtml, etiqueta) {
-    return '<div class="carrusel">' +
+  function carruselHtml(itemsHtml, etiqueta, claseExtra) {
+    return '<div class="carrusel' + (claseExtra ? ' ' + claseExtra : '') + '">' +
       '<ul class="parrilla" tabindex="0" role="region" aria-label="' + escapar(etiqueta) + ', desliza para ver más episodios">' + itemsHtml + "</ul>" +
       '<div class="carrusel-controles">' +
         '<button class="carrusel-flecha" type="button" data-carrusel="-1" aria-label="Episodios anteriores">‹</button>' +
@@ -718,25 +717,32 @@
         "<p>Ningún episodio coincide con esa búsqueda en esta categoría.</p>" +
         '<button class="boton-principal" type="button" data-action="ver-todos">Ver todos los episodios</button></div>';
     }
-    var limite = estado.limiteLista || 6;
-    var tarjetasHtml = episodios.map(function (ep, i) {
-      return tarjeta(ep, i, i >= limite ? "oculto-escritorio" : "");
-    }).join("");
-    var cargarMas = episodios.length > limite
-      ? '<div class="cargar-mas"><p class="cargar-mas-conteo" aria-live="polite">Mostrando ' + limite + " de " + episodios.length + ' episodios</p>' +
-        '<button class="boton-cargar-mas" type="button" data-action="cargar-mas">Ver más episodios</button></div>'
-      : (episodios.length > 6
-        ? '<div class="cargar-mas"><p class="cargar-mas-conteo" aria-live="polite">Mostrando ' + episodios.length + " de " + episodios.length + ' episodios</p></div>'
+    /* Móvil/tablet: carrusel completo. Escritorio: 6 en cuadrícula y el
+       resto en carrusel horizontal, así la altura de la landing queda
+       acotada sin importar cuántos episodios haya. Sin botón "Ver más". */
+    var tarjetasHtml = episodios.map(function (ep, i) { return tarjeta(ep, i); }).join("");
+    var principales = episodios.slice(0, 6);
+    var resto = episodios.slice(6);
+    var escritorio = '<ul class="parrilla" aria-label="Episodios destacados">' +
+      principales.map(function (ep, i) { return tarjeta(ep, i); }).join("") + "</ul>" +
+      (resto.length
+        ? '<div class="mas-episodios">' +
+            '<div class="encabezado-lista encabezado-mas"><h3>Más episodios</h3>' +
+            '<p class="conteo">' + resto.length + (resto.length === 1 ? " episodio" : " episodios") + "</p></div>" +
+            carruselHtml(resto.map(function (ep, i) { return tarjeta(ep, i + 6); }).join(""), "Más episodios", "carrusel-escritorio") +
+          "</div>"
         : "");
     return '<div class="encabezado-lista"><h2>' + escapar(titulo) + '</h2>' +
       '<p class="conteo">' + episodios.length + (episodios.length === 1 ? " episodio" : " episodios") + "</p></div>" +
       (tagline ? '<p class="tagline-categoria">' + escapar(tagline) + "</p>" : "") +
-      '<section aria-label="Episodios">' + carruselHtml(tarjetasHtml, "Episodios") + cargarMas + "</section>";
+      '<section aria-label="Episodios">' +
+        '<div class="solo-movil">' + carruselHtml(tarjetasHtml, "Episodios") + "</div>" +
+        '<div class="solo-escritorio">' + escritorio + "</div>" +
+      "</section>";
   }
 
   /* ------------------------------- Portada ------------------------------- */
   function renderInicio() {
-    estado.limiteLista = 6;
     estado.tipo = "inicio";
     estado.categoriaSlug = "";
     var totalMinutos = EPISODIOS.reduce(function (suma, ep) {
@@ -786,7 +792,6 @@
 
   /* ------------------------------ Categoría ------------------------------ */
   function renderCategoria(slug) {
-    estado.limiteLista = 6;
     var categoria = categoriaPorSlug(slug);
     if (!categoria) { render404(); return; }
     estado.tipo = "categoria";
@@ -1387,7 +1392,6 @@
     if (!input) return;
     input.addEventListener("input", function () {
       estado.busqueda = input.value;
-      estado.limiteLista = 6;
       actualizarLista();
       var limpiar = document.querySelector('[data-action="limpiar-busqueda"]');
       if (estado.busqueda && !limpiar) {
@@ -1463,7 +1467,8 @@
     if (flecha) {
       var listaC = flecha.closest(".carrusel").querySelector(".parrilla");
       var tarjetaC = listaC.querySelector("li");
-      var pasoC = tarjetaC ? tarjetaC.getBoundingClientRect().width + 20 : listaC.clientWidth;
+      var segundaC = listaC.children[1];
+      var pasoC = tarjetaC && segundaC ? (segundaC.offsetLeft - tarjetaC.offsetLeft) : (tarjetaC ? tarjetaC.getBoundingClientRect().width + 24 : listaC.clientWidth);
       listaC.scrollBy({ left: Number(flecha.getAttribute("data-carrusel")) * pasoC, behavior: movimientoReducido ? "auto" : "smooth" });
       return;
     }
@@ -1479,12 +1484,6 @@
         if (input) { input.value = ""; input.focus(); }
         accion.remove();
         actualizarLista();
-      } else if (nombre === "cargar-mas") {
-        estado.limiteLista = (estado.limiteLista || 6) + 6;
-        actualizarLista();
-        var nuevoBoton = document.querySelector('[data-action="cargar-mas"]');
-        if (nuevoBoton) nuevoBoton.focus({ preventScroll: true });
-        anunciar("Mostrando más episodios");
       } else if (nombre === "ver-todos") {
         estado.busqueda = "";
         navegar("/");
