@@ -345,10 +345,21 @@ ${MARCADOR}
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
+    /* Consent Mode v2: sin aceptación previa, Analytics no mide ni pone
+       cookies _ga. El banner (consent.js) actualiza el consentimiento. */
+    try { window.__dcConsent = window.localStorage.getItem('decuriosos-consent'); } catch (e) { window.__dcConsent = null; }
+    gtag('consent', 'default', {
+      analytics_storage: window.__dcConsent === 'accepted' ? 'granted' : 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+    });
     gtag('js', new Date());
     gtag('config', 'G-55KJVXCSCQ', { send_page_view: false });
     window.__dcUltimaRutaMedida = null;
     window.decuriososPageView = function () {
+      if (window.__dcConsent !== 'accepted') return;
       var ruta = window.location.pathname + window.location.search;
       if (ruta === window.__dcUltimaRutaMedida) return;
       window.__dcUltimaRutaMedida = ruta;
@@ -360,6 +371,7 @@ ${MARCADOR}
     };
   </script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-55KJVXCSCQ"></script>
+  <script src="/consent.js" defer></script>
 </head>`;
 }
 
@@ -491,7 +503,7 @@ ${parseado.html}
         <div class="parrilla">${relacionados.map(tarjeta).join('')}</div>
       </section>
     </main>
-    <footer class="pie"><nav aria-label="Pie de página"><a href="/">${MARCA}</a> · ${categorias.map(c => '<a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a>').join(' · ')} · <a href="/legal">Legal</a></nav></footer>
+    <footer class="pie"><nav aria-label="Pie de página"><a href="/">${MARCA}</a> · ${categorias.map(c => '<a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a>').join(' · ')} · <a href="/legal">Legal</a> · <button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav></footer>
   </div>${piePagina}`;
 }
 
@@ -541,7 +553,7 @@ function paginaCategoria(cat) {
       </section>
       <nav aria-label="Otras categorías"><h2>Otras categorías</h2><ul>${categorias.filter(c => c.slug !== cat.slug).map(c => '<li><a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a></li>').join('')}</ul></nav>
     </main>
-    <footer class="pie"><nav aria-label="Pie de página"><a href="/">${MARCA}</a> · <a href="/legal">Legal</a></nav></footer>
+    <footer class="pie"><nav aria-label="Pie de página"><a href="/">${MARCA}</a> · <a href="/legal">Legal</a> · <button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav></footer>
   </div>${piePagina}`;
 }
 

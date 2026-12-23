@@ -103,6 +103,7 @@ footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave)
 
   <h2 id="cookies">Cookies y tecnologías similares</h2>
   <p>Las páginas públicas de DeCuriosos usan <strong>Google Analytics 4</strong> para medir la audiencia: qué episodios se visitan, desde qué tipo de dispositivo y de forma aproximada desde dónde. Para ello Google instala cookies de medición en tu navegador, principalmente <code>_ga</code> y <code>_ga_*</code>, que guardan un identificador aleatorio de visitante y distinguen una visita de otra. No usamos cookies de publicidad ni mostramos anuncios personalizados (no hay AdSense activo).</p>
+  <p>Estas cookies de medición solo se activan si aceptas en el banner de cookies que aparece al navegar por el sitio; si rechazas, Google Analytics no mide tu visita ni instala cookies <code>_ga</code>. Tu elección se guarda en tu navegador y puedes cambiarla cuando quieras con el enlace «Cookies» del pie de página, que vuelve a abrir el banner.</p>
   <p>Puedes desactivar o borrar estas cookies cuando quieras desde los ajustes de tu navegador, bloquearlas con extensiones de privacidad, o instalar el <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">complemento de inhabilitación de Google Analytics</a>; el sitio seguirá funcionando igual, solo dejaremos de contar tu visita. Además, el sitio usa un <em>service worker</em> y caché local de tu navegador para cargar más rápido y funcionar como aplicación; esa información permanece en tu dispositivo y puedes borrarla desde los ajustes del navegador. La sesión del panel de administración, solo para quien administra el sitio y donde no se carga Analytics, se guarda en el almacenamiento de sesión del navegador.</p>
 
   <h2 id="terminos">Términos de uso</h2>
@@ -129,7 +130,7 @@ footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave)
   <p>Podemos actualizar este aviso y estos términos cuando cambien el sitio, sus proveedores o la legislación aplicable. La versión vigente será siempre la publicada en esta página, con su fecha de última actualización.</p>
 </main>
 <footer>
-  <nav aria-label="Pie de página"><a href="/">DeCuriosos</a> · Humor absurdo, sin prisa</nav>
+  <nav aria-label="Pie de página"><a href="/">DeCuriosos</a> · Humor absurdo, sin prisa · <button type="button" class="dc-cookies-enlace" data-cookies>Cambiar elección de cookies</button></nav>
 </footer>
   <!-- Google Analytics 4 (solo sitio público; no se carga en el admin).
        gtag.js va async para no bloquear el render; el page_view inicial y
@@ -138,10 +139,21 @@ footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave)
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
+    /* Consent Mode v2: sin aceptación previa, Analytics no mide ni pone
+       cookies _ga. El banner (consent.js) actualiza el consentimiento. */
+    try { window.__dcConsent = window.localStorage.getItem('decuriosos-consent'); } catch (e) { window.__dcConsent = null; }
+    gtag('consent', 'default', {
+      analytics_storage: window.__dcConsent === 'accepted' ? 'granted' : 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+    });
     gtag('js', new Date());
     gtag('config', 'G-55KJVXCSCQ', { send_page_view: false });
     window.__dcUltimaRutaMedida = null;
     window.decuriososPageView = function () {
+      if (window.__dcConsent !== 'accepted') return;
       var ruta = window.location.pathname + window.location.search;
       if (ruta === window.__dcUltimaRutaMedida) return;
       window.__dcUltimaRutaMedida = ruta;
@@ -153,6 +165,7 @@ footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave)
     };
   </script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-55KJVXCSCQ"></script>
+  <script src="/consent.js" defer></script>
   <script>window.decuriososPageView();</script>
 </body>
 </html>

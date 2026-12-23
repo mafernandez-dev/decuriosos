@@ -152,10 +152,21 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
+    /* Consent Mode v2: sin aceptación previa, Analytics no mide ni pone
+       cookies _ga. El banner (consent.js) actualiza el consentimiento. */
+    try { window.__dcConsent = window.localStorage.getItem('decuriosos-consent'); } catch (e) { window.__dcConsent = null; }
+    gtag('consent', 'default', {
+      analytics_storage: window.__dcConsent === 'accepted' ? 'granted' : 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+    });
     gtag('js', new Date());
     gtag('config', 'G-55KJVXCSCQ', { send_page_view: false });
     window.__dcUltimaRutaMedida = null;
     window.decuriososPageView = function () {
+      if (window.__dcConsent !== 'accepted') return;
       var ruta = window.location.pathname + window.location.search;
       if (ruta === window.__dcUltimaRutaMedida) return;
       window.__dcUltimaRutaMedida = ruta;
@@ -167,6 +178,7 @@
     };
   </script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-55KJVXCSCQ"></script>
+  <script src="/consent.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
