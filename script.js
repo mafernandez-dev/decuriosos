@@ -562,7 +562,7 @@
   function barraSuperior(activa) {
     return '<header class="barra-app"><div class="contenedor barra-app-interior">' +
       '<a class="marca" href="' + hrefRuta("/") + '" data-route="/" aria-label="Ir al inicio del podcast">' +
-        '<span class="marca-icono">' + icono("cafe") + "</span>" +
+        '<img class="marca-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72">' +
         '<span class="marca-texto"><strong>Podcast absurdo</strong><span>de Miguel · humor LoFi</span></span>' +
       "</a>" +
       '<nav class="nav-tableta" aria-label="Navegación principal">' +
