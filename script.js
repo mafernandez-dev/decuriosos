@@ -591,7 +591,7 @@
       }).join("") +
       "</ul></nav>" +
       "<p>Misterios Domésticos · Animales con problemas humanos · ¿Qué pasaría si?</p>" +
-      "<p>Hecho con humor cotidiano, café y una silla llena de ropa. Autor y editor: " + escapar(CONFIG.autor || "Miguel") + '. <a href="/legal">Legal y privacidad</a></p>" +
+      "<p>Hecho con humor cotidiano, café y una silla llena de ropa. Autor y editor: " + escapar(CONFIG.autor || "Miguel") + ". <a href=\"/legal\">Legal y privacidad</a></p>" +
     "</footer>";
   }
 
