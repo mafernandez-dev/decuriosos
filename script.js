@@ -19,9 +19,23 @@
   var DATA = window.PODCAST_DATA || {};
   var CONFIG = DATA.config || {};
   var CATEGORIAS = Array.isArray(DATA.categorias) ? DATA.categorias : [];
+  /* Rotación por fecha: el episodio más nuevo va primero y los viejos
+     descienden solos al carrusel de "Más episodios". Desempate por id descendente y slug, para que
+     el orden sea el mismo en la SPA y en el prerender. */
+  function compararEpisodios(a, b) {
+    var fa = String(a.fechaPublicacion || ""), fb = String(b.fechaPublicacion || "");
+    if (fa !== fb) return fa < fb ? 1 : -1;
+    var ia = Number(a.id) || 0, ib = Number(b.id) || 0;
+    if (ia !== ib) return ib - ia;
+    return String(a.slug).localeCompare(String(b.slug));
+  }
   var EPISODIOS = (Array.isArray(DATA.episodios) ? DATA.episodios : []).filter(function (ep) {
     return ep && ep.slug && ep.titulo;
-  });
+  }).sort(compararEpisodios);
+  /* Solo los 3 episodios más recientes llevan la etiqueta "Nuevo";
+     al publicar otros, la etiqueta pasa sola a los nuevos. */
+  var SLUGS_NUEVOS = {};
+  EPISODIOS.slice(0, 3).forEach(function (ep) { SLUGS_NUEVOS[ep.slug] = true; });
 
   var app = document.getElementById("app");
   var miniRoot = document.getElementById("mini-reproductor");
@@ -633,7 +647,10 @@
           '<a href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '" aria-label="Leer y escuchar: ' + escapar(ep.titulo) + '">' +
             imgHtml({ src: img.src, alt: img.alt, ancho: img.ancho, alto: img.alto }) +
           "</a>" +
-          (ep.audio ? '<span class="insignia insignia-audio">' + icono("audifonos", "icono-pequeno") + "Con audio</span>" : "") +
+          '<span class="insignias">' +
+            (ep.audio ? '<span class="insignia insignia-audio">' + icono("audifonos", "icono-pequeno") + "Con audio</span>" : "") +
+            (SLUGS_NUEVOS[ep.slug] ? '<span class="insignia insignia-nuevo">Nuevo</span>' : "") +
+          "</span>" +
           (sonando ? '<span class="ecualizador" aria-hidden="true"><span class="eq-bar"></span><span class="eq-bar" style="animation-delay:150ms"></span><span class="eq-bar" style="animation-delay:300ms"></span></span>' : "") +
           (ep.duracion ? '<span class="insignia insignia-duracion">' + icono("reloj", "icono-pequeno") + escapar(ep.duracion) + "</span>" : "") +
           (ep.audio ? '<button class="boton-play-tarjeta" type="button" data-play="' + escapar(ep.slug) + '" aria-pressed="' + sonando + '" aria-label="' + (sonando ? "Pausar " : "Escuchar ") + escapar(ep.titulo) + (sonando ? "" : " sin salir de aquí") + '">' + icono(sonando ? "pausa" : "play") + "</button>" : "") +

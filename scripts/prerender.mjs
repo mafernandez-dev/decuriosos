@@ -102,7 +102,7 @@ async function episodiosDesdeSupabase() {
   if (!sb) return [];
   try {
     const u = new URL('/rest/v1/articles', sb.url);
-    u.searchParams.set('select', 'slug,category,filter_tags,minutes,published_at,updated_at,image,cover_image_url,content_es,sources,seo_title_es,seo_desc_es,audio_url_es');
+    u.searchParams.set('select', 'id,slug,category,filter_tags,minutes,published_at,updated_at,image,cover_image_url,content_es,sources,seo_title_es,seo_desc_es,audio_url_es');
     u.searchParams.set('status', 'eq.published');
     u.searchParams.set('category', 'in.(' + categorias.map(c => c.slug).join(',') + ')');
     u.searchParams.set('order', 'published_at.desc');
@@ -114,6 +114,7 @@ async function episodiosDesdeSupabase() {
       const local = respaldo && (respaldo.episodios || []).find(e => e.slug === f.slug);
       const imagen = f.cover_image_url || f.image || (local && local.imagen) || '';
       return {
+        id: (local && local.id) || 0,
         slug: f.slug,
         titulo: f.content_es.title,
         descripcion: f.content_es.excerpt || '',
@@ -124,7 +125,7 @@ async function episodiosDesdeSupabase() {
         categoriaSlug: cat.slug,
         metaTitle: f.seo_title_es || '',
         metaDescripcion: f.seo_desc_es || f.content_es.excerpt || '',
-        fechaPublicacion: (f.published_at || '').slice(0, 10),
+        fechaPublicacion: f.published_at || '',
         fechaModificacion: (f.updated_at || f.published_at || '').slice(0, 10),
         duracion: f.minutes ? f.minutes + ' min de lectura' : '',
         palabraClave: (f.filter_tags || []).join(', '),
@@ -152,6 +153,19 @@ if (!episodios.length) {
     categoriaSlug: categoriaPorNombre(ep.categoria).slug
   }));
 }
+
+/* Rotación por fecha, igual que en script.js: más nuevo primero,
+   desempate por id del respaldo y slug. Solo los 3 más recientes
+   llevan la etiqueta "Nuevo" en su tarjeta. */
+const compararEpisodios = (a, b) => {
+  const fa = String(a.fechaPublicacion || ''), fb = String(b.fechaPublicacion || '');
+  if (fa !== fb) return fa < fb ? 1 : -1;
+  const ia = Number(a.id) || 0, ib = Number(b.id) || 0;
+  if (ia !== ib) return ib - ia;
+  return String(a.slug).localeCompare(String(b.slug));
+};
+episodios.sort(compararEpisodios);
+const SLUGS_NUEVOS = new Set(episodios.slice(0, 3).map(ep => ep.slug));
 
 /* ---------------- Contenido: markdown o HTML ---------------- */
 function parsearMarkdown(contenido) {
@@ -281,7 +295,11 @@ const imgTag = (img, prioritaria) => img.src
 function tarjeta(ep) {
   const img = imagenDe(ep);
   return '<article class="tarjeta"><a href="/articulos/' + ep.slug + '/" aria-label="' + esc(ep.titulo) + '">'
-    + '<span class="tarjeta-media">' + imgTag(img, false) + '</span>'
+    + '<span class="tarjeta-media">' + imgTag(img, false)
+    + '<span class="insignias">'
+    + (ep.audio ? '<span class="insignia insignia-audio">Con audio</span>' : '')
+    + (SLUGS_NUEVOS.has(ep.slug) ? '<span class="insignia insignia-nuevo">Nuevo</span>' : '')
+    + '</span></span>'
     + '<span class="tarjeta-texto"><span class="etiqueta">' + esc(ep.categoria) + '</span>'
     + '<h3>' + esc(ep.titulo) + '</h3>'
     + '<span class="tarjeta-descripcion">' + esc(recortar(ep.descripcion, 140)) + '</span>'
@@ -476,7 +494,7 @@ function paginaArticulo(ep, indice) {
         <p class="etiqueta"><a href="/categorias/${cat.slug}/">${esc(cat.nombre)}</a></p>
         <h1>${esc(h1)}</h1>
         <p class="descripcion-pagina">${esc(ep.descripcion)}</p>
-        <p class="datos-episodio">${ep.fechaPublicacion ? '<time datetime="' + esc(ep.fechaPublicacion) + '">' + esc(ep.fechaPublicacion) + '</time>' : ''}${ep.duracion ? ' · <span class="duracion">' + esc(ep.duracion) + '</span>' : ''}</p>
+        <p class="datos-episodio">${ep.fechaPublicacion ? '<time datetime="' + esc(String(ep.fechaPublicacion).slice(0,10)) + '">' + esc(String(ep.fechaPublicacion).slice(0,10)) + '</time>' : ''}${ep.duracion ? ' · <span class="duracion">' + esc(ep.duracion) + '</span>' : ''}</p>
         ${imgTag(img, true)}
         ${ep.audio ? '<section class="reproductor" aria-label="Escucha el episodio"><h2>Escucha el episodio</h2><audio controls preload="metadata" src="' + esc(ep.audio) + '"></audio></section>' : ''}
         ${ep.tldr ? '<aside class="tldr"><h2>Respuesta rápida</h2><p>' + esc(ep.tldr) + '</p></aside>' : ''}

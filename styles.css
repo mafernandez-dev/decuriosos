@@ -449,7 +449,10 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   padding: .28rem .7rem; border-radius: 999px;
   font-size: .78rem; font-weight: 800; pointer-events: none;
 }
-.insignia-audio { left: .75rem; top: .75rem; background: var(--surface); color: var(--accent); }
+.insignias { position: absolute; left: .75rem; top: .75rem; display: flex; gap: .4rem; flex-wrap: wrap; max-width: calc(100% - 1.5rem); }
+.insignias .insignia { position: static; }
+.insignia-audio { background: var(--surface); color: var(--accent); }
+.insignia-nuevo { background: var(--accent); color: var(--on-accent, #fff8ee); }
 .insignia-duracion { left: .75rem; bottom: .75rem; background: rgba(0,0,0,.62); color: #fff; font-size: .88rem; }
 .ecualizador {
   position: absolute; right: .75rem; top: .75rem;
