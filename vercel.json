@@ -14,19 +14,29 @@
       "permanent": true
     },
     {
-      "source": "/articulos",
+      "source": "/datos",
       "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/datos.html",
-      "destination": "/datos",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/agradecimientos",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/agradecimientos.html",
-      "destination": "/agradecimientos",
+      "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/articulos",
+      "destination": "/",
+      "permanent": false
     },
     {
       "source": "/legal.html",
