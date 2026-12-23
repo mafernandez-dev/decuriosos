@@ -156,9 +156,13 @@ function parsearMarkdown(contenido) {
   let h1 = '';
   const html = [];
   const preguntas = [];
+  const encabezados = [];
   const ids = {};
   let enFaq = false;
   let preguntaActual = null;
+  let faqAbierto = false;
+  let faqPrimera = true;
+  const cerrarFaq = () => { if (faqAbierto) { html.push('</div></details>'); faqAbierto = false; } };
   const idUnico = texto => {
     const base = slugify(sinMarkdown(texto));
     let id = base, n = 2;
@@ -172,13 +176,24 @@ function parsearMarkdown(contenido) {
     if (bloque.startsWith('# ')) { h1 = sinMarkdown(bloque.slice(2)); continue; }
     if (bloque.startsWith('### ')) {
       const t = bloque.slice(4).trim();
-      html.push('<h3 id="' + idUnico(t) + '" tabindex="-1">' + inline(t) + '</h3>');
-      if (enFaq) { preguntaActual = { pregunta: sinMarkdown(t), respuesta: '' }; preguntas.push(preguntaActual); }
+      const id = idUnico(t);
+      encabezados.push({ nivel: 3, texto: sinMarkdown(t), id });
+      if (enFaq) {
+        cerrarFaq();
+        preguntaActual = { pregunta: sinMarkdown(t), respuesta: '' }; preguntas.push(preguntaActual);
+        html.push('<details class="faq-item"' + (faqPrimera ? ' open' : '') + '><summary><h3 id="' + id + '">' + inline(t) + '</h3><span class="faq-flecha" aria-hidden="true">⌄</span></summary><div class="faq-respuesta">');
+        faqPrimera = false; faqAbierto = true;
+      } else {
+        html.push('<h3 id="' + id + '" tabindex="-1">' + inline(t) + '</h3>');
+      }
       continue;
     }
     if (bloque.startsWith('## ')) {
+      cerrarFaq();
       const t = bloque.slice(3).trim();
-      html.push('<h2 id="' + idUnico(t) + '" tabindex="-1">' + inline(t) + '</h2>');
+      const id = idUnico(t);
+      encabezados.push({ nivel: 2, texto: sinMarkdown(t), id });
+      html.push('<h2 id="' + id + '" tabindex="-1">' + inline(t) + '</h2>');
       enFaq = /preguntas frecuentes/i.test(t);
       preguntaActual = null;
       continue;
@@ -199,7 +214,8 @@ function parsearMarkdown(contenido) {
     html.push('<p>' + inline(parrafo) + '</p>');
     if (enFaq && preguntaActual && !preguntaActual.respuesta) preguntaActual.respuesta = sinMarkdown(parrafo);
   }
-  return { h1, html: html.join('\n'), preguntas: preguntas.filter(p => p.pregunta && p.respuesta) };
+  cerrarFaq();
+  return { h1, html: html.join('\n'), encabezados, preguntas: preguntas.filter(p => p.pregunta && p.respuesta) };
 }
 
 function parsearHtml(contenido) {
@@ -209,13 +225,40 @@ function parsearHtml(contenido) {
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<h1(\s[^>]*)?>/gi, '<h2$1>').replace(/<\/h1>/gi, '</h2>');
   const preguntas = [];
-  const seccionFaq = html.split(/preguntas frecuentes/i)[1] || '';
-  const re = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
-  let m;
-  while ((m = re.exec(seccionFaq)) && preguntas.length < 10) {
-    preguntas.push({ pregunta: sinHtml(m[1]), respuesta: sinHtml(m[2]) });
+  const encabezados = [];
+  const ids = {};
+  const idUnico = texto => {
+    const base = slugify(sinHtml(texto)) || 'seccion';
+    let id = base, n = 2;
+    while (ids[id]) { id = base + '-' + n; n++; }
+    ids[id] = true;
+    return id;
+  };
+  // Encabezados con id para el índice (si ya traen id, se respeta).
+  html = html.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi, (todo, nivel, attrs, inner) => {
+    const existente = /\bid="([^"]+)"/i.exec(attrs || '');
+    const id = existente ? existente[1] : idUnico(inner);
+    if (existente) ids[id] = true;
+    encabezados.push({ nivel: Number(nivel), texto: sinHtml(inner), id });
+    return existente ? todo : '<h' + nivel + attrs + ' id="' + id + '" tabindex="-1">' + inner + '</h' + nivel + '>';
+  });
+  // FAQ desplegable: tras el H2 de preguntas frecuentes, cada
+  // H3 + su párrafo se vuelve details/summary (contenido presente
+  // en el HTML para SEO; la primera pregunta abierta).
+  const corte = html.search(/<h2[^>]*>[^<]*preguntas frecuentes/i);
+  if (corte >= 0) {
+    const finH2 = html.indexOf('</h2>', corte) + 5;
+    let cola = html.slice(finH2);
+    let primera = true;
+    cola = cola.replace(/<h3([^>]*)>([\s\S]*?)<\/h3>\s*(<p[^>]*>[\s\S]*?<\/p>)/gi, (todo, attrs, inner, parrafo) => {
+      preguntas.push({ pregunta: sinHtml(inner), respuesta: sinHtml(parrafo) });
+      const abierto = primera ? ' open' : '';
+      primera = false;
+      return '<details class="faq-item"' + abierto + '><summary><h3' + attrs + '>' + inner + '</h3><span class="faq-flecha" aria-hidden="true">⌄</span></summary><div class="faq-respuesta">' + parrafo + '</div></details>';
+    });
+    html = html.slice(0, finH2) + cola;
   }
-  return { h1: '', html, preguntas: preguntas.filter(p => p.pregunta && p.respuesta) };
+  return { h1: '', html, encabezados, preguntas: preguntas.filter(p => p.pregunta && p.respuesta).slice(0, 10) };
 }
 
 /* ---------------- Plantilla LoFi ---------------- */
@@ -278,7 +321,7 @@ ${MARCADOR}
   <link rel="icon" href="/img/logos/favicon.png" type="image/png">
   <link rel="manifest" href="/manifest.webmanifest">
   <script type="application/ld+json">${jsonLdSeguro(jsonld)}</script>
-  <style>:root{color-scheme:light dark;--bg:#fbf3e4;--surface:#fffaf0;--surface2:#f6e8d2;--text:#3e2f25;--dim:#6f5847;--border:#e2cda9;--accent:#9c4a24} @media (prefers-color-scheme:dark){:root{--bg:#241a13;--surface:#32241a;--surface2:#3d2c20;--text:#f6e9d7;--dim:#d8bfa5;--border:#5a4230;--accent:#eda276}} *{box-sizing:border-box}img{max-width:100%;height:auto;border-radius:24px}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65} a{color:var(--accent);font-weight:700;text-underline-offset:.18em}h1,h2,h3{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.12} .skip-link{position:fixed;left:1rem;top:-5rem;z-index:100;background:var(--text);color:var(--bg);padding:.75rem 1rem;border-radius:999px;font-weight:800} .skip-link:focus{top:1rem} .contenedor{max-width:72rem;margin:0 auto;padding-inline:1rem}.carga-inicial{max-width:72rem;margin:0 auto;padding:2rem 1rem 3rem}.articulo-ancho{max-width:52rem} .carga-inicial header p:first-child{color:var(--accent);font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.85rem} .carga-inicial h1,.articulo h1{font-size:clamp(2.1rem,7vw,3.4rem);margin:.3rem 0 .8rem} .carga-inicial p,.descripcion-pagina{color:var(--dim);font-size:1.08rem;max-width:42rem} .carga-inicial ul{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.7rem} .carga-inicial li a{display:block;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1rem 1.1rem;color:var(--text);text-decoration:none;font-weight:800;box-shadow:0 10px 30px rgba(62,47,37,.10)} .migas ol{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem;padding:0;color:var(--dim);font-size:.92rem} .etiqueta a{display:inline-block;background:var(--surface2);border-radius:999px;padding:.3rem .8rem;text-decoration:none} .datos-episodio{color:var(--dim)}.tldr,.fuentes,.veredicto{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1rem 1.2rem;margin:1.2rem 0} .parrilla{display:grid;gap:1rem}.tarjeta{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1rem} .pie{max-width:72rem;margin:0 auto;padding:1.5rem 1rem;color:var(--dim)} /* Capa de carga LoFi: cubre el HTML de respaldo (que sigue en la página para SEO) hasta que la SPA renderiza. Se retira sola por CSS a los 5s si el JS falla: nunca tapa la página. */ .carga-lofi{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;animation:carga-fuera .45s ease 5s forwards} .carga-lofi.saliendo{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s} @keyframes carga-fuera{to{opacity:0;visibility:hidden}} .carga-barra{display:flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.25rem 1rem;border-bottom:1px solid var(--border)} .carga-icono{display:grid;place-items:center;width:2.25rem;height:2.25rem;flex:none;border-radius:.85rem;background:var(--accent);color:var(--bg);font-size:1.05rem} .carga-marca{line-height:1.15}.carga-marca strong{display:block;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:.98rem} .carga-marca span{display:block;color:var(--dim);font-size:.72rem;font-weight:800} .carga-centro{flex:1;display:grid;place-content:center;justify-items:center;gap:.5rem;text-align:center;padding:1rem} .carga-logo{display:grid;place-items:center;width:4rem;height:4rem;border-radius:1.4rem;background:var(--accent);color:var(--bg);font-size:1.9rem;box-shadow:0 10px 30px rgba(62,47,37,.18)} .carga-nombre{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:2rem;font-weight:800;line-height:1.1} .carga-lema{color:var(--dim);font-weight:800} .carga-puntos{display:flex;gap:.4rem;margin-top:.6rem} .carga-puntos i{width:.55rem;height:.55rem;border-radius:999px;background:var(--accent);animation:carga-pulso 1s ease-in-out infinite} .carga-puntos i:nth-child(2){animation-delay:.15s}.carga-puntos i:nth-child(3){animation-delay:.3s} @keyframes carga-pulso{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}} @media (prefers-reduced-motion:reduce){.carga-puntos i{animation:none}} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+  <style>:root{color-scheme:light dark;--bg:#fbf3e4;--surface:#fffaf0;--surface2:#f6e8d2;--text:#3e2f25;--dim:#6f5847;--border:#e2cda9;--accent:#9c4a24} @media (prefers-color-scheme:dark){:root{--bg:#241a13;--surface:#32241a;--surface2:#3d2c20;--text:#f6e9d7;--dim:#d8bfa5;--border:#5a4230;--accent:#eda276}} *{box-sizing:border-box}img{max-width:100%;height:auto;border-radius:24px}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65} a{color:var(--accent);font-weight:700;text-underline-offset:.18em}h1,h2,h3{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.12} .skip-link{position:fixed;left:1rem;top:-5rem;z-index:100;background:var(--text);color:var(--bg);padding:.75rem 1rem;border-radius:999px;font-weight:800} .skip-link:focus{top:1rem} .contenedor{max-width:72rem;margin:0 auto;padding-inline:1rem}.carga-inicial{max-width:72rem;margin:0 auto;padding:2rem 1rem 3rem}.articulo-ancho{max-width:52rem} .carga-inicial header p:first-child{color:var(--accent);font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.85rem} .carga-inicial h1,.articulo h1{font-size:clamp(2.1rem,7vw,3.4rem);margin:.3rem 0 .8rem} .carga-inicial p,.descripcion-pagina{color:var(--dim);font-size:1.08rem;max-width:42rem} .carga-inicial ul{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.7rem} .carga-inicial li a{display:block;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1rem 1.1rem;color:var(--text);text-decoration:none;font-weight:800;box-shadow:0 10px 30px rgba(62,47,37,.10)} .migas ol{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem;padding:0;color:var(--dim);font-size:.92rem} .etiqueta a{display:inline-block;background:var(--surface2);border-radius:999px;padding:.3rem .8rem;text-decoration:none} .bloque-episodio{display:grid;gap:1.25rem;margin:1.2rem 0;padding:1.25rem;border:1px solid var(--border);border-radius:24px;background:var(--surface)}.bloque-zona+.bloque-zona{border-top:1px solid var(--border);padding-top:1.25rem}.bloque-zona h2{margin:0 0 .7rem;font-size:1.2rem}.indice ol{margin:0;padding-left:1.2rem;line-height:1.55}.indice li{margin:.35rem 0}.indice li.nivel-3{margin-left:1rem}.indice a{color:var(--dim);text-decoration:none}.datos-episodio{margin:0;display:grid;gap:.65rem}.datos-episodio div{display:grid;grid-template-columns:6.5rem 1fr;gap:.75rem}.datos-episodio dt{color:var(--dim);font-weight:900}.datos-episodio dd{margin:0;font-weight:800}@media(min-width:768px){.bloque-episodio{grid-template-columns:1.15fr 1fr}.bloque-zona+.bloque-zona{border-top:0;border-left:1px solid var(--border);padding-top:0;padding-left:1.25rem}}.faq-item{margin:.75rem 0;border:1px solid var(--border);border-radius:20px;background:var(--surface);overflow:hidden}.faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;cursor:pointer;list-style:none}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary h3{margin:0;color:var(--accent);font-size:1.08rem}.faq-flecha{color:var(--accent);font-size:1.4rem;font-weight:900;transition:transform .25s ease}.faq-item[open] .faq-flecha{transform:rotate(180deg)}.faq-respuesta{padding:0 1.25rem 1.1rem}.faq-respuesta p{margin:0}.tldr,.fuentes,.veredicto{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1rem 1.2rem;margin:1.2rem 0} .parrilla{display:grid;gap:1rem}.tarjeta{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1rem} .pie{max-width:72rem;margin:0 auto;padding:1.5rem 1rem;color:var(--dim)} /* Capa de carga LoFi: cubre el HTML de respaldo (que sigue en la página para SEO) hasta que la SPA renderiza. Se retira sola por CSS a los 5s si el JS falla: nunca tapa la página. */ .carga-lofi{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;animation:carga-fuera .45s ease 5s forwards} .carga-lofi.saliendo{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s} @keyframes carga-fuera{to{opacity:0;visibility:hidden}} .carga-barra{display:flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.25rem 1rem;border-bottom:1px solid var(--border)} .carga-icono{display:grid;place-items:center;width:2.25rem;height:2.25rem;flex:none;border-radius:.85rem;background:var(--accent);color:var(--bg);font-size:1.05rem} .carga-marca{line-height:1.15}.carga-marca strong{display:block;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:.98rem} .carga-marca span{display:block;color:var(--dim);font-size:.72rem;font-weight:800} .carga-centro{flex:1;display:grid;place-content:center;justify-items:center;gap:.5rem;text-align:center;padding:1rem} .carga-logo{display:grid;place-items:center;width:4rem;height:4rem;border-radius:1.4rem;background:var(--accent);color:var(--bg);font-size:1.9rem;box-shadow:0 10px 30px rgba(62,47,37,.18)} .carga-nombre{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:2rem;font-weight:800;line-height:1.1} .carga-lema{color:var(--dim);font-weight:800} .carga-puntos{display:flex;gap:.4rem;margin-top:.6rem} .carga-puntos i{width:.55rem;height:.55rem;border-radius:999px;background:var(--accent);animation:carga-pulso 1s ease-in-out infinite} .carga-puntos i:nth-child(2){animation-delay:.15s}.carga-puntos i:nth-child(3){animation-delay:.3s} @keyframes carga-pulso{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}} @media (prefers-reduced-motion:reduce){.carga-puntos i{animation:none}} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -366,6 +409,21 @@ function paginaArticulo(ep, indice) {
       }))
     });
   }
+  const indiceHtml = (parseado.encabezados || []).length
+    ? '<nav class="bloque-zona indice" aria-label="Índice de contenidos"><h2>En este episodio</h2><ol>'
+      + parseado.encabezados.map(h => '<li class="nivel-' + h.nivel + '"><a href="#' + h.id + '">' + esc(h.texto) + '</a></li>').join('')
+      + '</ol></nav>'
+    : '';
+  const datosHtml = '<div class="bloque-zona" aria-labelledby="datos-episodio"><h2 id="datos-episodio">Datos del episodio</h2>'
+    + '<dl class="datos-episodio">'
+    + '<div><dt>Categoría</dt><dd>' + esc(cat.nombre) + '</dd></div>'
+    + (ep.duracion ? '<div><dt>Duración</dt><dd>' + esc(ep.duracion) + ' minutos</dd></div>' : '')
+    + (ep.fechaPublicacion ? '<div><dt>Publicado</dt><dd><time datetime="' + esc(ep.fechaPublicacion) + '">' + esc(ep.fechaPublicacion) + '</time></dd></div>' : '')
+    + (ep.palabraClave ? '<div><dt>Tema</dt><dd>' + esc(ep.palabraClave) + '</dd></div>' : '')
+    + '<div><dt>Autor</dt><dd>Miguel</dd></div>'
+    + '<div><dt>Idioma</dt><dd>Español mexicano</dd></div>'
+    + '</dl></div>';
+  const bloqueHtml = '<section class="bloque-episodio" aria-label="Contenido y datos del episodio">' + indiceHtml + datosHtml + '</section>';
   const fuentes = (ep.fuentes || []).length
     ? '<aside class="fuentes"><h2>Fuentes</h2><ul>' + ep.fuentes.map(f =>
       '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.title || f.titulo || f.url) + '</a>'
@@ -389,6 +447,7 @@ function paginaArticulo(ep, indice) {
         ${imgTag(img, true)}
         ${ep.audio ? '<section class="reproductor" aria-label="Escucha el episodio"><h2>Escucha el episodio</h2><audio controls preload="metadata" src="' + esc(ep.audio) + '"></audio></section>' : ''}
         ${ep.tldr ? '<aside class="tldr"><h2>Respuesta rápida</h2><p>' + esc(ep.tldr) + '</p></aside>' : ''}
+        ${bloqueHtml}
         <div class="cuerpo-articulo">
 ${parseado.html}
         </div>
