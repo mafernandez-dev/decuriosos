@@ -259,6 +259,7 @@
     var alt = opciones.altImagen || CONFIG.altImagenPrincipal || "";
 
     document.title = titulo;
+    if (window.decuriososPageView) window.decuriososPageView();
     document.documentElement.lang = CONFIG.idioma || "es-MX";
     ponerMeta("description", descripcion);
     ponerMeta("keywords", opciones.keywords || CONFIG.palabrasClave || "");
@@ -591,7 +592,7 @@
       }).join("") +
       "</ul></nav>" +
       "<p>Misterios Domésticos · Animales con problemas humanos · ¿Qué pasaría si?</p>" +
-      "<p>Hecho con humor cotidiano, café y una silla llena de ropa. Autor y editor: " + escapar(CONFIG.autor || "Miguel") + ".</p>" +
+      "<p>Hecho con humor cotidiano, café y una silla llena de ropa. Autor y editor: " + escapar(CONFIG.autor || "Miguel") + ". <a href=\"/legal\">Legal y privacidad</a> · <button type=\"button\" class=\"dc-cookies-enlace\" data-cookies>Cookies</button></p>" +
     "</footer>";
   }
 

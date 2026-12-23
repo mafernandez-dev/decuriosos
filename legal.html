@@ -1,54 +1,171 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
 <meta charset="UTF-8" />
-<style>html{background:#FAFAFA}@media(prefers-color-scheme:dark){html{background:#0B0B0D}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#FAFAFA" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="DeCuriosos" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<link rel="apple-touch-icon" href="/img/logos/pwa-192.png" />
-<link rel="icon" type="image/png" sizes="48x48" href="/img/logos/favicon.png" />
-<title>Legal — DeCuriosos</title>
-<meta name="description" content="Política de privacidad, política de cookies, términos y condiciones y contacto de DeCuriosos." />
-<link rel="canonical" id="canonical" href="https://www.decuriosos.com/legal?page=privacidad" />
+<meta name="theme-color" content="#fbf3e4" />
+<title>Legal y aviso de privacidad | DeCuriosos</title>
+<meta name="description" content="Aviso de privacidad conforme a la LFPDPPP y términos de uso de DeCuriosos, humor absurdo y curiosidad LoFi." />
+<link rel="canonical" href="https://www.decuriosos.com/legal" />
 <meta name="robots" content="index, follow" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="DeCuriosos" />
-<meta property="og:title" id="og-title" content="Legal — DeCuriosos" />
-<meta property="og:description" id="og-desc" content="Política de privacidad, cookies, términos y contacto de DeCuriosos." />
-<meta property="og:url" id="og-url" content="https://www.decuriosos.com/legal?page=privacidad" />
-<meta property="og:image" content="https://www.decuriosos.com/img/logos/pwa-512.png" />
-<meta property="og:image:width" content="512" />
-<meta property="og:image:height" content="512" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Legal — DeCuriosos" />
-<meta name="twitter:description" content="Política de privacidad, cookies, términos y contacto de DeCuriosos." />
-<meta name="twitter:image" content="https://www.decuriosos.com/img/logos/pwa-512.png" />
+<meta property="og:title" content="Legal y aviso de privacidad | DeCuriosos" />
+<meta property="og:description" content="Aviso de privacidad y términos de uso de DeCuriosos." />
+<meta property="og:url" content="https://www.decuriosos.com/legal" />
+<meta property="og:image" content="https://www.decuriosos.com/img/logos/logo-decuriosos.png" />
+<meta name="twitter:card" content="summary" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/img/logos/apple-touch-icon.png" />
+<link rel="icon" href="/img/logos/favicon.ico" sizes="16x16 32x32 48x48" />
+<link rel="icon" type="image/png" sizes="32x32" href="/img/logos/favicon-32x32.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" />
+<style>
+:root{--fondo:#fbf3e4;--tarjeta:#fffaf0;--tinta:#3e2f25;--suave:#7a6653;--acento:#c25e3a;--borde:#ecd9bd}
+@media(prefers-color-scheme:dark){:root{--fondo:#241a12;--tarjeta:#32241a;--tinta:#f6e9d7;--suave:#cbb59a;--acento:#eda276;--borde:#4d3826}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font-family:Nunito,system-ui,sans-serif;line-height:1.65}
+a{color:var(--acento);font-weight:700}
+a:focus-visible{outline:3px solid var(--acento);outline-offset:3px;border-radius:6px}
+.saltar{position:absolute;left:-999px}.saltar:focus{left:1rem;top:1rem;background:var(--tarjeta);padding:.5rem 1rem;z-index:9}
+header{max-width:46rem;margin:0 auto;padding:1.25rem 1.25rem 0;display:flex;align-items:center;gap:.7rem}
+header img{width:2.6rem;height:2.6rem;border-radius:50%;object-fit:cover}
+header .marca{font-family:"Baloo 2",Nunito,sans-serif;font-size:1.35rem;font-weight:800;color:var(--tinta);text-decoration:none;line-height:1.1}
+header small{display:block;font-family:Nunito,sans-serif;font-size:.78rem;font-weight:700;color:var(--suave)}
+main{max-width:46rem;margin:0 auto;padding:1rem 1.25rem 3rem}
+h1{font-family:"Baloo 2",Nunito,sans-serif;font-size:2rem;line-height:1.15;margin:1rem 0 .25rem}
+h2{font-family:"Baloo 2",Nunito,sans-serif;font-size:1.45rem;margin:2.2rem 0 .5rem;scroll-margin-top:1rem}
+h3{font-size:1.05rem;margin:1.4rem 0 .35rem}
+.fecha{color:var(--suave);font-weight:700;margin-top:0}
+.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:1.1rem;padding:1.1rem 1.3rem;margin:1.2rem 0}
+.indice{list-style:none;padding:0;margin:.4rem 0}
+.indice li{margin:.3rem 0}
+footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave);font-size:.92rem}
+</style>
 </head>
-<body data-page="legal" data-root=".">
-<a class="skip-link" href="#contenido" data-i18n="a11y.skip">Saltar al contenido</a>
-<div id="header-mount"></div>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header>
+  <a href="/" aria-label="DeCuriosos, ir al inicio"><img src="/img/logos/logo-gato-jefe.png" alt="Gato jefe de DeCuriosos con audífonos" width="256" height="256" /></a>
+  <a class="marca" href="/">DeCuriosos<small>Humor absurdo, sin prisa</small></a>
+</header>
 <main id="contenido">
-  <div id="legal-mount"></div>
-</main>
-<div id="footer-mount"></div>
-<div class="toast" id="toast" role="status" aria-live="polite">
-  <span id="toast-msg"></span>
-  <button type="button" id="toast-action" hidden></button>
-</div>
-<noscript>
-  <div style="padding:24px;text-align:center;font-family:sans-serif">
-    Este laboratorio necesita JavaScript para funcionar. · This lab needs JavaScript to run.
+  <h1>Legal y aviso de privacidad</h1>
+  <p class="fecha">Última actualización: 23 de diciembre de 2026</p>
+  <p>En DeCuriosos investigamos calcetines desaparecidos y gatos con cargos directivos. Esta página, en cambio, va en serio: aquí están el aviso de privacidad y los términos de uso del sitio <strong>decuriosos.com</strong>.</p>
+  <nav class="tarjeta" aria-label="Índice legal">
+    <strong>En esta página</strong>
+    <ul class="indice">
+      <li><a href="#privacidad">Aviso de privacidad</a></li>
+      <li><a href="#cookies">Cookies y tecnologías similares</a></li>
+      <li><a href="#terminos">Términos de uso</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="privacidad">Aviso de privacidad</h2>
+  <p>Este aviso se emite conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP) y su Reglamento.</p>
+
+  <h3>Responsable</h3>
+  <p><strong>DeCuriosos</strong>, sitio mexicano de contenido y podcast de humor absurdo disponible en decuriosos.com, es el responsable del tratamiento de los datos personales descritos en este aviso. El medio de contacto para asuntos de privacidad es <a href="mailto:hola@decuriosos.com">hola@decuriosos.com</a> (ver también la sección <a href="#contacto">Contacto</a>).</p>
+
+  <h3>Datos personales que tratamos</h3>
+  <ul>
+    <li><strong>Correo electrónico</strong>, únicamente si te suscribes voluntariamente al boletín (newsletter) de DeCuriosos o si nos escribes. Actualmente el sitio público no muestra un formulario de suscripción activo; los correos recabados anteriormente se conservan en nuestra base de datos solo para esa finalidad.</li>
+    <li><strong>Datos técnicos de navegación</strong> que generan automáticamente los servicios de alojamiento y red al visitar cualquier sitio web, como dirección IP, tipo de navegador o dispositivo, páginas solicitadas y fecha y hora de acceso, registrados en bitácoras de servidor por motivos de seguridad y operación.</li>
+    <li><strong>Datos de uso medidos con Google Analytics</strong>: páginas y episodios visitados, tiempo de permanencia, dispositivo, navegador, idioma y ubicación aproximada (ciudad/país), asociados a un identificador aleatorio guardado en cookies de tu navegador. No nos permiten identificarte por tu nombre.</li>
+    <li><strong>Datos de la cuenta de administración</strong>, solo para la persona que administra el sitio (correo y credenciales de acceso al panel), nunca para visitantes.</li>
+  </ul>
+  <p>No recabamos datos personales sensibles. No pedimos datos de pago: DeCuriosos no vende productos ni servicios desde este sitio.</p>
+
+  <h3>Finalidades</h3>
+  <p>Tratamos los datos anteriores para: enviarte el boletín si te suscribiste; responder tus mensajes; operar, proteger y mejorar el sitio, incluyendo medir con Google Analytics qué episodios se leen y escuchan para decidir qué publicar; y cumplir obligaciones legales aplicables. No vendemos tus datos ni los usamos para elaborar perfiles publicitarios; la medición de Analytics es solo estadística de audiencia y no mostramos publicidad personalizada.</p>
+
+  <h3>Encargados y transferencias</h3>
+  <p>Para operar el sitio utilizamos proveedores que actúan como encargados del tratamiento, con acceso solo a los datos necesarios para su función:</p>
+  <ul>
+    <li><strong>Supabase</strong>: base de datos, autenticación del panel de administración y almacenamiento de audios e imágenes de los episodios.</li>
+    <li><strong>Vercel</strong>: alojamiento y publicación del sitio.</li>
+    <li><strong>Cloudflare</strong>: dominio, red de entrega de contenido y protección.</li>
+    <li><strong>Google Fonts</strong>: tipografías del sitio, cargadas desde servidores de Google.</li>
+    <li><strong>Google Analytics (Google LLC)</strong>: medición estadística de audiencia del sitio público. Recibe los datos de uso descritos arriba y los procesa conforme a la <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">política de privacidad de Google</a>.</li>
+  </ul>
+  <p>Estos proveedores pueden procesar datos técnicos en servidores ubicados fuera de México, conforme a sus propias políticas de privacidad. Fuera de lo anterior, no transferimos tus datos a terceros, salvo requerimiento de autoridad competente.</p>
+
+  <h3>Derechos ARCO y revocación del consentimiento</h3>
+  <p>Tienes derecho a <strong>Acceder</strong> a tus datos, <strong>Rectificarlos</strong> si son inexactos, <strong>Cancelarlos</strong> cuando consideres que no se requieren para alguna finalidad, y <strong>Oponerte</strong> a su tratamiento, así como a revocar tu consentimiento y a limitar el uso o divulgación de tus datos.</p>
+  <p>Para ejercer cualquiera de estos derechos, escríbenos a <a href="mailto:hola@decuriosos.com">hola@decuriosos.com</a>, señalando tu nombre, el derecho que deseas ejercer y el correo asociado a tus datos. Responderemos en los plazos que marca la LFPDPPP: hasta 20 días hábiles para comunicar la determinación y, de resultar procedente, hasta 15 días hábiles adicionales para hacerla efectiva. Si solo quieres dejar de recibir el boletín, basta pedir tu baja por el mismo medio.</p>
+
+  <h3>Conservación y seguridad</h3>
+  <p>Conservamos los correos del boletín mientras exista el proyecto o hasta que solicites su eliminación. Las bitácoras técnicas se conservan por periodos limitados definidos por cada proveedor. Aplicamos medidas administrativas, técnicas y físicas razonables para proteger los datos contra daño, pérdida, alteración o acceso no autorizado.</p>
+
+  <h2 id="cookies">Cookies y tecnologías similares</h2>
+  <p>Las páginas públicas de DeCuriosos usan <strong>Google Analytics 4</strong> para medir la audiencia: qué episodios se visitan, desde qué tipo de dispositivo y de forma aproximada desde dónde. Para ello Google instala cookies de medición en tu navegador, principalmente <code>_ga</code> y <code>_ga_*</code>, que guardan un identificador aleatorio de visitante y distinguen una visita de otra. No usamos cookies de publicidad ni mostramos anuncios personalizados (no hay AdSense activo).</p>
+  <p>Estas cookies de medición solo se activan si aceptas en el banner de cookies que aparece al navegar por el sitio; si rechazas, Google Analytics no mide tu visita ni instala cookies <code>_ga</code>. Tu elección se guarda en tu navegador y puedes cambiarla cuando quieras con el enlace «Cookies» del pie de página, que vuelve a abrir el banner.</p>
+  <p>Puedes desactivar o borrar estas cookies cuando quieras desde los ajustes de tu navegador, bloquearlas con extensiones de privacidad, o instalar el <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">complemento de inhabilitación de Google Analytics</a>; el sitio seguirá funcionando igual, solo dejaremos de contar tu visita. Además, el sitio usa un <em>service worker</em> y caché local de tu navegador para cargar más rápido y funcionar como aplicación; esa información permanece en tu dispositivo y puedes borrarla desde los ajustes del navegador. La sesión del panel de administración, solo para quien administra el sitio y donde no se carga Analytics, se guarda en el almacenamiento de sesión del navegador.</p>
+
+  <h2 id="terminos">Términos de uso</h2>
+  <h3>Contenido de humor</h3>
+  <p>DeCuriosos es un proyecto de entretenimiento: los episodios y artículos son humor absurdo y ficción, tratados con seriedad fingida. Cuando un episodio cita datos reales, enlaza sus fuentes; el resto es imaginación y no constituye asesoría médica, legal, financiera, científica ni de ningún otro tipo.</p>
+  <h3>Propiedad intelectual</h3>
+  <p>Los textos, audios, imágenes, el logotipo del gato jefe y demás contenidos de DeCuriosos pertenecen a su autor o se usan con autorización. Puedes compartir enlaces a los episodios y citar fragmentos breves con atribución. No está permitido reproducir, descargar para redistribuir, vender ni explotar comercialmente el contenido sin autorización previa por escrito.</p>
+  <h3>Uso permitido</h3>
+  <p>Al usar el sitio te comprometes a hacerlo de forma lícita: no intentar vulnerar su seguridad, no interferir con su operación, no suplantar a otras personas y no usar el contenido para fines ilícitos o que afecten derechos de terceros.</p>
+  <h3>Enlaces externos</h3>
+  <p>Los episodios pueden enlazar fuentes y sitios de terceros para respaldar datos reales. Esos sitios tienen sus propias políticas y no somos responsables de su contenido ni de sus prácticas de privacidad.</p>
+  <h3>Disponibilidad y responsabilidad</h3>
+  <p>Procuramos que el sitio esté disponible y actualizado, pero no garantizamos operación ininterrumpida ni ausencia de errores. En la medida permitida por la ley, DeCuriosos no será responsable por daños derivados del uso o la imposibilidad de uso del sitio o de decisiones tomadas con base en su contenido humorístico.</p>
+  <h3>Legislación aplicable</h3>
+  <p>Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Cualquier controversia se someterá a los tribunales competentes en México, sin perjuicio de los derechos que la ley reconozca a las personas consumidoras y titulares de datos.</p>
+
+  <h2 id="contacto">Contacto</h2>
+  <div class="tarjeta">
+    <p><strong>Correo oficial de contacto:</strong> <a href="mailto:hola@decuriosos.com">hola@decuriosos.com</a></p>
+    <p>Escríbenos a ese correo para asuntos legales y de privacidad: ejercer tus derechos ARCO, pedir tu baja del boletín, revocar tu consentimiento o avisos de propiedad intelectual.</p>
   </div>
-</noscript>
-<script src="config.js"></script>
-<script src="script.js"></script>
+
+  <h3>Cambios a este aviso</h3>
+  <p>Podemos actualizar este aviso y estos términos cuando cambien el sitio, sus proveedores o la legislación aplicable. La versión vigente será siempre la publicada en esta página, con su fecha de última actualización.</p>
+</main>
+<footer>
+  <nav aria-label="Pie de página"><a href="/">DeCuriosos</a> · Humor absurdo, sin prisa · <button type="button" class="dc-cookies-enlace" data-cookies>Cambiar elección de cookies</button></nav>
+</footer>
+  <!-- Google Analytics 4 (solo sitio público; no se carga en el admin).
+       gtag.js va async para no bloquear el render; el page_view inicial y
+       los de navegación SPA los envía script.js con decuriososPageView(),
+       por eso send_page_view va en false: sin duplicados. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    /* Consent Mode v2: sin aceptación previa, Analytics no mide ni pone
+       cookies _ga. El banner (consent.js) actualiza el consentimiento. */
+    try { window.__dcConsent = window.localStorage.getItem('decuriosos-consent'); } catch (e) { window.__dcConsent = null; }
+    gtag('consent', 'default', {
+      analytics_storage: window.__dcConsent === 'accepted' ? 'granted' : 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+    });
+    gtag('js', new Date());
+    gtag('config', 'G-55KJVXCSCQ', { send_page_view: false });
+    window.__dcUltimaRutaMedida = null;
+    window.decuriososPageView = function () {
+      if (window.__dcConsent !== 'accepted') return;
+      var ruta = window.location.pathname + window.location.search;
+      if (ruta === window.__dcUltimaRutaMedida) return;
+      window.__dcUltimaRutaMedida = ruta;
+      gtag('event', 'page_view', {
+        page_location: window.location.href,
+        page_path: ruta,
+        page_title: document.title
+      });
+    };
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-55KJVXCSCQ"></script>
+  <script src="/consent.js" defer></script>
+  <script>window.decuriososPageView();</script>
 </body>
 </html>

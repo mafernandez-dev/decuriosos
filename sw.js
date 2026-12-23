@@ -1,8 +1,8 @@
-/* DeCuriosos — service worker v4
+/* DeCuriosos — service worker v5
    Shell (html/js/css/manifest) siempre network-first: nunca mezcla versiones.
    Imágenes/fuentes stale-while-revalidate. Caché solo como respaldo offline.
    Al activar: purga cachés antiguas, toma control y recarga clientes abiertos. */
-var VERSION = 'decuriosos-v4';
+var VERSION = 'decuriosos-v5';
 var OFFLINE_FALLBACK = '/';
 var PRECACHE = [OFFLINE_FALLBACK, '/styles.css', '/img/logos/logo-decuriosos.png'];
 
