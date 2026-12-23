@@ -783,21 +783,22 @@
       barraSuperior("inicio") +
       '<main id="contenido" class="pagina contenedor" tabindex="-1">' +
         '<section class="hero" aria-labelledby="titulo-portada">' +
-          "<div>" +
+          '<div class="hero-texto">' +
             '<p class="etiqueta">' + icono("cafe", "icono-pequeno") + "Humor absurdo, sin prisa</p>" +
-            '<h1 id="titulo-portada" tabindex="-1" data-foco>DeCuriosos</h1>' +
+            '<h1 id="titulo-portada" tabindex="-1" data-foco><span class="titulo-garabato">DeCuriosos<svg class="garabato" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 40 3, 75 12, 112 7 S 185 4, 217 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span></h1>' +
             '<p class="hero-descripcion">Calcetines que desaparecen, gatos que son jefes, palomas inspectoras y lunes opcionales. Episodios cortitos de humor cotidiano para leer y escuchar con un café en la mano.</p>' +
             '<ul class="datos-temporada" aria-label="Datos de la temporada">' +
-              "<li>" + EPISODIOS.length + (EPISODIOS.length === 1 ? " episodio" : " episodios") + "</li>" +
-              (minutos ? "<li>" + minutos + " minutos de temporada</li>" : "") +
-              "<li>" + CATEGORIAS.length + " categorías</li>" +
+              "<li>" + icono("audifonos", "icono-pequeno") + EPISODIOS.length + (EPISODIOS.length === 1 ? " episodio" : " episodios") + "</li>" +
+              (minutos ? "<li>" + icono("reloj", "icono-pequeno") + minutos + " minutos de temporada</li>" : "") +
+              "<li>" + icono("categorias", "icono-pequeno") + CATEGORIAS.length + " categorías</li>" +
             "</ul>" +
           "</div>" +
+          '<figure class="hero-foto"><span class="cinta" aria-hidden="true"></span>' +
           imgHtml({
             src: CONFIG.imagenPrincipal, alt: CONFIG.altImagenPrincipal,
             ancho: CONFIG.anchoImagenPrincipal, alto: CONFIG.altoImagenPrincipal,
             prioritaria: true, clase: "hero-img"
-          }) +
+          }) + "</figure>" +
         "</section>" +
         herramientas("") +
         '<div id="lista-episodios">' + listaEpisodios(visibles, "Episodios", "") + "</div>" +
