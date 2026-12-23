@@ -111,7 +111,8 @@ async function episodiosDesdeSupabase() {
     const filas = await r.json();
     return filas.filter(f => f.slug && f.content_es && f.content_es.title).map(f => {
       const cat = categoriaPorSlug(f.category) || categoriaPorNombre(f.category);
-      const imagen = f.cover_image_url || f.image || '';
+      const local = respaldo && (respaldo.episodios || []).find(e => e.slug === f.slug);
+      const imagen = f.cover_image_url || f.image || (local && local.imagen) || '';
       return {
         slug: f.slug,
         titulo: f.content_es.title,
@@ -129,7 +130,9 @@ async function episodiosDesdeSupabase() {
         palabraClave: (f.filter_tags || []).join(', '),
         audio: f.audio_url_es || '',
         imagen: imagen && !/^https?:\/\//.test(imagen) ? '/' + imagen.replace(/^\/+/, '') : imagen,
-        altImagen: f.content_es.title,
+        altImagen: (local && local.altImagen) || f.content_es.title,
+        anchoImagen: (local && local.anchoImagen) || 1200,
+        altoImagen: (local && local.altoImagen) || 750,
         fuentes: f.sources || []
       };
     });
