@@ -169,10 +169,8 @@ section[id], h2[id], h3[id], article[id], aside[id] { scroll-margin-top: 9.5rem;
 }
 .marca:active { transform: scale(.97); }
 .marca-icono {
-  display: grid; place-items: center;
   width: 2.25rem; height: 2.25rem; flex: none;
-  border-radius: .85rem;
-  background: var(--accent); color: var(--on-accent);
+  border-radius: .85rem; object-fit: cover;
   box-shadow: var(--shadow);
 }
 .marca-texto { line-height: 1.15; min-width: 0; }

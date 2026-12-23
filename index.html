@@ -57,16 +57,19 @@
   <meta property="og:description" content="Calcetines desaparecidos, gatos jefes, palomas inspectoras y lunes opcionales. Humor absurdo y cómodo, episodio a episodio.">
   <meta property="og:url" content="https://www.decuriosos.com/">
   <meta property="og:image" content="https://www.decuriosos.com/img/logos/logo-decuriosos.png">
-  <meta property="og:image:alt" content="Ilustración LoFi de una sala acogedora con un gato, una paloma inspectora, una lavadora y un micrófono junto a una taza de café">
+  <meta property="og:image:alt" content="Gato jefe naranja con audífonos de podcast y corbata, logo de DeCuriosos">
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="DeCuriosos | Humor absurdo y curiosidad LoFi">
   <meta name="twitter:description" content="Calcetines desaparecidos, gatos jefes, palomas inspectoras y lunes opcionales. Humor absurdo y cómodo, episodio a episodio.">
   <meta name="twitter:image" content="https://www.decuriosos.com/img/logos/logo-decuriosos.png">
-  <meta name="twitter:image:alt" content="Ilustración LoFi de una sala acogedora con un gato, una paloma inspectora, una lavadora y un micrófono junto a una taza de café">
+  <meta name="twitter:image:alt" content="Gato jefe naranja con audífonos de podcast y corbata, logo de DeCuriosos">
 
-  <link rel="icon" href="/img/logos/favicon.png" type="image/png">
+  <link rel="icon" href="/img/logos/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/img/logos/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/img/logos/favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/img/logos/apple-touch-icon.png" sizes="180x180">
   <link rel="manifest" href="manifest.webmanifest">
 
   <!-- Datos estructurados de portada. script.js agrega ItemList con los
@@ -112,11 +115,11 @@
         .carga-lofi.saliendo{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
         @keyframes carga-fuera{to{opacity:0;visibility:hidden}}
         .carga-barra{display:flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.25rem 1rem;border-bottom:1px solid var(--border)}
-        .carga-icono{display:grid;place-items:center;width:2.25rem;height:2.25rem;flex:none;border-radius:.85rem;background:var(--accent);color:var(--bg);font-size:1.05rem}
+        .carga-icono{width:2.25rem;height:2.25rem;flex:none;border-radius:.85rem;object-fit:cover}
         .carga-marca{line-height:1.15}.carga-marca strong{display:block;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:.98rem}
         .carga-marca span{display:block;color:var(--dim);font-size:.72rem;font-weight:800}
         .carga-centro{flex:1;display:grid;place-content:center;justify-items:center;gap:.5rem;text-align:center;padding:1rem}
-        .carga-logo{display:grid;place-items:center;width:4rem;height:4rem;border-radius:1.4rem;background:var(--accent);color:var(--bg);font-size:1.9rem;box-shadow:0 10px 30px rgba(62,47,37,.18)}
+        .carga-logo{width:4rem;height:4rem;border-radius:1.4rem;object-fit:cover;box-shadow:0 10px 30px rgba(62,47,37,.18)}
         .carga-nombre{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:2rem;font-weight:800;line-height:1.1}
         .carga-lema{color:var(--dim);font-weight:800}
         .carga-puntos{display:flex;gap:.4rem;margin-top:.6rem}
@@ -148,8 +151,8 @@
   <!-- Pantalla de carga temporal: el contenido real sigue debajo en el
        HTML para SEO; script.js retira esta capa al renderizar. -->
   <div class="carga-lofi" id="carga-lofi" aria-hidden="true">
-    <div class="carga-barra"><span class="carga-icono">☕</span><span class="carga-marca"><strong>Podcast absurdo</strong><span>de Miguel · humor LoFi</span></span></div>
-    <div class="carga-centro"><span class="carga-logo">☕</span><span class="carga-nombre">DeCuriosos</span><span class="carga-lema">Humor absurdo, sin prisa</span><span class="carga-puntos"><i></i><i></i><i></i></span></div>
+    <div class="carga-barra"><img class="carga-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><span class="carga-marca"><strong>Podcast absurdo</strong><span>de Miguel · humor LoFi</span></span></div>
+    <div class="carga-centro"><img class="carga-logo" src="/img/logos/logo-gato-jefe.png" alt="" width="128" height="128"><span class="carga-nombre">DeCuriosos</span><span class="carga-lema">Humor absurdo, sin prisa</span><span class="carga-puntos"><i></i><i></i><i></i></span></div>
   </div>
   <noscript><style>.carga-lofi{display:none}</style></noscript>
 
