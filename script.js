@@ -590,12 +590,9 @@
     return '<footer class="pie">' +
       '<a class="pie-marca" href="' + hrefRuta("/") + '" data-route="/" aria-label="DeCuriosos, ir al inicio">' +
         '<img src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72">' +
-        '<span><strong>DeCuriosos</strong><small>Humor absurdo, sin prisa.</small></span>' +
+        '<span><strong>DeCuriosos</strong><small>Dónde la curiosidad no tiene límites.</small></span>' +
       "</a>" +
       '<nav class="pie-enlaces" aria-label="Pie de página">' +
-        CATEGORIAS.map(function (c) {
-          return '<a href="' + hrefRuta(rutaCategoria(c.slug)) + '" data-route="' + rutaCategoria(c.slug) + '">' + escapar(c.nombre) + "</a>";
-        }).join("") +
         '<a href="/legal">Legal y privacidad</a>' +
         '<button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button>' +
       "</nav>" +
