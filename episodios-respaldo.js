@@ -1,7 +1,7 @@
 /* ============================================================
    DATOS EDITABLES DE DEcuriosos — respaldo local de episodios
    ------------------------------------------------------------
-   Respaldo local para la vista previa LoFi; la fuente futura será Supabase.
+   Respaldo local para la vista previa; la fuente futura será Supabase.
    1) Copia un objeto completo dentro de "episodios".
    2) Cambia slug, título, descripción, categoría, duración,
       palabra clave, fecha, audio y contenido.
@@ -23,11 +23,11 @@ window.PODCAST_DATA = {
     "urlSitio": "https://www.decuriosos.com",
     "usarUrlsLimpias": true,
     "mantenimiento": false,
-    "metaTitle": "DeCuriosos | Humor absurdo y curiosidad LoFi",
+    "metaTitle": "DeCuriosos | Humor absurdo y curiosidad",
     "metaDescripcion": "DeCuriosos: humor absurdo y curiosidad en español mexicano. Misterios domésticos, animales con problemas humanos y ¿qué pasaría si?",
     "palabrasClave": "podcast de humor, humor absurdo, humor cotidiano, misterios domésticos, animales con problemas humanos, qué pasaría si",
     "imagenPrincipal": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/las-palomas-son-inspectoras-de-la-ciudad.webp",
-    "altImagenPrincipal": "Ilustración LoFi de tres palomas inspectoras serias con lupa y portapapeles en una banca de plaza",
+    "altImagenPrincipal": "Ilustración de tres palomas inspectoras serias con lupa y portapapeles en una banca de plaza",
     "anchoImagenPrincipal": 1200,
     "altoImagenPrincipal": 750
   },
@@ -38,7 +38,7 @@ window.PODCAST_DATA = {
       "descripcion": "Cosas de la casa investigadas como crímenes",
       "metaDescripcion": "Misterios domésticos con humor absurdo: calcetines desaparecidos, sillas llenas de ropa y otros crímenes cotidianos para leer y escuchar.",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/calcetines-desaparecidos-en-la-lavadora.webp",
-      "alt": "Ilustración LoFi de una lavadora con un portal galáctico en la puerta y calcetines escapando",
+      "alt": "Ilustración de una lavadora con un portal galáctico en la puerta y calcetines escapando",
       "ancho": 1200,
       "alto": 750
     },
@@ -48,7 +48,7 @@ window.PODCAST_DATA = {
       "descripcion": "Trabajo, estrés y jefes peludos",
       "metaDescripcion": "Animales con problemas humanos: gatos jefes, palomas inspectoras y humor absurdo sobre trabajo, estrés y vida cotidiana.",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/los-gatos-no-son-mascotas-son-jefes.webp",
-      "alt": "Ilustración LoFi de un gato naranja como jefe en un sillón de oficina, con su humana trabajando a su lado",
+      "alt": "Ilustración de un gato naranja como jefe en un sillón de oficina, con su humana trabajando a su lado",
       "ancho": 1200,
       "alto": 750
     },
@@ -58,7 +58,7 @@ window.PODCAST_DATA = {
       "descripcion": "Ideas imposibles llevadas al extremo",
       "metaDescripcion": "¿Qué pasaría si los lunes fueran opcionales o pudiéramos hibernar? Ideas imposibles con humor absurdo para leer y escuchar.",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/hibernacion-humana.webp",
-      "alt": "Ilustración LoFi de una persona con gorro de oso hibernando entre cobijas, con un gato dormido y nieve en la ventana",
+      "alt": "Ilustración de una persona con gorro de oso hibernando entre cobijas, con un gato dormido y nieve en la ventana",
       "ancho": 1200,
       "alto": 750
     }
@@ -78,7 +78,7 @@ window.PODCAST_DATA = {
       "fechaPublicacion": "2026-12-22",
       "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/que-pasaria-si-los-lunes-fueran-opcionales.mp3",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/que-pasaria-si-los-lunes-fueran-opcionales.webp",
-      "altImagen": "Ilustración LoFi de una persona en pijama saltando feliz una hoja gigante de calendario",
+      "altImagen": "Ilustración de una persona en pijama saltando feliz una hoja gigante de calendario",
       "anchoImagen": 1200,
       "altoImagen": 750,
       "tldr": "¿Y si pudieras saltarte el lunes y despertar directo en martes? Descubre las consecuencias más ridículas en ¿Qué pasaría si?, el podcast de humor absurdo.",
@@ -111,7 +111,7 @@ window.PODCAST_DATA = {
       "fechaPublicacion": "2026-12-22",
       "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/calcetines-desaparecidos-en-la-lavadora.mp3",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/calcetines-desaparecidos-en-la-lavadora.webp",
-      "altImagen": "Ilustración LoFi de una lavadora con un portal galáctico en la puerta y calcetines escapando",
+      "altImagen": "Ilustración de una lavadora con un portal galáctico en la puerta y calcetines escapando",
       "anchoImagen": 1200,
       "altoImagen": 750,
       "tldr": "¿Por qué desaparecen los calcetines en la lavadora? Portal secreto, sindicato organizado o conspiración acolchada en este episodio de Misterios Domésticos, podcast de humor.",
@@ -139,7 +139,7 @@ window.PODCAST_DATA = {
       "fechaPublicacion": "2026-12-22",
       "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/las-palomas-son-inspectoras-de-la-ciudad.mp3",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/las-palomas-son-inspectoras-de-la-ciudad.webp",
-      "altImagen": "Ilustración LoFi de tres palomas inspectoras serias con lupa y portapapeles en una banca de plaza",
+      "altImagen": "Ilustración de tres palomas inspectoras serias con lupa y portapapeles en una banca de plaza",
       "anchoImagen": 1200,
       "altoImagen": 750,
       "tldr": "Las palomas no buscan comida por casualidad: están trabajando. Descubre por qué son las inspectoras de la ciudad en este podcast de humor sobre animales con problemas humanos.",
@@ -177,7 +177,7 @@ window.PODCAST_DATA = {
       "fechaPublicacion": "2026-12-22",
       "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/la-silla-donde-la-ropa-va-a-morir.mp3",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/la-silla-donde-la-ropa-va-a-morir.webp",
-      "altImagen": "Ilustración LoFi de una silla desbordada de ropa indecisa en un dormitorio cálido",
+      "altImagen": "Ilustración de una silla desbordada de ropa indecisa en un dormitorio cálido",
       "anchoImagen": 1200,
       "altoImagen": 750,
       "tldr": "¿Tienes una silla llena de ropa en tu recámara? Descubre por qué acumulamos ropa indecisa en este episodio de Misterios Domésticos, el podcast de humor absurdo sobre el desorden en casa.",
@@ -199,7 +199,7 @@ window.PODCAST_DATA = {
       "fechaPublicacion": "2026-12-22",
       "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/hibernacion-humana.mp3",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/hibernacion-humana.webp",
-      "altImagen": "Ilustración LoFi de una persona con gorro de oso hibernando entre cobijas, con un gato dormido y nieve en la ventana",
+      "altImagen": "Ilustración de una persona con gorro de oso hibernando entre cobijas, con un gato dormido y nieve en la ventana",
       "anchoImagen": 1200,
       "altoImagen": 750,
       "tldr": "Dormir de octubre a marzo suena maravilloso, hasta que piensas en la renta y los correos. Descubre si la hibernación humana es posible en este podcast de humor absurdo.",
@@ -237,7 +237,7 @@ window.PODCAST_DATA = {
       "fechaPublicacion": "2026-12-22",
       "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/los-gatos-no-son-mascotas-son-jefes.mp3",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/los-gatos-no-son-mascotas-son-jefes.webp",
-      "altImagen": "Ilustración LoFi de un gato naranja como jefe en un sillón de oficina, con su humana trabajando a su lado",
+      "altImagen": "Ilustración de un gato naranja como jefe en un sillón de oficina, con su humana trabajando a su lado",
       "anchoImagen": 1200,
       "altoImagen": 750,
       "tldr": "¿Tu gato te despierta, ocupa tu sillón y te juzga en silencio? Descubre por qué los gatos son jefes en este episodio de humor absurdo sobre la vida con gatos.",
@@ -275,7 +275,7 @@ window.PODCAST_DATA = {
       "fechaPublicacion": "2026-12-22",
       "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/que-pasaria-si-pudieramos-pausar-a-las-personas.mp3",
       "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/que-pasaria-si-pudieramos-pausar-a-las-personas.webp",
-      "altImagen": "Ilustración LoFi de una mujer congelada a mitad de gesto con símbolo de pausa y un hombre tranquilo con café",
+      "altImagen": "Ilustración de una mujer congelada a mitad de gesto con símbolo de pausa y un hombre tranquilo con café",
       "anchoImagen": 1200,
       "altoImagen": 750,
       "tldr": "Pausar a tu jefe en plena junta o ganar tiempo en una discusión: descubre qué pasaría si pudiéramos pausar a las personas en este podcast de humor absurdo.",

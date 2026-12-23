@@ -1,5 +1,5 @@
 /* ============================================================
-   admin-lofi.css — Capa visual LoFi del panel de DeCuriosos.
+   admin — Capa visual del panel de DeCuriosos.
    Se carga DESPUÉS de admin.css, admin-datos.css y admin-ui.css.
    No cambia la lógica: solo re-skin con la paleta de la página
    pública (styles.css), layout cómodo y responsive tipo app.
@@ -14,7 +14,7 @@
 
 [hidden] { display: none !important; }
 
-/* ---------- Paleta LoFi sobre las variables del admin ---------- */
+/* ---------- Paleta cálida sobre las variables del admin ---------- */
 :root {
   --admin-bg: var(--bg, #fbf3e4);
   --admin-surface: var(--surface, #fffaf0);
@@ -444,7 +444,7 @@ body.admin-page {
   .admin-button:hover, .admin-article-card:hover { transform: none; }
 }
 
-/* Sheet de acciones/ajustes (admin-ui.js) en clave LoFi */
+/* Sheet de acciones/ajustes (admin-ui.js) en clave cálida */
 .admin-unified-sheet {
   background: var(--admin-surface) !important;
   color: var(--admin-ink);
@@ -460,7 +460,7 @@ body.admin-page {
    Correcciones tras prueba en teléfono (2026-12-22)
    1) Editor legible en claro y oscuro: admin-ui.css pinta
       p/h2/h3/strong/blockquote en #111 (pensado para fondo
-      blanco); sobre la superficie oscura LoFi quedaba texto
+      blanco); sobre la superficie oscura quedaba texto
       casi negro. Aquí todo el contenido hereda la tinta del
       tema y los resaltados no tapan el texto.
    2) Sheet de Ajustes sólido: fondo opaco, por encima de
