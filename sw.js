@@ -2,7 +2,7 @@
    Shell (html/js/css/manifest) siempre network-first: nunca mezcla versiones.
    Imágenes/fuentes stale-while-revalidate. Caché solo como respaldo offline.
    Al activar: purga cachés antiguas, toma control y recarga clientes abiertos. */
-var VERSION = 'decuriosos-v10';
+var VERSION = 'decuriosos-v11';
 var OFFLINE_FALLBACK = '/';
 var PRECACHE = [OFFLINE_FALLBACK, '/styles.css', '/img/logos/logo-decuriosos.png'];
 
