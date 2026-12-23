@@ -259,6 +259,7 @@
     var alt = opciones.altImagen || CONFIG.altImagenPrincipal || "";
 
     document.title = titulo;
+    if (window.decuriososPageView) window.decuriososPageView();
     document.documentElement.lang = CONFIG.idioma || "es-MX";
     ponerMeta("description", descripcion);
     ponerMeta("keywords", opciones.keywords || CONFIG.palabrasClave || "");

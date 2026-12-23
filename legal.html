@@ -76,12 +76,13 @@ footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave)
   <ul>
     <li><strong>Correo electrónico</strong>, únicamente si te suscribes voluntariamente al boletín (newsletter) de DeCuriosos o si nos escribes. Actualmente el sitio público no muestra un formulario de suscripción activo; los correos recabados anteriormente se conservan en nuestra base de datos solo para esa finalidad.</li>
     <li><strong>Datos técnicos de navegación</strong> que generan automáticamente los servicios de alojamiento y red al visitar cualquier sitio web, como dirección IP, tipo de navegador o dispositivo, páginas solicitadas y fecha y hora de acceso, registrados en bitácoras de servidor por motivos de seguridad y operación.</li>
+    <li><strong>Datos de uso medidos con Google Analytics</strong>: páginas y episodios visitados, tiempo de permanencia, dispositivo, navegador, idioma y ubicación aproximada (ciudad/país), asociados a un identificador aleatorio guardado en cookies de tu navegador. No nos permiten identificarte por tu nombre.</li>
     <li><strong>Datos de la cuenta de administración</strong>, solo para la persona que administra el sitio (correo y credenciales de acceso al panel), nunca para visitantes.</li>
   </ul>
   <p>No recabamos datos personales sensibles. No pedimos datos de pago: DeCuriosos no vende productos ni servicios desde este sitio.</p>
 
   <h3>Finalidades</h3>
-  <p>Tratamos los datos anteriores para: enviarte el boletín si te suscribiste; responder tus mensajes; operar, proteger y mejorar el sitio; y cumplir obligaciones legales aplicables. No vendemos tus datos ni los usamos para elaborar perfiles publicitarios.</p>
+  <p>Tratamos los datos anteriores para: enviarte el boletín si te suscribiste; responder tus mensajes; operar, proteger y mejorar el sitio, incluyendo medir con Google Analytics qué episodios se leen y escuchan para decidir qué publicar; y cumplir obligaciones legales aplicables. No vendemos tus datos ni los usamos para elaborar perfiles publicitarios; la medición de Analytics es solo estadística de audiencia y no mostramos publicidad personalizada.</p>
 
   <h3>Encargados y transferencias</h3>
   <p>Para operar el sitio utilizamos proveedores que actúan como encargados del tratamiento, con acceso solo a los datos necesarios para su función:</p>
@@ -90,6 +91,7 @@ footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave)
     <li><strong>Vercel</strong>: alojamiento y publicación del sitio.</li>
     <li><strong>Cloudflare</strong>: dominio, red de entrega de contenido y protección.</li>
     <li><strong>Google Fonts</strong>: tipografías del sitio, cargadas desde servidores de Google.</li>
+    <li><strong>Google Analytics (Google LLC)</strong>: medición estadística de audiencia del sitio público. Recibe los datos de uso descritos arriba y los procesa conforme a la <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">política de privacidad de Google</a>.</li>
   </ul>
   <p>Estos proveedores pueden procesar datos técnicos en servidores ubicados fuera de México, conforme a sus propias políticas de privacidad. Fuera de lo anterior, no transferimos tus datos a terceros, salvo requerimiento de autoridad competente.</p>
 
@@ -101,7 +103,8 @@ footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave)
   <p>Conservamos los correos del boletín mientras exista el proyecto o hasta que solicites su eliminación. Las bitácoras técnicas se conservan por periodos limitados definidos por cada proveedor. Aplicamos medidas administrativas, técnicas y físicas razonables para proteger los datos contra daño, pérdida, alteración o acceso no autorizado.</p>
 
   <h2 id="cookies">Cookies y tecnologías similares</h2>
-  <p>Actualmente las páginas públicas de DeCuriosos <strong>no cargan herramientas de analítica ni de publicidad</strong> (no hay Google Analytics ni AdSense activos en el sitio público) y no instalamos cookies propias de rastreo. El sitio usa un <em>service worker</em> y caché local de tu navegador para cargar más rápido y funcionar como aplicación; esa información permanece en tu dispositivo y puedes borrarla desde los ajustes de tu navegador. La sesión del panel de administración, solo para quien administra el sitio, se guarda en el almacenamiento de sesión del navegador. Si en el futuro activamos analítica o publicidad, actualizaremos este aviso antes de hacerlo.</p>
+  <p>Las páginas públicas de DeCuriosos usan <strong>Google Analytics 4</strong> para medir la audiencia: qué episodios se visitan, desde qué tipo de dispositivo y de forma aproximada desde dónde. Para ello Google instala cookies de medición en tu navegador, principalmente <code>_ga</code> y <code>_ga_*</code>, que guardan un identificador aleatorio de visitante y distinguen una visita de otra. No usamos cookies de publicidad ni mostramos anuncios personalizados (no hay AdSense activo).</p>
+  <p>Puedes desactivar o borrar estas cookies cuando quieras desde los ajustes de tu navegador, bloquearlas con extensiones de privacidad, o instalar el <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">complemento de inhabilitación de Google Analytics</a>; el sitio seguirá funcionando igual, solo dejaremos de contar tu visita. Además, el sitio usa un <em>service worker</em> y caché local de tu navegador para cargar más rápido y funcionar como aplicación; esa información permanece en tu dispositivo y puedes borrarla desde los ajustes del navegador. La sesión del panel de administración, solo para quien administra el sitio y donde no se carga Analytics, se guarda en el almacenamiento de sesión del navegador.</p>
 
   <h2 id="terminos">Términos de uso</h2>
   <h3>Contenido de humor</h3>
@@ -128,5 +131,28 @@ footer{max-width:46rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--suave)
 <footer>
   <nav aria-label="Pie de página"><a href="/">DeCuriosos</a> · Humor absurdo, sin prisa</nav>
 </footer>
+  <!-- Google Analytics 4 (solo sitio público; no se carga en el admin).
+       gtag.js va async para no bloquear el render; el page_view inicial y
+       los de navegación SPA los envía script.js con decuriososPageView(),
+       por eso send_page_view va en false: sin duplicados. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-55KJVXCSCQ', { send_page_view: false });
+    window.__dcUltimaRutaMedida = null;
+    window.decuriososPageView = function () {
+      var ruta = window.location.pathname + window.location.search;
+      if (ruta === window.__dcUltimaRutaMedida) return;
+      window.__dcUltimaRutaMedida = ruta;
+      gtag('event', 'page_view', {
+        page_location: window.location.href,
+        page_path: ruta,
+        page_title: document.title
+      });
+    };
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-55KJVXCSCQ"></script>
+  <script>window.decuriososPageView();</script>
 </body>
 </html>

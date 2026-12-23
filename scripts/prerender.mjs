@@ -338,6 +338,28 @@ ${MARCADOR}
   <link rel="preload" as="script" href="/script.js">
   <script src="/episodios-respaldo.js" defer></script>
   <script src="/script.js" defer></script>
+  <!-- Google Analytics 4 (solo sitio público; no se carga en el admin).
+       gtag.js va async para no bloquear el render; el page_view inicial y
+       los de navegación SPA los envía script.js con decuriososPageView(),
+       por eso send_page_view va en false: sin duplicados. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-55KJVXCSCQ', { send_page_view: false });
+    window.__dcUltimaRutaMedida = null;
+    window.decuriososPageView = function () {
+      var ruta = window.location.pathname + window.location.search;
+      if (ruta === window.__dcUltimaRutaMedida) return;
+      window.__dcUltimaRutaMedida = ruta;
+      gtag('event', 'page_view', {
+        page_location: window.location.href,
+        page_path: ruta,
+        page_title: document.title
+      });
+    };
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-55KJVXCSCQ"></script>
 </head>`;
 }
 
