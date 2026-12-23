@@ -403,7 +403,7 @@ const migasJsonLd = items => ({
   itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.nombre, item: urlAbsoluta(it.href || '/') }))
 });
 
-const pieHtml = () => '<footer class="pie"><a class="pie-marca" href="/"><img src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><span><strong>' + MARCA + '</strong><small>Dónde la curiosidad no tiene límites.</small></span></a><nav class="pie-enlaces" aria-label="Pie de página"><a href="/legal">Legal y privacidad</a><button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav><p class="pie-copy">© ' + new Date().getFullYear() + ' ' + MARCA + '</p></footer>';
+const pieHtml = () => '<footer class="pie"><a class="pie-marca" href="/"><img src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><strong>' + MARCA + '</strong></a><span class="pie-sep" aria-hidden="true">·</span><span class="pie-lema">Dónde la curiosidad no tiene límites.</span><span class="pie-sep" aria-hidden="true">·</span><nav class="pie-enlaces" aria-label="Pie de página"><a href="/legal">Legal y privacidad</a><span class="pie-sep" aria-hidden="true">·</span><button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav><span class="pie-sep" aria-hidden="true">·</span><p class="pie-copy">© ' + new Date().getFullYear() + ' ' + MARCA + '</p></footer>';
 
 function paginaArticulo(ep, indice) {
   const cat = categoriaPorSlug(ep.categoriaSlug) || categoriaPorNombre(ep.categoria);

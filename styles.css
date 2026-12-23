@@ -404,28 +404,30 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 .boton-principal:active, .boton-secundario:active { transform: scale(.95); }
 
 .pie {
-  margin-top: 4rem; padding: 2rem 0 .5rem;
+  margin-top: 4rem; padding: 1.4rem 0 .5rem;
   border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: .25rem .65rem;
   text-align: center; color: var(--dim);
   font-size: .92rem; font-weight: 700;
 }
 .pie-marca {
-  display: inline-flex; align-items: center; gap: .65rem;
-  color: var(--text); text-decoration: none; text-align: left;
+  display: inline-flex; align-items: center; gap: .5rem;
+  color: var(--text); text-decoration: none;
 }
-.pie-marca img { width: 2.5rem; height: 2.5rem; border-radius: .8rem; object-fit: cover; }
-.pie-marca strong { display: block; font-family: var(--font-display); font-size: 1.05rem; line-height: 1.15; }
-.pie-marca small { display: block; color: var(--dim); font-size: .8rem; font-weight: 800; }
+.pie-marca img { width: 2rem; height: 2rem; border-radius: .65rem; object-fit: cover; }
+.pie-marca strong { font-family: var(--font-display); font-size: 1.02rem; line-height: 1.15; }
+.pie-lema { color: var(--dim); font-size: .9rem; font-weight: 800; }
+.pie-sep { opacity: .5; font-weight: 800; }
 .pie-enlaces {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1.2rem;
-  margin-top: 1.1rem;
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .65rem;
 }
 .pie-enlaces a, .pie-enlaces button {
   display: inline-flex; align-items: center; min-height: 2.75rem;
   color: var(--accent); font-weight: 800; text-decoration: none;
 }
 .pie-enlaces a:hover, .pie-enlaces button:hover { text-decoration: underline; text-underline-offset: .2em; }
-.pie-copy { margin: .4rem 0 0; font-size: .82rem; }
+.pie-copy { margin: 0; font-size: .88rem; }
 
 /* ------------------------- Navegación inferior ------------------------- */
 .pila-inferior {
