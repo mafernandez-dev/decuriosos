@@ -73,7 +73,7 @@ window.PODCAST_DATA = {
           "descripcion": "En tu cocina hay un cajón que nadie quiere abrir: tuppers sin tapa, tapas huérfanas y papel aluminio como solución oficial. Descubre el misterio en Misterios Domésticos.",
           "metaDescripcion": "¿Por qué ningún tupper tiene su tapa? Descubre el misterio de los tuppers sin tapa y las tapas huérfanas de tu cocina en Misterios Domésticos.",
           "categoria": "Misterios Domésticos",
-          "duracion": "4:34",
+          "duracion": "4:24",
           "palabraClave": "tuppers sin tapa",
           "fechaPublicacion": "2026-12-23",
           "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/el-misterio-de-los-tuppers-sin-tapa.mp3",
