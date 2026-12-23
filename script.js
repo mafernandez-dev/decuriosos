@@ -623,11 +623,11 @@
     "</div>";
   }
 
-  function tarjeta(ep, indice) {
+  function tarjeta(ep, indice, claseExtra) {
     var img = imagenEpisodio(ep);
     var esActual = estado.reproductor.slug === ep.slug;
     var sonando = esActual && estado.reproductor.sonando;
-    return '<li class="reveal" style="transition-delay:' + Math.min(indice || 0, 8) * 60 + 'ms">' +
+    return '<li class="reveal' + (claseExtra ? ' ' + claseExtra : '') + '" style="transition-delay:' + Math.min(indice || 0, 8) * 60 + 'ms">' +
       '<article class="tarjeta">' +
         '<div class="tarjeta-media">' +
           '<a href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '" aria-label="Leer y escuchar: ' + escapar(ep.titulo) + '">' +
@@ -655,8 +655,8 @@
   }
 
 
-  function carruselHtml(itemsHtml, etiqueta) {
-    return '<div class="carrusel">' +
+  function carruselHtml(itemsHtml, etiqueta, claseExtra) {
+    return '<div class="carrusel' + (claseExtra ? ' ' + claseExtra : '') + '">' +
       '<ul class="parrilla" tabindex="0" role="region" aria-label="' + escapar(etiqueta) + ', desliza para ver más episodios">' + itemsHtml + "</ul>" +
       '<div class="carrusel-controles">' +
         '<button class="carrusel-flecha" type="button" data-carrusel="-1" aria-label="Episodios anteriores">‹</button>' +
@@ -672,10 +672,19 @@
       if (!lista || !puntos || lista.dataset.carruselActivo) return;
       lista.dataset.carruselActivo = "1";
       var tarjetas = lista.children.length;
-      for (var i = 0; i < tarjetas; i++) {
-        var punto = document.createElement("span");
-        punto.className = "carrusel-punto" + (i === 0 ? " activo" : "");
-        puntos.appendChild(punto);
+      var usarContador = tarjetas > 5;
+      var indiceActual = 0;
+      if (usarContador) {
+        puntos.removeAttribute("aria-hidden");
+        puntos.setAttribute("aria-live", "polite");
+        puntos.className = "carrusel-puntos carrusel-contador";
+        puntos.textContent = "1 / " + tarjetas;
+      } else {
+        for (var i = 0; i < tarjetas; i++) {
+          var punto = document.createElement("span");
+          punto.className = "carrusel-punto" + (i === 0 ? " activo" : "");
+          puntos.appendChild(punto);
+        }
       }
       var ticking = false;
       lista.addEventListener("scroll", function () {
@@ -685,11 +694,18 @@
           ticking = false;
           var tarjeta = lista.querySelector("li");
           if (!tarjeta) return;
-          var paso = tarjeta.getBoundingClientRect().width + 20;
+          var segunda = lista.children[1];
+          var paso = segunda ? (segunda.offsetLeft - tarjeta.offsetLeft) : tarjeta.getBoundingClientRect().width + 16;
           var indice = Math.min(tarjetas - 1, Math.max(0, Math.round(lista.scrollLeft / paso)));
-          puntos.querySelectorAll(".carrusel-punto").forEach(function (p, j) {
-            p.classList.toggle("activo", j === indice);
-          });
+          if (indice === indiceActual) return;
+          indiceActual = indice;
+          if (usarContador) {
+            puntos.textContent = (indice + 1) + " / " + tarjetas;
+          } else {
+            puntos.querySelectorAll(".carrusel-punto").forEach(function (p, j) {
+              p.classList.toggle("activo", j === indice);
+            });
+          }
         });
       }, { passive: true });
     });
@@ -701,10 +717,28 @@
         "<p>Ningún episodio coincide con esa búsqueda en esta categoría.</p>" +
         '<button class="boton-principal" type="button" data-action="ver-todos">Ver todos los episodios</button></div>';
     }
+    /* Móvil/tablet: carrusel completo. Escritorio: 6 en cuadrícula y el
+       resto en carrusel horizontal, así la altura de la landing queda
+       acotada sin importar cuántos episodios haya. Sin botón "Ver más". */
+    var tarjetasHtml = episodios.map(function (ep, i) { return tarjeta(ep, i); }).join("");
+    var principales = episodios.slice(0, 6);
+    var resto = episodios.slice(6);
+    var escritorio = '<ul class="parrilla" aria-label="Episodios destacados">' +
+      principales.map(function (ep, i) { return tarjeta(ep, i); }).join("") + "</ul>" +
+      (resto.length
+        ? '<div class="mas-episodios">' +
+            '<div class="encabezado-lista encabezado-mas"><h3>Más episodios</h3>' +
+            '<p class="conteo">' + resto.length + (resto.length === 1 ? " episodio" : " episodios") + "</p></div>" +
+            carruselHtml(resto.map(function (ep, i) { return tarjeta(ep, i + 6); }).join(""), "Más episodios", "carrusel-escritorio") +
+          "</div>"
+        : "");
     return '<div class="encabezado-lista"><h2>' + escapar(titulo) + '</h2>' +
       '<p class="conteo">' + episodios.length + (episodios.length === 1 ? " episodio" : " episodios") + "</p></div>" +
       (tagline ? '<p class="tagline-categoria">' + escapar(tagline) + "</p>" : "") +
-      '<section aria-label="Episodios">' + carruselHtml(episodios.map(tarjeta).join(""), "Episodios") + "</section>";
+      '<section aria-label="Episodios">' +
+        '<div class="solo-movil">' + carruselHtml(tarjetasHtml, "Episodios") + "</div>" +
+        '<div class="solo-escritorio">' + escritorio + "</div>" +
+      "</section>";
   }
 
   /* ------------------------------- Portada ------------------------------- */
@@ -1433,7 +1467,8 @@
     if (flecha) {
       var listaC = flecha.closest(".carrusel").querySelector(".parrilla");
       var tarjetaC = listaC.querySelector("li");
-      var pasoC = tarjetaC ? tarjetaC.getBoundingClientRect().width + 20 : listaC.clientWidth;
+      var segundaC = listaC.children[1];
+      var pasoC = tarjetaC && segundaC ? (segundaC.offsetLeft - tarjetaC.offsetLeft) : (tarjetaC ? tarjetaC.getBoundingClientRect().width + 24 : listaC.clientWidth);
       listaC.scrollBy({ left: Number(flecha.getAttribute("data-carrusel")) * pasoC, behavior: movimientoReducido ? "auto" : "smooth" });
       return;
     }
