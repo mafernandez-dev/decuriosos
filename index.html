@@ -34,7 +34,7 @@
   <!-- SEO principal de portada. script.js actualiza estos valores en cada
        artículo/categoría: título único (máx. 60), descripción única
        (máx. 155), canonical, Open Graph, Twitter Cards y JSON-LD. -->
-  <title>DeCuriosos | Humor absurdo y curiosidad LoFi</title>
+  <title>DeCuriosos | Humor absurdo y curiosidad</title>
   <meta name="description" content="DeCuriosos: humor absurdo y curiosidad en español mexicano. Misterios domésticos, animales con problemas humanos y ¿qué pasaría si?">
   <meta name="keywords" content="podcast de humor, humor absurdo, humor cotidiano, misterios domésticos, animales con problemas humanos, qué pasaría si">
   <meta name="author" content="DeCuriosos">
@@ -53,7 +53,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DeCuriosos">
   <meta property="og:locale" content="es_MX">
-  <meta property="og:title" content="DeCuriosos | Humor absurdo y curiosidad LoFi">
+  <meta property="og:title" content="DeCuriosos | Humor absurdo y curiosidad">
   <meta property="og:description" content="Calcetines desaparecidos, gatos jefes, palomas inspectoras y lunes opcionales. Humor absurdo y cómodo, episodio a episodio.">
   <meta property="og:url" content="https://www.decuriosos.com/">
   <meta property="og:image" content="https://www.decuriosos.com/img/logos/logo-decuriosos.png">
@@ -61,7 +61,7 @@
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="DeCuriosos | Humor absurdo y curiosidad LoFi">
+  <meta name="twitter:title" content="DeCuriosos | Humor absurdo y curiosidad">
   <meta name="twitter:description" content="Calcetines desaparecidos, gatos jefes, palomas inspectoras y lunes opcionales. Humor absurdo y cómodo, episodio a episodio.">
   <meta name="twitter:image" content="https://www.decuriosos.com/img/logos/logo-decuriosos.png">
   <meta name="twitter:image:alt" content="Gato jefe naranja con audífonos de podcast y corbata, logo de DeCuriosos">
@@ -108,11 +108,11 @@
         .parrilla{display:grid;gap:1rem}.tarjeta{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1rem}
         .pie{max-width:72rem;margin:0 auto;padding:1.5rem 1rem;color:var(--dim)}
 
-        /* Capa de carga LoFi: cubre el HTML de respaldo (que sigue en la
+        /* Capa de carga: cubre el HTML de respaldo (que sigue en la
            página para SEO) hasta que la SPA renderiza. Se retira sola por
            CSS a los 5s si el JS falla: nunca tapa la página. */
-        .carga-lofi{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;animation:carga-fuera .45s ease 5s forwards}
-        .carga-lofi.saliendo{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+        .capa-carga{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;animation:carga-fuera .45s ease 5s forwards}
+        .capa-carga.saliendo{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
         @keyframes carga-fuera{to{opacity:0;visibility:hidden}}
         .carga-barra{display:flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.25rem 1rem;border-bottom:1px solid var(--border)}
         .carga-icono{width:2.25rem;height:2.25rem;flex:none;border-radius:.85rem;object-fit:cover}
@@ -184,11 +184,11 @@
   <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
   <!-- Pantalla de carga temporal: el contenido real sigue debajo en el
        HTML para SEO; script.js retira esta capa al renderizar. -->
-  <div class="carga-lofi" id="carga-lofi" aria-hidden="true">
-    <div class="carga-barra"><img class="carga-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><span class="carga-marca"><strong>DeCuriosos</strong><span>Humor absurdo, sin prisa</span></span></div>
-    <div class="carga-centro"><img class="carga-logo" src="/img/logos/logo-gato-jefe.png" alt="" width="128" height="128"><span class="carga-nombre">DeCuriosos</span><span class="carga-lema">Humor absurdo, sin prisa</span><span class="carga-puntos"><i></i><i></i><i></i></span></div>
+  <div class="capa-carga" id="capa-carga" aria-hidden="true">
+    <div class="carga-barra"><img class="carga-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><span class="carga-marca"><strong>DeCuriosos</strong><span>Dónde la curiosidad no tiene límites</span></span></div>
+    <div class="carga-centro"><img class="carga-logo" src="/img/logos/logo-gato-jefe.png" alt="" width="128" height="128"><span class="carga-nombre">DeCuriosos</span><span class="carga-lema">Dónde la curiosidad no tiene límites.</span><span class="carga-puntos"><i></i><i></i><i></i></span></div>
   </div>
-  <noscript><style>.carga-lofi{display:none}</style></noscript>
+  <noscript><style>.capa-carga{display:none}</style></noscript>
 
   <!-- script.js reemplaza este contenido por la portada, una categoría,
        un artículo, mantenimiento o la página 404 según la URL. -->

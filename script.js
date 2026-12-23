@@ -564,7 +564,7 @@
     return '<header class="barra-app"><div class="contenedor barra-app-interior">' +
       '<a class="marca" href="' + hrefRuta("/") + '" data-route="/" aria-label="Ir al inicio del podcast">' +
         '<img class="marca-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72">' +
-        '<span class="marca-texto"><strong>DeCuriosos</strong><span>Humor absurdo, sin prisa</span></span>' +
+        '<span class="marca-texto"><strong>DeCuriosos</strong><span>Dónde la curiosidad no tiene límites</span></span>' +
       "</a>" +
       '<nav class="nav-tableta" aria-label="Navegación principal">' +
         '<a class="nav-boton" href="' + hrefRuta("/") + '" data-route="/"' + (activa === "inicio" ? ' aria-current="page"' : "") + ">" + icono("inicio") + "Inicio</a>" +
@@ -1245,10 +1245,10 @@
   function bypassQA() { return params.get("qa") === "1"; }
 
 
-  /* Retira la pantalla de carga LoFi tras el primer render. La capa
+  /* Retira la pantalla de carga tras el primer render. La capa
      también se va sola por CSS a los 5s si algo falla. */
   function retirarCarga() {
-    var capa = document.getElementById("carga-lofi");
+    var capa = document.getElementById("capa-carga");
     if (!capa) return;
     capa.classList.add("saliendo");
     setTimeout(function () { capa.remove(); }, 400);
