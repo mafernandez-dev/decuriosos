@@ -704,8 +704,12 @@
 
 
   function carruselHtml(itemsHtml, etiqueta, claseExtra) {
+    /* Sin role="region" en el <ul>: pisaba el rol de lista y los <li>
+       quedaban huérfanos para lectores de pantalla (fallaba Lighthouse:
+       li fuera de ul/ol y rol ARIA en elemento incompatible). El
+       tabindex y la etiqueta se quedan para desplazamiento con teclado. */
     return '<div class="carrusel' + (claseExtra ? ' ' + claseExtra : '') + '">' +
-      '<ul class="parrilla" tabindex="0" role="region" aria-label="' + escapar(etiqueta) + ', desliza para ver más episodios">' + itemsHtml + "</ul>" +
+      '<ul class="parrilla" tabindex="0" aria-label="' + escapar(etiqueta) + ', desliza para ver más episodios">' + itemsHtml + "</ul>" +
       '<div class="carrusel-controles">' +
         '<button class="carrusel-flecha" type="button" data-carrusel="-1" aria-label="Episodios anteriores">‹</button>' +
         '<div class="carrusel-puntos" aria-hidden="true"></div>' +
