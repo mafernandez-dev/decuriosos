@@ -730,7 +730,11 @@
         puntos.removeAttribute("aria-hidden");
         puntos.setAttribute("aria-live", "polite");
         puntos.className = "carrusel-puntos carrusel-contador";
-        puntos.textContent = Math.min(3, tarjetas) + " / " + tarjetas;
+        var primera = lista.children[0], segundaIni = lista.children[1];
+        var pasoIni = segundaIni ? (segundaIni.offsetLeft - primera.offsetLeft) : (primera ? primera.getBoundingClientRect().width + 16 : lista.clientWidth);
+        var visiblesIni = pasoIni > 0 ? Math.max(1, Math.round(lista.clientWidth / pasoIni)) : 1;
+        indiceActual = Math.min(tarjetas - 1, visiblesIni - 1);
+        puntos.textContent = (indiceActual + 1) + " / " + tarjetas;
       } else {
         for (var i = 0; i < tarjetas; i++) {
           var punto = document.createElement("span");
