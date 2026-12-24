@@ -1,15 +1,20 @@
 name: Purge Cloudflare cache on deploy
 
+# Purga cuando Vercel confirma que el despliegue de producción terminó,
+# no tras una espera fija: si el build tardaba más que la espera, la
+# purga llegaba antes y el borde re-cacheaba la versión anterior.
 on:
-  push:
-    branches: [main]
+  deployment_status:
+  workflow_dispatch:
 
 jobs:
   purge:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     steps:
-      - name: Wait for Vercel deploy
-        run: sleep 90
       - name: Purge Cloudflare cache
         run: |
           curl -sS -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" \
