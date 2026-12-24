@@ -8,7 +8,7 @@
    La caché es versionada: al activar se purgan las versiones viejas.
    IMPORTANTE: sube VERSION en cada despliegue que toque archivos
    cacheados; eso es lo que dispara la actualización en los visitantes. */
-var VERSION = 'decuriosos-v22';
+var VERSION = 'decuriosos-v23';
 var OFFLINE_FALLBACK = '/';
 var PRECACHE = [OFFLINE_FALLBACK, '/styles.css', '/img/logos/logo-decuriosos.png'];
 /* Host anterior a la migración al dominio canónico. Un SW registrado
@@ -93,7 +93,7 @@ self.addEventListener('fetch', function (e) {
     /* Network-first: el HTML siempre viene fresco de la red para que
        los cambios se vean sin borrar historial; la caché es solo
        respaldo si no hay conexión. */
-    var red = fetch(req).then(function (res) {
+    var red = fetch(req, { cache: 'no-cache' }).then(function (res) {
       guardarEnCache(req, res);
       return res;
     });
@@ -119,7 +119,11 @@ self.addEventListener('fetch', function (e) {
      una versión anterior tras la actualización. */
   e.respondWith(
     caches.match(req).then(function (hit) {
-      var refresh = fetch(req).then(function (res) {
+      /* cache:'reload' salta la caché HTTP del navegador: sin esto, el
+         refresco puede recibir la copia anterior (revalidación 304 o
+         intermediario) y la caché del SW nunca se actualiza, dejando al
+         visitante recurrente con el JS viejo pese a los despliegues. */
+      var refresh = fetch(req, { cache: 'reload' }).then(function (res) {
         guardarEnCache(req, res);
         return res;
       }).catch(function () { return hit; });
