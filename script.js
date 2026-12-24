@@ -748,7 +748,8 @@
           if (!tarjeta) return;
           var segunda = lista.children[1];
           var paso = segunda ? (segunda.offsetLeft - tarjeta.offsetLeft) : tarjeta.getBoundingClientRect().width + 16;
-          var indice = Math.min(tarjetas - 1, Math.max(0, Math.round(lista.scrollLeft / paso)));
+          var alFinal = lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 2;
+          var indice = alFinal ? tarjetas - 1 : Math.min(tarjetas - 1, Math.max(0, Math.round(lista.scrollLeft / paso)));
           if (indice === indiceActual) return;
           indiceActual = indice;
           if (usarContador) {
