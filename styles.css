@@ -1102,3 +1102,26 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
   border: 0; background: transparent; cursor: pointer;
   color: var(--dim); font: inherit; font-size: .85rem; font-weight: 800;
 }
+
+/* Episodio destacado en el hero */
+.hero-destacado { position: relative; z-index: 1; min-width: 0; }
+.hero-destacado-imagen { position: relative; display: block; }
+.hero-destacado-imagen .hero-img { transform: rotate(-1.1deg); transition: transform .45s ease; }
+.hero-destacado-imagen:hover .hero-img { transform: rotate(0deg) translateY(-3px); }
+.hero-destacado-etiqueta {
+  position: absolute; left: 1rem; top: 1rem;
+  background: var(--accent); color: var(--on-accent, #fff);
+  padding: .35rem .8rem; border-radius: 999px;
+  font-size: .82rem; font-weight: 700; box-shadow: var(--shadow);
+}
+.hero-destacado-texto { margin-top: 1rem; }
+.hero-destacado-titulo { margin: 0; font-size: 1.45rem; line-height: 1.25; }
+.hero-destacado-titulo a { color: inherit; text-decoration: none; }
+.hero-destacado-titulo a:hover { text-decoration: underline; }
+.hero-destacado-gancho { margin: .45rem 0 0; color: var(--dim); line-height: 1.55; }
+.hero-destacado-acciones { display: flex; align-items: center; gap: .9rem; margin-top: .8rem; }
+.hero-destacado-duracion { display: inline-flex; align-items: center; gap: .35rem; color: var(--dim); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-destacado-imagen .hero-img { transition: none; }
+  .hero-destacado-imagen:hover .hero-img { transform: rotate(-1.1deg); }
+}
