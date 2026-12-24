@@ -183,7 +183,20 @@
       });
     };
   </script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-55KJVXCSCQ"></script>
+  <script>
+    /* gtag.js solo se descarga si hay consentimiento aceptado: sin él no
+       mide nada, así que cargar sus ~76 KiB en cada visita era peso muerto.
+       Los eventos previos quedan en dataLayer y se procesan al cargar. */
+    window.__dcCargarGA = function () {
+      if (window.__dcGACargado) return;
+      window.__dcGACargado = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-55KJVXCSCQ';
+      document.head.appendChild(s);
+    };
+    if (window.__dcConsent === 'accepted') window.__dcCargarGA();
+  </script>
   <script src="/consent.js" defer></script>
 </head>
 <body>

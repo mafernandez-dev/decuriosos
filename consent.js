@@ -37,6 +37,7 @@
       });
     }
     if (valor === "accepted") {
+      if (typeof window.__dcCargarGA === "function") window.__dcCargarGA();
       window.__dcUltimaRutaMedida = null;
       if (typeof window.decuriososPageView === "function") window.decuriososPageView();
     } else {
