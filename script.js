@@ -730,7 +730,7 @@
         puntos.removeAttribute("aria-hidden");
         puntos.setAttribute("aria-live", "polite");
         puntos.className = "carrusel-puntos carrusel-contador";
-        puntos.textContent = "1 / " + tarjetas;
+        puntos.textContent = Math.min(3, tarjetas) + " / " + tarjetas;
       } else {
         for (var i = 0; i < tarjetas; i++) {
           var punto = document.createElement("span");
@@ -748,8 +748,10 @@
           if (!tarjeta) return;
           var segunda = lista.children[1];
           var paso = segunda ? (segunda.offsetLeft - tarjeta.offsetLeft) : tarjeta.getBoundingClientRect().width + 16;
-          var alFinal = lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 2;
-          var indice = alFinal ? tarjetas - 1 : Math.min(tarjetas - 1, Math.max(0, Math.round(lista.scrollLeft / paso)));
+          /* El contador marca la última tarjeta visible: en escritorio se
+             ven 3 a la vez, así que arranca en 3 / N y llega a N / N sin saltos. */
+          var visibles = Math.max(1, Math.round(lista.clientWidth / paso));
+          var indice = Math.min(tarjetas - 1, Math.max(0, Math.round(lista.scrollLeft / paso)) + visibles - 1);
           if (indice === indiceActual) return;
           indiceActual = indice;
           if (usarContador) {
