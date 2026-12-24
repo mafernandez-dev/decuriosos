@@ -19,6 +19,7 @@
    ============================================================ */
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const root = process.cwd();
 const DOMINIO = 'https://www.decuriosos.com';
@@ -630,6 +631,23 @@ if (fs.existsSync(adminPath)) {
   }
 }
 escribir('articulo.html', '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Redirigiendo… — ' + MARCA + '</title><noscript><meta http-equiv="refresh" content="0;url=/"></noscript><script>var m=location.search.match(/[?&]slug=([\\w-]+)/);location.replace(m?("/articulos/"+m[1]+"/"):"/");</script></head><body><p>Este episodio se mudó a <a href="/">DeCuriosos</a>.</p></body></html>');
+
+/* Versión automática del service worker: hash del contenido de los
+   archivos que cachea. Si cambia cualquiera, cambia VERSION y los
+   visitantes recurrentes actualizan sin depender de subirla a mano. */
+const ARCHIVOS_CACHEADOS = ['index.html', 'legal.html', 'styles.css', 'script.js',
+  'config.js', 'consent.js', 'episodios-respaldo.js', 'manifest.webmanifest', 'sw.js'];
+const hash = crypto.createHash('sha256');
+for (const archivo of ARCHIVOS_CACHEADOS) {
+  const ruta = path.join(root, archivo);
+  if (fs.existsSync(ruta)) hash.update(archivo).update(fs.readFileSync(ruta));
+}
+const versionSw = 'decuriosos-' + hash.digest('hex').slice(0, 10);
+const rutaSw = path.join(root, 'sw.js');
+if (fs.existsSync(rutaSw)) {
+  const sw = fs.readFileSync(rutaSw, 'utf8');
+  fs.writeFileSync(rutaSw, sw.replace(/var VERSION = '[^']+';/, "var VERSION = '" + versionSw + "';"));
+}
 
 console.log('✅ Prerender (' + fuente + '): ' + episodios.length + ' artículos en /articulos/, '
   + categorias.length + ' categorías en /categorias/, sitemap.xml, robots.txt, admin noindex.');
