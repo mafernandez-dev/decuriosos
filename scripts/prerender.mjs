@@ -288,9 +288,26 @@ function imagenDe(ep) {
     alto: ep.altoImagen || cat.alto || 1760
   };
 }
-const imgTag = (img, prioritaria) => img.src
-  ? '<img src="' + esc(img.src) + '" alt="' + esc(img.alt) + '" width="' + Number(img.ancho) + '" height="' + Number(img.alto) + '" loading="' + (prioritaria ? 'eager' : 'lazy') + '"' + (prioritaria ? ' fetchpriority="high"' : '') + ' decoding="async">'
-  : '';
+/* Mismas variantes responsivas que script.js (optimizador de Vercel,
+   ver vercel.json): srcset según el tamaño real en pantalla. */
+const urlOptimizada = (src, ancho) =>
+  '/_vercel/image?url=' + encodeURIComponent(src) + '&w=' + ancho + '&q=75';
+const esOptimizable = src => /^https?:\/\//.test(src || '') || /^\/?img\//.test(src || '');
+const ANCHOS_HERO = [640, 828, 1080, 1200];
+const SIZES_HERO = '(min-width: 1024px) 500px, (min-width: 768px) 44vw, calc(100vw - 2rem)';
+const ANCHOS_TARJETA = [400, 640, 828];
+const SIZES_TARJETA = '(min-width: 1024px) 360px, (min-width: 640px) 46vw, 82vw';
+const imgTag = (img, prioritaria) => {
+  if (!img.src) return '';
+  const anchos = prioritaria ? ANCHOS_HERO : ANCHOS_TARJETA;
+  const sizes = prioritaria ? SIZES_HERO : SIZES_TARJETA;
+  const optimizable = esOptimizable(img.src);
+  const src = optimizable ? urlOptimizada(img.src, prioritaria ? 828 : 640) : img.src;
+  const srcset = optimizable
+    ? ' srcset="' + esc(anchos.map(w => urlOptimizada(img.src, w) + ' ' + w + 'w').join(', ')) + '" sizes="' + esc(sizes) + '"'
+    : '';
+  return '<img src="' + esc(src) + '"' + srcset + ' alt="' + esc(img.alt) + '" width="' + Number(img.ancho) + '" height="' + Number(img.alto) + '" loading="' + (prioritaria ? 'eager' : 'lazy') + '"' + (prioritaria ? ' fetchpriority="high"' : '') + ' decoding="async">';
+};
 
 function tarjeta(ep) {
   const img = imagenDe(ep);

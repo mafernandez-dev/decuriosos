@@ -141,6 +141,10 @@
   <noscript><link rel="stylesheet" href="styles.css"></noscript>
 
   <!-- defer: el navegador sigue pintando mientras descarga el JS. -->
+  <!-- Hero de portada (imagenPrincipal en episodios-respaldo.js): preload
+       responsivo para que el LCP no espere al JS. Si cambia la imagen
+       principal, actualiza esta URL. -->
+  <link rel="preload" as="image" fetchpriority="high" imagesrcset="/_vercel/image?url=https%3A%2F%2Fdgiqjyjzgdwjflcbowlz.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Farticle-covers%2Fepisodios%2Flas-palomas-son-inspectoras-de-la-ciudad.webp&w=640&q=75 640w, /_vercel/image?url=https%3A%2F%2Fdgiqjyjzgdwjflcbowlz.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Farticle-covers%2Fepisodios%2Flas-palomas-son-inspectoras-de-la-ciudad.webp&w=828&q=75 828w, /_vercel/image?url=https%3A%2F%2Fdgiqjyjzgdwjflcbowlz.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Farticle-covers%2Fepisodios%2Flas-palomas-son-inspectoras-de-la-ciudad.webp&w=1080&q=75 1080w, /_vercel/image?url=https%3A%2F%2Fdgiqjyjzgdwjflcbowlz.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Farticle-covers%2Fepisodios%2Flas-palomas-son-inspectoras-de-la-ciudad.webp&w=1200&q=75 1200w" imagesizes="(min-width: 1024px) 500px, (min-width: 768px) 44vw, calc(100vw - 2rem)">
   <link rel="preload" as="script" href="episodios-respaldo.js" fetchpriority="high">
   <link rel="preload" as="script" href="script.js">
   <script src="episodios-respaldo.js" defer></script>
@@ -186,7 +190,7 @@
        HTML para SEO; script.js retira esta capa al renderizar. -->
   <div class="capa-carga" id="capa-carga" aria-hidden="true">
     <div class="carga-barra"><img class="carga-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><span class="carga-marca"><strong>DeCuriosos</strong><span>Dónde la curiosidad no tiene límites</span></span></div>
-    <div class="carga-centro"><img class="carga-logo" src="/img/logos/logo-gato-jefe.png" alt="" width="128" height="128"><span class="carga-nombre">DeCuriosos</span><span class="carga-lema">Dónde la curiosidad no tiene límites.</span><span class="carga-puntos"><i></i><i></i><i></i></span></div>
+    <div class="carga-centro"><img class="carga-logo" src="/_vercel/image?url=%2Fimg%2Flogos%2Flogo-gato-jefe.png&w=256&q=75" srcset="/_vercel/image?url=%2Fimg%2Flogos%2Flogo-gato-jefe.png&w=256&q=75 256w" sizes="128px" alt="" width="128" height="128"><span class="carga-nombre">DeCuriosos</span><span class="carga-lema">Dónde la curiosidad no tiene límites.</span><span class="carga-puntos"><i></i><i></i><i></i></span></div>
   </div>
   <noscript><style>.capa-carga{display:none}</style></noscript>
 
