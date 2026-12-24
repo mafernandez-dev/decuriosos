@@ -6,8 +6,8 @@
    HTML network-first (siempre lo último, caché solo offline).
    CSS/JS/imágenes stale-while-revalidate.
    La caché es versionada: al activar se purgan las versiones viejas.
-   IMPORTANTE: sube VERSION en cada despliegue que toque archivos
-   cacheados; eso es lo que dispara la actualización en los visitantes. */
+   VERSION la genera el prerender en cada build como hash del contenido
+   cacheado (scripts/prerender.mjs); el valor de aquí es solo para local. */
 var VERSION = 'decuriosos-v24';
 var OFFLINE_FALLBACK = '/';
 var PRECACHE = [OFFLINE_FALLBACK, '/styles.css', '/img/logos/logo-decuriosos.png'];
