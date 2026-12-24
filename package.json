@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "engines": { "node": "22.x" },
-  "scripts": { "build": "node scripts/prerender.mjs" }
+  "scripts": { "build": "node scripts/prerender.mjs", "test": "node scripts/smoke-test.mjs" }
 }
