@@ -8,7 +8,7 @@
    La caché es versionada: al activar se purgan las versiones viejas.
    IMPORTANTE: sube VERSION en cada despliegue que toque archivos
    cacheados; eso es lo que dispara la actualización en los visitantes. */
-var VERSION = 'decuriosos-v20';
+var VERSION = 'decuriosos-v21';
 var OFFLINE_FALLBACK = '/';
 var PRECACHE = [OFFLINE_FALLBACK, '/styles.css', '/img/logos/logo-decuriosos.png'];
 /* Host anterior a la migración al dominio canónico. Un SW registrado

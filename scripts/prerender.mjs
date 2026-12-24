@@ -414,8 +414,8 @@ const capaCarga = `
   <!-- Pantalla de carga temporal: el contenido real sigue debajo en el
        HTML para SEO; script.js retira esta capa al renderizar. -->
   <div class="capa-carga" id="capa-carga" aria-hidden="true">
-    <div class="carga-barra"><img class="carga-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><span class="carga-marca"><strong>DeCuriosos</strong><span>Dónde la curiosidad no tiene límites</span></span></div>
-    <div class="carga-centro"><img class="carga-logo" src="/img/logos/logo-gato-jefe.png" alt="" width="128" height="128"><span class="carga-nombre">DeCuriosos</span><span class="carga-lema">Dónde la curiosidad no tiene límites.</span><span class="carga-puntos"><i></i><i></i><i></i></span></div>
+    <div class="carga-barra"><img class="carga-icono" src="/_vercel/image?url=%2Fimg%2Flogos%2Flogo-gato-jefe.png&w=144&q=75" srcset="/_vercel/image?url=%2Fimg%2Flogos%2Flogo-gato-jefe.png&w=144&q=75 144w" sizes="72px" alt="" width="72" height="72"><span class="carga-marca"><strong>DeCuriosos</strong><span>Donde la curiosidad no tiene límites</span></span></div>
+    <div class="carga-centro"><img class="carga-logo" src="/_vercel/image?url=%2Fimg%2Flogos%2Flogo-gato-jefe.png&w=256&q=75" srcset="/_vercel/image?url=%2Fimg%2Flogos%2Flogo-gato-jefe.png&w=256&q=75 256w" sizes="128px" alt="" width="128" height="128"><span class="carga-nombre">DeCuriosos</span><span class="carga-lema">Donde la curiosidad no tiene límites.</span><span class="carga-puntos"><i></i><i></i><i></i></span></div>
   </div>
   <noscript><style>.capa-carga{display:none}</style></noscript>
 `;
@@ -438,7 +438,7 @@ const migasJsonLd = items => ({
   itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.nombre, item: urlAbsoluta(it.href || '/') }))
 });
 
-const pieHtml = () => '<footer class="pie"><a class="pie-marca" href="/"><img src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72"><strong>' + MARCA + '</strong></a><span class="pie-sep" aria-hidden="true">·</span><span class="pie-lema">Dónde la curiosidad no tiene límites.</span><span class="pie-sep" aria-hidden="true">·</span><nav class="pie-enlaces" aria-label="Pie de página"><a href="/legal">Legal y privacidad</a><span class="pie-sep" aria-hidden="true">·</span><button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav><span class="pie-sep" aria-hidden="true">·</span><p class="pie-copy">© ' + new Date().getFullYear() + ' ' + MARCA + '</p></footer>';
+const pieHtml = () => '<footer class="pie"><a class="pie-marca" href="/"><img src="/_vercel/image?url=%2Fimg%2Flogos%2Flogo-gato-jefe.png&w=144&q=75" alt="" width="72" height="72"><strong>' + MARCA + '</strong></a><span class="pie-sep" aria-hidden="true">·</span><span class="pie-lema">Donde la curiosidad no tiene límites.</span><span class="pie-sep" aria-hidden="true">·</span><nav class="pie-enlaces" aria-label="Pie de página"><a href="/legal">Legal y privacidad</a><span class="pie-sep" aria-hidden="true">·</span><button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav><span class="pie-sep" aria-hidden="true">·</span><p class="pie-copy">© ' + new Date().getFullYear() + ' ' + MARCA + '</p></footer>';
 
 function paginaArticulo(ep, indice) {
   const cat = categoriaPorSlug(ep.categoriaSlug) || categoriaPorNombre(ep.categoria);
@@ -613,6 +613,7 @@ categorias.forEach(cat => escribir(path.join('categorias', cat.slug, 'index.html
 /* ---------------- Sitemap, robots y extras ---------------- */
 const urls = [
   { loc: DOMINIO + '/' },
+  { loc: DOMINIO + '/legal' },
   ...categorias.map(c => ({ loc: urlAbsoluta('/categorias/' + c.slug + '/') })),
   ...episodios.map(ep => ({ loc: urlAbsoluta('/articulos/' + ep.slug + '/'), lastmod: ep.fechaModificacion || ep.fechaPublicacion }))
 ];

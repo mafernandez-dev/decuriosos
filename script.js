@@ -188,8 +188,10 @@
 
   function hrefRuta(ruta) {
     if (usarHash) return "#" + ruta;
-    if (ruta === "/") return "./";
-    return ruta.replace(/^\//, "");
+    /* Absoluta desde la base del sitio: un enlace relativo se rompe
+       al abrirlo en otra pestaña desde /articulos/<slug>/ y confunde
+       a rastreadores que no ejecutan el router. */
+    return baseDelSitio() + ruta.replace(/^\//, "");
   }
 
   function rutaActual() {
@@ -606,8 +608,8 @@
   function barraSuperior(activa) {
     return '<header class="barra-app"><div class="contenedor barra-app-interior">' +
       '<a class="marca" href="' + hrefRuta("/") + '" data-route="/" aria-label="Ir al inicio del podcast">' +
-        '<img class="marca-icono" src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72">' +
-        '<span class="marca-texto"><strong>DeCuriosos</strong><span>Dónde la curiosidad no tiene límites</span></span>' +
+        '<img class="marca-icono" src="' + urlOptimizada("/img/logos/logo-gato-jefe.png", 144) + '" alt="" width="72" height="72">' +
+        '<span class="marca-texto"><strong>DeCuriosos</strong><span>Donde la curiosidad no tiene límites</span></span>' +
       "</a>" +
       '<nav class="nav-tableta" aria-label="Navegación principal">' +
         '<a class="nav-boton" href="' + hrefRuta("/") + '" data-route="/"' + (activa === "inicio" ? ' aria-current="page"' : "") + ">" + icono("inicio") + "Inicio</a>" +
@@ -632,11 +634,11 @@
     var anio = new Date().getFullYear();
     return '<footer class="pie">' +
       '<a class="pie-marca" href="' + hrefRuta("/") + '" data-route="/" aria-label="DeCuriosos, ir al inicio">' +
-        '<img src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72">' +
+        '<img src="' + urlOptimizada("/img/logos/logo-gato-jefe.png", 144) + '" alt="" width="72" height="72">' +
         "<strong>DeCuriosos</strong>" +
       "</a>" +
       '<span class="pie-sep" aria-hidden="true">·</span>' +
-      '<span class="pie-lema">Dónde la curiosidad no tiene límites.</span>' +
+      '<span class="pie-lema">Donde la curiosidad no tiene límites.</span>' +
       '<span class="pie-sep" aria-hidden="true">·</span>' +
       '<nav class="pie-enlaces" aria-label="Pie de página">' +
         '<a href="/legal">Legal y privacidad</a>' +
@@ -1626,7 +1628,7 @@
       aviso.className = "aviso-version anim-pop-in";
       aviso.setAttribute("role", "status");
       aviso.innerHTML =
-        '<img src="/img/logos/logo-gato-jefe.png" alt="" width="256" height="256" />' +
+        '<img src="' + urlOptimizada("/img/logos/logo-gato-jefe.png", 256) + '" alt="" width="256" height="256" />' +
         "<div><strong>Hay una versión nueva</strong>" +
         "<span>Se aplica cuando quieras, sin cortar tu episodio.</span></div>" +
         '<button type="button" class="aviso-version-boton">Actualizar</button>' +
