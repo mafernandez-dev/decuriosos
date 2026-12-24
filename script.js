@@ -1660,6 +1660,10 @@
         /* Revisar si hay versión nueva al volver a la pestaña y cada
            hora en sesiones largas, sin esperar a la próxima visita. */
         function revisarActualizacion() { registro.update().catch(function () {}); }
+        /* También al cargar: sin esto, el navegador puede tardar hasta
+           24 h en revisar si hay un sw.js nuevo y el visitante recurrente
+           sigue con el JS anterior en caché. */
+        revisarActualizacion();
         document.addEventListener("visibilitychange", function () {
           if (document.visibilityState === "visible") revisarActualizacion();
         });
