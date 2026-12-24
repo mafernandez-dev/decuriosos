@@ -8,11 +8,44 @@
    La caché es versionada: al activar se purgan las versiones viejas.
    IMPORTANTE: sube VERSION en cada despliegue que toque archivos
    cacheados; eso es lo que dispara la actualización en los visitantes. */
-var VERSION = 'decuriosos-v18';
+var VERSION = 'decuriosos-v19';
 var OFFLINE_FALLBACK = '/';
 var PRECACHE = [OFFLINE_FALLBACK, '/styles.css', '/img/logos/logo-decuriosos.png'];
+/* Host anterior a la migración al dominio canónico. Un SW registrado
+   ahí intercepta la navegación y sirve el sitio bajo la URL vieja, y
+   su revisión de actualización fallaría si /sw.js redirigiera a otro
+   origen (por eso vercel.json exime /sw.js de la redirección). Al
+   activarse en ese host, esta versión se desregistra y limpia su
+   caché; la recarga que ya hace script.js al cambiar el controlador
+   (o el aviso si hay audio) lleva al visitante a www por la
+   redirección de red, sin interrumpir la reproducción. */
+var HOST_VIEJO = 'decuriosos.vercel.app';
+var MAX_ENTRADAS_CACHE = 120;
+var TIMEOUT_HTML_MS = 3000;
+
+function esHostViejo() {
+  return location.hostname === HOST_VIEJO;
+}
+
+/* Guarda una respuesta y recorta la caché a un máximo de entradas,
+   borrando las más antiguas sin tocar el precache. Solo se guardan
+   respuestas 200 completas (nunca parciales 206 de rangos). */
+function guardarEnCache(req, res) {
+  if (!res || res.status !== 200) return Promise.resolve();
+  var copy = res.clone();
+  return caches.open(VERSION).then(function (c) {
+    return c.put(req, copy).then(function () { return c.keys(); }).then(function (keys) {
+      var sobran = keys.length - MAX_ENTRADAS_CACHE;
+      if (sobran <= 0) return;
+      var protegidas = PRECACHE.map(function (u) { return new URL(u, location.origin).href; });
+      var borrar = keys.filter(function (k) { return protegidas.indexOf(k.url) === -1; }).slice(0, sobran);
+      return Promise.all(borrar.map(function (k) { return c.delete(k); }));
+    });
+  }).catch(function () {});
+}
 
 self.addEventListener('install', function (e) {
+  if (esHostViejo()) { e.waitUntil(self.skipWaiting()); return; }
   e.waitUntil(
     caches.open(VERSION).then(function (c) {
       return Promise.all(PRECACHE.map(function (u) {
@@ -23,6 +56,18 @@ self.addEventListener('install', function (e) {
 });
 
 self.addEventListener('activate', function (e) {
+  if (esHostViejo()) {
+    e.waitUntil(
+      self.clients.claim()
+        .then(function () { return caches.keys(); })
+        .then(function (keys) {
+          return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        })
+        .then(function () { return self.registration.unregister(); })
+        .catch(function () {})
+    );
+    return;
+  }
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
@@ -41,16 +86,26 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (esHostViejo()) return; /* que la red redirija a www */
   if (url.pathname.indexOf('/admin') === 0 || url.pathname === '/sw.js') return;
 
   if (esHtml(req, url)) {
     /* Network-first: el HTML siempre viene fresco de la red para que
        los cambios se vean sin borrar historial; la caché es solo
        respaldo si no hay conexión. */
+    var red = fetch(req).then(function (res) {
+      guardarEnCache(req, res);
+      return res;
+    });
+    var limite = new Promise(function (resolve) {
+      setTimeout(function () { resolve(null); }, TIMEOUT_HTML_MS);
+    });
     e.respondWith(
-      fetch(req).then(function (res) {
-        if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
-        return res;
+      Promise.race([red, limite]).then(function (res) {
+        if (res) return res;
+        /* La red tardó demasiado: sirve la copia en caché si existe;
+           si no, sigue esperando la respuesta de red. */
+        return caches.match(req).then(function (hit) { return hit || red; });
       }).catch(function () {
         return caches.match(req).then(function (hit) { return hit || caches.match(OFFLINE_FALLBACK); });
       })
@@ -65,7 +120,7 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(
     caches.match(req).then(function (hit) {
       var refresh = fetch(req).then(function (res) {
-        if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
+        guardarEnCache(req, res);
         return res;
       }).catch(function () { return hit; });
       e.waitUntil(refresh.catch(function () {}));
