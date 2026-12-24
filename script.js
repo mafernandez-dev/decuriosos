@@ -801,6 +801,36 @@
   }
 
   /* ------------------------------- Portada ------------------------------- */
+  /* Episodio destacado del hero (config.episodioDestacado en
+     episodios-respaldo.js). Si no existe, se muestra la imagen principal. */
+  function heroDestacado() {
+    var ep = CONFIG.episodioDestacado ? episodioPorSlug(CONFIG.episodioDestacado) : null;
+    if (!ep) {
+      return '<figure class="hero-foto"><span class="cinta" aria-hidden="true"></span>' +
+        imgHtml({
+          src: CONFIG.imagenPrincipal, alt: CONFIG.altImagenPrincipal,
+          ancho: CONFIG.anchoImagenPrincipal, alto: CONFIG.altoImagenPrincipal,
+          prioritaria: true, clase: "hero-img"
+        }) + "</figure>";
+    }
+    var img = imagenEpisodio(ep);
+    var sonando = estado.reproductor.slug === ep.slug && estado.reproductor.sonando;
+    return '<article class="hero-destacado">' +
+      '<a class="hero-destacado-imagen" href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '" aria-label="Leer y escuchar: ' + escapar(ep.titulo) + '">' +
+        imgHtml({ src: img.src, alt: img.alt, ancho: img.ancho, alto: img.alto, prioritaria: true, clase: "hero-img" }) +
+        '<span class="hero-destacado-etiqueta">' + escapar(CONFIG.etiquetaDestacado || "Episodio destacado") + "</span>" +
+      "</a>" +
+      '<div class="hero-destacado-texto">' +
+        '<h2 class="hero-destacado-titulo"><a href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '">' + escapar(ep.titulo) + "</a></h2>" +
+        '<p class="hero-destacado-gancho">' + escapar(ep.veredicto || ep.descripcion || "") + "</p>" +
+        '<div class="hero-destacado-acciones">' +
+          (ep.audio ? '<button class="boton-play-grande" type="button" data-play="' + escapar(ep.slug) + '" aria-pressed="' + sonando + '" aria-label="' + (sonando ? "Pausar " : "Escuchar ") + escapar(ep.titulo) + '">' + icono(sonando ? "pausa" : "play") + "</button>" : "") +
+          '<span class="hero-destacado-duracion">' + icono("reloj", "icono-pequeno") + escapar(ep.duracion || "") + "</span>" +
+        "</div>" +
+      "</div>" +
+    "</article>";
+  }
+
   function renderInicio() {
     estado.tipo = "inicio";
     estado.categoriaSlug = "";
@@ -835,12 +865,7 @@
               "<li>" + icono("categorias", "icono-pequeno") + CATEGORIAS.length + " categorías</li>" +
             "</ul>" +
           "</div>" +
-          '<figure class="hero-foto"><span class="cinta" aria-hidden="true"></span>' +
-          imgHtml({
-            src: CONFIG.imagenPrincipal, alt: CONFIG.altImagenPrincipal,
-            ancho: CONFIG.anchoImagenPrincipal, alto: CONFIG.altoImagenPrincipal,
-            prioritaria: true, clase: "hero-img"
-          }) + "</figure>" +
+          heroDestacado() +
         "</section>" +
         herramientas("") +
         '<div id="lista-episodios">' + listaEpisodios(visibles, "Episodios", "") + "</div>" +
