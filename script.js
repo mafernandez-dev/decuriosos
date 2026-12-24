@@ -549,8 +549,33 @@
     '<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="1056" viewBox="0 0 1408 1056"><rect width="1408" height="1056" fill="#f6e8d2"/><circle cx="704" cy="470" r="150" fill="#e3b34c"/><rect x="430" y="650" width="548" height="70" rx="35" fill="#c96f4a"/></svg>'
   );
 
+  /* Variantes responsivas vía el optimizador de imágenes de Vercel
+     (/_vercel/image, configurado en vercel.json): el navegador elige
+     el ancho según el tamaño real en pantalla y la densidad, en vez
+     de descargar siempre el original de 1200px. El original queda
+     como data-fallback y para og:image/JSON-LD. Los anchos deben
+     estar en "images.sizes" de vercel.json. */
+  function urlOptimizada(src, ancho) {
+    return "/_vercel/image?url=" + encodeURIComponent(src) + "&w=" + ancho + "&q=75";
+  }
+  function esOptimizable(src) {
+    return /^https?:\/\//.test(src || "") || /^\/?img\//.test(src || "");
+  }
+  var ANCHOS_HERO = [640, 828, 1080, 1200];
+  var SIZES_HERO = "(min-width: 1024px) 500px, (min-width: 768px) 44vw, calc(100vw - 2rem)";
+  var ANCHOS_TARJETA = [400, 640, 828];
+  var SIZES_TARJETA = "(min-width: 1024px) 360px, (min-width: 640px) 46vw, 82vw";
+
   function imgHtml(opciones) {
-    return '<img src="' + escapar(opciones.src) + '"' +
+    var src = opciones.src || "";
+    var anchos = opciones.anchos || (opciones.prioritaria ? ANCHOS_HERO : ANCHOS_TARJETA);
+    var sizes = opciones.sizes || (opciones.prioritaria ? SIZES_HERO : SIZES_TARJETA);
+    var optimizable = esOptimizable(src);
+    var srcset = optimizable
+      ? anchos.map(function (w) { return urlOptimizada(src, w) + " " + w + "w"; }).join(", ")
+      : "";
+    return '<img src="' + escapar(optimizable ? urlOptimizada(src, opciones.prioritaria ? 828 : 640) : src) + '"' +
+      (srcset ? ' srcset="' + escapar(srcset) + '" sizes="' + escapar(sizes) + '"' : "") +
       ' alt="' + escapar(opciones.alt || "") + '"' +
       ' width="' + Number(opciones.ancho || 1408) + '"' +
       ' height="' + Number(opciones.alto || 1056) + '"' +
@@ -565,6 +590,10 @@
     var el = evento.target;
     if (!el || el.tagName !== "IMG") return;
     var fallback = el.getAttribute("data-fallback");
+    /* Sin quitar srcset, el navegador seguiría eligiendo la variante
+       que falló en vez del fallback. */
+    el.removeAttribute("srcset");
+    el.removeAttribute("sizes");
     if (fallback && el.src.indexOf(fallback) === -1 && fallback !== PLACEHOLDER) {
       el.src = fallback;
       el.setAttribute("data-fallback", PLACEHOLDER);
