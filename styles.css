@@ -1184,7 +1184,16 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 }
 .boton-favorito:active, .boton-compartir:active { transform: scale(.9); }
 .boton-favorito.activo { background: var(--accent); color: var(--on-accent); }
-.insignias .insignia-escuchado { background: var(--sage); color: var(--bg); }
+/* Cinta «Escuchado» sobre la portada: abajo al centro, entre la
+   duración (abajo izquierda) y el play (abajo derecha), sin tapar
+   insignias ni corazón/compartir de arriba. */
+.tarjeta-media img.cinta-escuchado {
+  position: absolute; left: 50%; bottom: .45rem;
+  width: 46%; height: auto; aspect-ratio: auto;
+  transform: translateX(-50%) rotate(-3deg);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(62,47,37,.35));
+}
 
 /* Acciones del artículo y transcripción */
 .articulo-acciones {

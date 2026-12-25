@@ -814,13 +814,13 @@
           '<span class="insignias">' +
             (ep.audio ? '<span class="insignia insignia-audio">' + icono("audifonos", "icono-pequeno") + "Con audio</span>" : "") +
             (SLUGS_NUEVOS[ep.slug] ? '<span class="insignia insignia-nuevo">Nuevo</span>' : "") +
-            (ESCUCHADOS[ep.slug] ? '<span class="insignia insignia-escuchado">' + icono("check", "icono-pequeno") + "Escuchado</span>" : "") +
           "</span>" +
           '<span class="tarjeta-acciones">' +
             '<button class="boton-favorito' + (esFavorito(ep.slug) ? " activo" : "") + '" type="button" data-favorito="' + escapar(ep.slug) + '" data-icono-clase="icono-pequeno" aria-pressed="' + esFavorito(ep.slug) + '" aria-label="' + (esFavorito(ep.slug) ? "Quitar de favoritos: " : "Agregar a favoritos: ") + escapar(ep.titulo) + '">' + icono(esFavorito(ep.slug) ? "corazon-lleno" : "corazon", "icono-pequeno") + "</button>" +
             '<button class="boton-compartir" type="button" data-compartir="' + escapar(ep.slug) + '" aria-label="Compartir: ' + escapar(ep.titulo) + '">' + icono("compartir", "icono-pequeno") + "</button>" +
           "</span>" +
           (sonando ? '<span class="ecualizador" aria-hidden="true"><span class="eq-bar"></span><span class="eq-bar" style="animation-delay:150ms"></span><span class="eq-bar" style="animation-delay:300ms"></span></span>' : "") +
+          (ESCUCHADOS[ep.slug] ? '<img class="cinta-escuchado" src="img/escuchado.svg" alt="Episodio escuchado" width="480" height="148" loading="lazy" decoding="async">' : "") +
           (ep.duracion ? '<span class="insignia insignia-duracion">' + icono("reloj", "icono-pequeno") + escapar(ep.duracion) + "</span>" : "") +
           (ep.audio ? '<button class="boton-play-tarjeta" type="button" data-play="' + escapar(ep.slug) + '" aria-pressed="' + sonando + '" aria-label="' + (sonando ? "Pausar " : "Escuchar ") + escapar(ep.titulo) + (sonando ? "" : " sin salir de aquí") + '">' + icono(sonando ? "pausa" : "play") + "</button>" : "") +
         "</div>" +
@@ -1791,6 +1791,9 @@
     } else {
       var articulo = ruta.match(/^\/articulos\/([^/]+)\/?$/);
       var categoria = ruta.match(/^\/categorias\/([^/]+)\/?$/);
+      /* Navegar a Todos o a una categoría limpia el filtro de
+         favoritos; solo el chip «Favoritos» lo activa. */
+      if (ruta === "/" || ruta === "" || categoria) estado.soloFavoritos = false;
       if (ruta === "/" || ruta === "") renderInicio();
       else if (ruta === "/acerca-de/" || ruta === "/acerca-de") renderAcerca();
       else if (articulo) renderArticulo(decodeURIComponent(articulo[1]));
