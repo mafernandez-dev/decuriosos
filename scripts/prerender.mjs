@@ -82,9 +82,16 @@ function leerRespaldo() {
   }
 }
 const respaldo = leerRespaldo();
+const MINIATURAS_CATEGORIA = {
+  'misterios-domesticos': '/img/categoria-misterios-domesticos.svg',
+  'animales-con-problemas-humanos': '/img/categoria-animales.svg',
+  'que-pasaria-si': '/img/categoria-que-pasaria-si.svg'
+};
 const categorias = CATEGORIAS_BASE.map(base => {
   const local = respaldo && (respaldo.categorias || []).find(c => c.slug === base.slug);
-  return { ...base, ...(local || {}) };
+  const cat = { ...base, ...(local || {}) };
+  if (MINIATURAS_CATEGORIA[cat.slug]) { cat.imagen = MINIATURAS_CATEGORIA[cat.slug]; cat.ancho = 480; cat.alto = 480; }
+  return cat;
 });
 const categoriaPorSlug = slug => categorias.find(c => c.slug === slug);
 const categoriaPorNombre = nombre => categorias.find(c => c.nombre === nombre) || categorias[0];
@@ -295,6 +302,9 @@ function imagenDe(ep) {
 }
 /* Mismas variantes responsivas que script.js (optimizador de Vercel,
    ver vercel.json): srcset según el tamaño real en pantalla. */
+/* Portadas reemplazadas en las mismas URL (2026-12-24): versionar
+   fuerza descarga nueva donde la caché guarda las viejas. */
+const versionarPortada = src => /article-covers/.test(src || '') && !(src || '').includes('?') ? src + '?v=20261225' : src;
 const urlOptimizada = (src, ancho) =>
   '/_vercel/image?url=' + encodeURIComponent(src) + '&w=' + ancho + '&q=75';
 const esOptimizable = src => /^https?:\/\//.test(src || '') || /^\/?img\//.test(src || '');
@@ -304,6 +314,7 @@ const ANCHOS_TARJETA = [400, 640, 828];
 const SIZES_TARJETA = '(min-width: 1024px) 360px, (min-width: 640px) 46vw, 82vw';
 const imgTag = (img, prioritaria) => {
   if (!img.src) return '';
+  img = { ...img, src: versionarPortada(img.src) };
   const anchos = prioritaria ? ANCHOS_HERO : ANCHOS_TARJETA;
   const sizes = prioritaria ? SIZES_HERO : SIZES_TARJETA;
   const optimizable = esOptimizable(img.src);
