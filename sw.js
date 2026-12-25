@@ -4,7 +4,7 @@
    decide cómo aplicarla (script.js): recarga sola si no hay audio
    sonando, o aviso discreto si lo hay. Nunca fuerza recarga desde aquí.
    HTML network-first (siempre lo último, caché solo offline).
-   CSS/JS/imágenes stale-while-revalidate.
+   JS/CSS network-first, imágenes stale-while-revalidate.
    La caché es versionada: al activar se purgan las versiones viejas.
    VERSION la genera el prerender en cada build como hash del contenido
    cacheado (scripts/prerender.mjs); el valor de aquí es solo para local. */
@@ -108,6 +108,25 @@ self.addEventListener('fetch', function (e) {
         return caches.match(req).then(function (hit) { return hit || red; });
       }).catch(function () {
         return caches.match(req).then(function (hit) { return hit || caches.match(OFFLINE_FALLBACK); });
+      })
+    );
+    return;
+  }
+
+  /* JS/CSS: network-first. Cloudflare sirve .js/.css con
+     max-age=14400 (Browser Cache TTL) pese a las cabeceras de Vercel,
+     así que stale-while-revalidate podía entregar el archivo anterior
+     en la primera carga tras un despliegue. Con network-first y
+     cache:'no-cache' siempre llega lo último; la caché es respaldo
+     offline. */
+  if (req.destination === 'script' || req.destination === 'style' ||
+      /\.(js|css)$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req, { cache: 'no-cache' }).then(function (res) {
+        guardarEnCache(req, res);
+        return res;
+      }).catch(function () {
+        return caches.match(req);
       })
     );
     return;
