@@ -2120,17 +2120,19 @@
       if (!habiaControlador || actualizacionAplicada) return;
       actualizacionAplicada = true;
       if (audioSonando()) { mostrarAvisoVersionNueva(); return; }
-      /* Guarda anti-loop: como máximo una recarga automática por minuto. */
+      /* Guarda anti-loop: como máximo una recarga automática cada 8 s.
+         Antes era 1 minuto y con despliegues seguidos la recarga se
+         suprimía en silencio, dejando la versión anterior en pantalla. */
       try {
         var ultima = Number(sessionStorage.getItem("dc-recarga-version") || 0);
-        if (Date.now() - ultima < 60000) return;
+        if (Date.now() - ultima < 8000) { mostrarAvisoVersionNueva(); return; }
         sessionStorage.setItem("dc-recarga-version", String(Date.now()));
       } catch (e) { /* sessionStorage no disponible: se recarga igual */ }
       window.location.reload();
     });
 
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function (registro) {
+      navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).then(function (registro) {
         /* Revisar si hay versión nueva al volver a la pestaña y cada
            hora en sesiones largas, sin esperar a la próxima visita. */
         function revisarActualizacion() { registro.update().catch(function () {}); }
