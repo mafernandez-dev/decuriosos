@@ -23,7 +23,8 @@
   var MINIATURAS_CATEGORIA = {
     "misterios-domesticos": "/img/categoria-misterios-domesticos.svg",
     "animales-con-problemas-humanos": "/img/categoria-animales.svg",
-    "que-pasaria-si": "/img/categoria-que-pasaria-si.svg"
+    "que-pasaria-si": "/img/categoria-que-pasaria-si.svg",
+    "ciencia-sin-bata": "/img/categoria-ciencia-sin-bata.svg"
   };
   var MINIATURA_TODOS = "/img/categoria-todos.svg";
   CATEGORIAS.forEach(function (c) {
