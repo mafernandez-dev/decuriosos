@@ -19,6 +19,16 @@
   var DATA = window.PODCAST_DATA || {};
   var CONFIG = DATA.config || {};
   var CATEGORIAS = Array.isArray(DATA.categorias) ? DATA.categorias : [];
+  /* Miniaturas de categoría (ilustraciones de Miguel, 2026-12-25) */
+  var MINIATURAS_CATEGORIA = {
+    "misterios-domesticos": "/img/categoria-misterios-domesticos.svg",
+    "animales-con-problemas-humanos": "/img/categoria-animales.svg",
+    "que-pasaria-si": "/img/categoria-que-pasaria-si.svg"
+  };
+  var MINIATURA_TODOS = "/img/categoria-todos.svg";
+  CATEGORIAS.forEach(function (c) {
+    if (MINIATURAS_CATEGORIA[c.slug]) { c.imagen = MINIATURAS_CATEGORIA[c.slug]; c.ancho = 480; c.alto = 480; }
+  });
   /* Rotación por fecha: el episodio más nuevo va primero y los viejos
      descienden solos al carrusel de "Más episodios". Desempate por id descendente y slug, para que
      el orden sea el mismo en la SPA y en el prerender. */
@@ -679,6 +689,11 @@
      de descargar siempre el original de 1200px. El original queda
      como data-fallback y para og:image/JSON-LD. Los anchos deben
      estar en "images.sizes" de vercel.json. */
+  /* Las portadas se reemplazaron en las mismas URL el 2026-12-24;
+     versionarlas fuerza descarga nueva donde la caché guarda las viejas. */
+  function versionarPortada(src) {
+    return /article-covers/.test(src || "") && (src || "").indexOf("?") === -1 ? src + "?v=20261225" : src;
+  }
   function urlOptimizada(src, ancho) {
     return "/_vercel/image?url=" + encodeURIComponent(src) + "&w=" + ancho + "&q=75";
   }
@@ -691,7 +706,7 @@
   var SIZES_TARJETA = "(min-width: 1024px) 360px, (min-width: 640px) 46vw, 82vw";
 
   function imgHtml(opciones) {
-    var src = opciones.src || "";
+    var src = versionarPortada(opciones.src || "");
     var anchos = opciones.anchos || (opciones.prioritaria ? ANCHOS_HERO : ANCHOS_TARJETA);
     var sizes = opciones.sizes || (opciones.prioritaria ? SIZES_HERO : SIZES_TARJETA);
     var optimizable = esOptimizable(src);
@@ -1699,7 +1714,7 @@
     var cuenta = conteos();
     var filas = '<li><a class="fila-categoria" href="' + hrefRuta("/") + '" data-route="/"' +
       (estado.tipo === "inicio" ? ' aria-current="page"' : "") + ">" +
-      imgHtml({ src: CONFIG.imagenPrincipal, alt: "", ancho: CONFIG.anchoImagenPrincipal, alto: CONFIG.altoImagenPrincipal }) +
+      imgHtml({ src: MINIATURA_TODOS, alt: "", ancho: 480, alto: 480 }) +
       '<span class="fila-texto"><strong>Todos los episodios</strong><span>La temporada completa, sin filtro</span><small>' +
       EPISODIOS.length + (EPISODIOS.length === 1 ? " episodio" : " episodios") + "</small></span>" +
       (estado.tipo === "inicio" ? '<span class="marca-activa">' + icono("check") + "</span>" : "") + "</a></li>" +
