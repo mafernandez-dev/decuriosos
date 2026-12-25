@@ -259,6 +259,8 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   background: var(--surface-2);
 }
 @media (min-width: 768px) { .hero-img { aspect-ratio: 5 / 4; } }
+/* Portada de categoría: ilustración completa 16:9, sin zoom ni recorte */
+.categoria-hero .categoria-portada { aspect-ratio: 16 / 9; object-fit: contain; }
 .datos-temporada {
   display: flex; flex-wrap: wrap; gap: .5rem;
   margin: 1rem 0 0; padding: 0; list-style: none;

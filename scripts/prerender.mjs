@@ -89,10 +89,17 @@ const MINIATURAS_CATEGORIA = {
   'que-pasaria-si': '/img/categoria-que-pasaria-si.svg',
   'ciencia-sin-bata': '/img/categoria-ciencia-sin-bata.svg'
 };
+const PORTADAS_CATEGORIA = {
+  'misterios-domesticos': '/img/portada-categoria-misterios-domesticos.svg',
+  'animales-con-problemas-humanos': '/img/portada-categoria-animales.svg',
+  'que-pasaria-si': '/img/portada-categoria-que-pasaria-si.svg',
+  'ciencia-sin-bata': '/img/portada-categoria-ciencia-sin-bata.svg'
+};
 const categorias = CATEGORIAS_BASE.map(base => {
   const local = respaldo && (respaldo.categorias || []).find(c => c.slug === base.slug);
   const cat = { ...base, ...(local || {}) };
   if (MINIATURAS_CATEGORIA[cat.slug]) { cat.imagen = MINIATURAS_CATEGORIA[cat.slug]; cat.ancho = 480; cat.alto = 480; }
+  if (PORTADAS_CATEGORIA[cat.slug]) cat.portada = PORTADAS_CATEGORIA[cat.slug];
   return cat;
 });
 const categoriaPorSlug = slug => categorias.find(c => c.slug === slug);
@@ -324,7 +331,7 @@ const imgTag = (img, prioritaria) => {
   const srcset = optimizable
     ? ' srcset="' + esc(anchos.map(w => urlOptimizada(img.src, w) + ' ' + w + 'w').join(', ')) + '" sizes="' + esc(sizes) + '"'
     : '';
-  return '<img src="' + esc(src) + '"' + srcset + ' alt="' + esc(img.alt) + '" width="' + Number(img.ancho) + '" height="' + Number(img.alto) + '" loading="' + (prioritaria ? 'eager' : 'lazy') + '"' + (prioritaria ? ' fetchpriority="high"' : '') + ' decoding="async">';
+  return '<img' + (img.clase ? ' class="' + esc(img.clase) + '"' : '') + ' src="' + esc(src) + '"' + srcset + ' alt="' + esc(img.alt) + '" width="' + Number(img.ancho) + '" height="' + Number(img.alto) + '" loading="' + (prioritaria ? 'eager' : 'lazy') + '"' + (prioritaria ? ' fetchpriority="high"' : '') + ' decoding="async">';
 };
 
 function tarjeta(ep) {
@@ -584,7 +591,7 @@ function paginaCategoria(cat) {
     { nombre: 'Inicio', href: '/' },
     { nombre: cat.nombre, href: '/categorias/' + cat.slug + '/' }
   ];
-  const img = { src: cat.imagen || '', alt: cat.alt || ('Ilustración de ' + cat.nombre), ancho: cat.ancho || 1408, alto: cat.alto || 1760 };
+  const img = { src: cat.portada || cat.imagen || '', alt: cat.alt || ('Ilustración de ' + cat.nombre), ancho: cat.portada ? 1080 : (cat.ancho || 1408), alto: cat.portada ? 608 : (cat.alto || 1760), clase: 'hero-img categoria-portada' };
   return cabeza({
     titulo: cat.nombre + ' | ' + MARCA,
     descripcion: cat.metaDescripcion || cat.descripcion,
