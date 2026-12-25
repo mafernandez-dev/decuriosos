@@ -54,6 +54,11 @@
     tipo: "inicio",
     categoriaSlug: "",
     busqueda: params.get("buscar") || "",
+    soloFavoritos: false,
+    cola: [],
+    tema: "auto",
+    dormirMin: 0,
+    dormirTimer: null,
     hojaAbierta: false,
     ultimoFoco: null,
     reproductor: {
@@ -80,12 +85,22 @@
     adelantar: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
     lavadora: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6h.01M11 6h5"/>',
     gato: '<path d="M5 10V4l4 3h6l4-3v6a7 7 0 1 1-14 0z"/><path d="M9 14h.01M15 14h.01M10 17c.6.5 1.4.5 2 0"/>',
-    luna: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'
+    luna: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+    corazon: '<path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z"/>',
+    dado: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/>',
+    compartir: '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.7-4M8.4 13.2l6.7 4"/>',
+    siguiente: '<path d="M6 5.5v13l8.5-6.5z"/><path d="M17.5 5.5v13"/>',
+    anterior: '<path d="M18 5.5v13L9.5 12z"/><path d="M6.5 5.5v13"/>',
+    sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
+    lista: '<path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/>'
   };
 
   function icono(nombre, clase) {
     if (nombre === "play") {
       return '<svg class="' + (clase || "icono") + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    }
+    if (nombre === "corazon-lleno") {
+      return '<svg class="' + (clase || "icono") + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z"/></svg>';
     }
     if (nombre === "pausa") {
       return '<svg class="' + (clase || "icono") + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -182,6 +197,78 @@
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* sin vibración */ }
   }
 
+  /* ---------- Preferencias locales (sin cuentas) ----------
+     Favoritos, escuchados y tema viven en localStorage del
+     navegador: nada sale del dispositivo. */
+  function leerLocal(clave, defecto) {
+    try {
+      var crudo = window.localStorage.getItem(clave);
+      return crudo == null ? defecto : JSON.parse(crudo);
+    } catch (e) { return defecto; }
+  }
+  function guardarLocal(clave, valor) {
+    try { window.localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) { /* modo privado */ }
+  }
+  var FAVORITOS = {};
+  (leerLocal("dc-favoritos", []) || []).forEach(function (slug) { FAVORITOS[slug] = true; });
+  var ESCUCHADOS = {};
+  (leerLocal("dc-escuchados", []) || []).forEach(function (slug) { ESCUCHADOS[slug] = true; });
+
+  function esFavorito(slug) { return !!FAVORITOS[slug]; }
+  function alternarFavorito(slug) {
+    var ep = episodioPorSlug(slug);
+    if (FAVORITOS[slug]) delete FAVORITOS[slug];
+    else FAVORITOS[slug] = true;
+    guardarLocal("dc-favoritos", Object.keys(FAVORITOS));
+    anunciar((FAVORITOS[slug] ? "Agregado a favoritos: " : "Quitado de favoritos: ") + (ep ? ep.titulo : slug));
+    document.querySelectorAll('[data-favorito="' + slug + '"]').forEach(function (boton) {
+      var activo = esFavorito(slug);
+      boton.setAttribute("aria-pressed", String(activo));
+      boton.classList.toggle("activo", activo);
+      boton.innerHTML = icono(activo ? "corazon-lleno" : "corazon", boton.dataset.iconoClase || "icono");
+      if (ep) boton.setAttribute("aria-label", (activo ? "Quitar de favoritos: " : "Agregar a favoritos: ") + ep.titulo);
+    });
+    /* Si el filtro de favoritos está activo, la lista se refresca sola. */
+    if (estado.soloFavoritos && document.getElementById("lista-episodios")) actualizarLista();
+  }
+  function marcarEscuchado(slug) {
+    if (!slug || ESCUCHADOS[slug]) return;
+    ESCUCHADOS[slug] = true;
+    guardarLocal("dc-escuchados", Object.keys(ESCUCHADOS));
+  }
+
+  /* Tema claro/oscuro/automático: data-theme en <html> manda sobre
+     prefers-color-scheme (ver styles.css). El arranque sin parpadeo
+     lo hace un script inline en index.html y en el prerender. */
+  function aplicarTema() {
+    var tema = leerLocal("dc-tema", "auto");
+    estado.tema = tema === "claro" || tema === "oscuro" ? tema : "auto";
+    if (estado.tema === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", estado.tema);
+    var oscuro = estado.tema === "oscuro" ||
+      (estado.tema === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+      meta.setAttribute("content", oscuro ? "#241a13" : "#fbf3e4");
+    });
+    document.querySelectorAll('[data-action="tema"]').forEach(function (boton) {
+      boton.innerHTML = icono(oscuro ? "sol" : "luna");
+      boton.setAttribute("aria-label", "Tema: " + estado.tema + ". Toca para cambiar entre automático, claro y oscuro");
+    });
+  }
+  function ciclarTema() {
+    var orden = ["auto", "claro", "oscuro"];
+    var siguiente = orden[(orden.indexOf(estado.tema) + 1) % orden.length];
+    guardarLocal("dc-tema", siguiente);
+    aplicarTema();
+    anunciar("Tema " + siguiente);
+  }
+  function botonTema() {
+    var oscuro = estado.tema === "oscuro" ||
+      (estado.tema === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    return '<button class="boton-icono" type="button" data-action="tema" aria-label="Tema: ' + estado.tema +
+      '. Toca para cambiar entre automático, claro y oscuro">' + icono(oscuro ? "sol" : "luna") + "</button>";
+  }
+
   /* ------------------------------ Rutas ------------------------------ */
   function rutaArticulo(slug) { return "/articulos/" + slug + "/"; }
   function rutaCategoria(slug) { return "/categorias/" + slug + "/"; }
@@ -205,6 +292,7 @@
     if (articulo) return rutaArticulo(decodeURIComponent(articulo[1]));
     var categoria = path.match(/\/categorias\/([^/]+)\/?$/);
     if (categoria) return rutaCategoria(decodeURIComponent(categoria[1]));
+    if (/\/acerca-de\/?$/.test(path)) return "/acerca-de/";
     if (path.endsWith("/") || /\/index\.html$/.test(path)) return "/";
     var segmento = path.split("/").filter(Boolean).pop() || "";
     if (episodioPorSlug(segmento)) return rutaArticulo(segmento);
@@ -215,6 +303,8 @@
     var path = window.location.pathname;
     var marcador = path.match(/^(.*)\/(articulos|categorias)\/[^/]+\/?$/);
     if (marcador) return marcador[1] + "/";
+    var acerca = path.match(/^(.*)\/acerca-de\/?$/);
+    if (acerca) return acerca[1] + "/";
     if (path.endsWith("/")) return path;
     return path.replace(/[^/]*$/, "");
   }
@@ -399,6 +489,36 @@
         "@type": "AudioObject",
         name: ep.titulo,
         contentUrl: urlImagen(ep.audio),
+        encodingFormat: "audio/mpeg",
+        duration: duracionISO(ep.duracion),
+        inLanguage: CONFIG.idioma || "es-MX"
+      };
+    }
+    return datos;
+  }
+
+  /* Episodio como audio para buscadores: PodcastEpisode con su
+     AudioObject (contentUrl, formato y duración ISO 8601). */
+  function jsonLdEpisodio(ep) {
+    var img = imagenEpisodio(ep);
+    var datos = {
+      "@context": "https://schema.org",
+      "@type": "PodcastEpisode",
+      name: ep.titulo,
+      description: recortar(ep.metaDescripcion || ep.descripcion, 155),
+      url: urlAbsoluta(rutaArticulo(ep.slug)),
+      image: urlImagen(img.src),
+      datePublished: ep.fechaPublicacion || undefined,
+      inLanguage: CONFIG.idioma || "es-MX",
+      partOfSeries: { "@type": "PodcastSeries", name: CONFIG.nombre, url: urlAbsoluta("/") },
+      author: organizacion()
+    };
+    if (ep.audio) {
+      datos.associatedMedia = {
+        "@type": "AudioObject",
+        name: ep.titulo,
+        contentUrl: urlImagen(ep.audio),
+        encodingFormat: "audio/mpeg",
         duration: duracionISO(ep.duracion),
         inLanguage: CONFIG.idioma || "es-MX"
       };
@@ -542,7 +662,9 @@
       html: html.join("\n"),
       encabezados: encabezados,
       preguntas: preguntas.filter(function (p) { return p.pregunta && p.respuesta; }),
-      textoPlano: textoSinMarkdown(contenido)
+      textoPlano: String(contenido || "").split(/\n\s*\n/).map(function (bloque) {
+        return textoSinMarkdown(bloque);
+      }).filter(Boolean).join("\n\n")
     };
   }
 
@@ -615,8 +737,10 @@
         '<a class="nav-boton" href="' + hrefRuta("/") + '" data-route="/"' + (activa === "inicio" ? ' aria-current="page"' : "") + ">" + icono("inicio") + "Inicio</a>" +
         '<button class="nav-boton" type="button" data-action="categorias" aria-haspopup="dialog" aria-expanded="' + estado.hojaAbierta + '"' + (activa === "categorias" ? ' aria-pressed="true"' : "") + ">" + icono("categorias") + "Categorías</button>" +
         '<button class="nav-boton" type="button" data-action="buscar" aria-pressed="' + (activa === "buscar") + '">' + icono("buscar") + "Buscar</button>" +
+        botonTema() +
       "</nav>" +
       '<div class="acciones-telefono">' +
+        botonTema() +
         '<button class="boton-icono" type="button" data-action="buscar" aria-label="Buscar episodios">' + icono("buscar") + "</button>" +
       "</div>" +
     "</div></header>";
@@ -641,6 +765,8 @@
       '<span class="pie-lema">Donde la curiosidad no tiene límites.</span>' +
       '<span class="pie-sep" aria-hidden="true">·</span>' +
       '<nav class="pie-enlaces" aria-label="Pie de página">' +
+        '<a href="' + hrefRuta("/acerca-de/") + '" data-route="/acerca-de/">Acerca de</a>' +
+        '<span class="pie-sep" aria-hidden="true">·</span>' +
         '<a href="/legal">Legal y privacidad</a>' +
         '<span class="pie-sep" aria-hidden="true">·</span>' +
         '<button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button>' +
@@ -652,12 +778,15 @@
 
   function herramientas(categoriaActiva) {
     var chips = '<li><a class="chip" href="' + hrefRuta("/") + '" data-route="/"' +
-      (!categoriaActiva ? ' aria-current="page"' : "") + ">" + icono("categorias", "icono-pequeno") + "Todos</a></li>" +
+      (!categoriaActiva && !estado.soloFavoritos ? ' aria-current="page"' : "") + ">" + icono("categorias", "icono-pequeno") + "Todos</a></li>" +
       CATEGORIAS.map(function (c) {
         return '<li><a class="chip" href="' + hrefRuta(rutaCategoria(c.slug)) + '" data-route="' + rutaCategoria(c.slug) + '"' +
-          (categoriaActiva === c.slug ? ' aria-current="page"' : "") + ">" +
+          (categoriaActiva === c.slug && !estado.soloFavoritos ? ' aria-current="page"' : "") + ">" +
           icono(iconoCategoria(c.nombre), "icono-pequeno") + escapar(c.nombre) + "</a></li>";
-      }).join("");
+      }).join("") +
+      '<li><button class="chip" type="button" data-action="favoritos" aria-pressed="' + estado.soloFavoritos + '"' +
+        (estado.soloFavoritos ? ' aria-current="page"' : "") + ">" +
+        icono(estado.soloFavoritos ? "corazon-lleno" : "corazon", "icono-pequeno") + "Favoritos</button></li>";
     return '<div class="herramientas">' +
       '<label class="buscador">' + icono("buscar") +
         '<span class="sr-only">Buscar episodios</span>' +
@@ -665,6 +794,10 @@
         (estado.busqueda ? '<button class="limpiar-busqueda" type="button" data-action="limpiar-busqueda" aria-label="Limpiar búsqueda">' + icono("x") + "</button>" : "") +
       "</label>" +
       '<nav aria-label="Categorías del podcast"><ul class="chips">' + chips + "</ul></nav>" +
+      '<div class="acciones-lista">' +
+        '<button class="boton-accion" type="button" data-action="escuchar-todo">' + icono("lista", "icono-pequeno") + "Escuchar todo</button>" +
+        '<button class="boton-accion" type="button" data-action="sorprendeme">' + icono("dado", "icono-pequeno") + "Sorpréndeme</button>" +
+      "</div>" +
     "</div>";
   }
 
@@ -681,6 +814,11 @@
           '<span class="insignias">' +
             (ep.audio ? '<span class="insignia insignia-audio">' + icono("audifonos", "icono-pequeno") + "Con audio</span>" : "") +
             (SLUGS_NUEVOS[ep.slug] ? '<span class="insignia insignia-nuevo">Nuevo</span>' : "") +
+            (ESCUCHADOS[ep.slug] ? '<span class="insignia insignia-escuchado">' + icono("check", "icono-pequeno") + "Escuchado</span>" : "") +
+          "</span>" +
+          '<span class="tarjeta-acciones">' +
+            '<button class="boton-favorito' + (esFavorito(ep.slug) ? " activo" : "") + '" type="button" data-favorito="' + escapar(ep.slug) + '" data-icono-clase="icono-pequeno" aria-pressed="' + esFavorito(ep.slug) + '" aria-label="' + (esFavorito(ep.slug) ? "Quitar de favoritos: " : "Agregar a favoritos: ") + escapar(ep.titulo) + '">' + icono(esFavorito(ep.slug) ? "corazon-lleno" : "corazon", "icono-pequeno") + "</button>" +
+            '<button class="boton-compartir" type="button" data-compartir="' + escapar(ep.slug) + '" aria-label="Compartir: ' + escapar(ep.titulo) + '">' + icono("compartir", "icono-pequeno") + "</button>" +
           "</span>" +
           (sonando ? '<span class="ecualizador" aria-hidden="true"><span class="eq-bar"></span><span class="eq-bar" style="animation-delay:150ms"></span><span class="eq-bar" style="animation-delay:300ms"></span></span>' : "") +
           (ep.duracion ? '<span class="insignia insignia-duracion">' + icono("reloj", "icono-pequeno") + escapar(ep.duracion) + "</span>" : "") +
@@ -695,11 +833,25 @@
   }
 
   function filtrar(episodios) {
+    var lista = estado.soloFavoritos
+      ? episodios.filter(function (ep) { return esFavorito(ep.slug); })
+      : episodios;
     var q = estado.busqueda.trim().toLowerCase();
-    if (!q) return episodios;
-    return episodios.filter(function (ep) {
+    if (!q) return lista;
+    return lista.filter(function (ep) {
       return [ep.titulo, ep.descripcion, ep.palabraClave, ep.categoria].join(" ").toLowerCase().indexOf(q) !== -1;
     });
+  }
+
+  /* Episodios visibles en la pantalla actual, en el orden mostrado:
+     es la cola de «Escuchar todo». */
+  function episodiosVisibles() {
+    var base = EPISODIOS;
+    if (estado.tipo === "categoria") {
+      var categoria = categoriaPorSlug(estado.categoriaSlug);
+      if (categoria) base = EPISODIOS.filter(function (ep) { return ep.categoria === categoria.nombre; });
+    }
+    return filtrar(base);
   }
 
 
@@ -773,7 +925,9 @@
   function listaEpisodios(episodios, titulo, tagline) {
     if (!episodios.length) {
       return '<div class="estado-vacio"><h2>Nada por aquí… ni un calcetín</h2>' +
-        "<p>Ningún episodio coincide con esa búsqueda en esta categoría.</p>" +
+        "<p>" + (estado.soloFavoritos && !estado.busqueda
+          ? "Todavía no tienes favoritos. Toca el corazón de un episodio para guardarlo aquí."
+          : "Ningún episodio coincide con esa búsqueda en esta categoría.") + "</p>" +
         '<button class="boton-principal" type="button" data-action="ver-todos">Ver todos los episodios</button></div>';
     }
     /* Móvil/tablet: carrusel completo. Escritorio: 6 en cuadrícula y el
@@ -868,7 +1022,7 @@
           heroDestacado() +
         "</section>" +
         herramientas("") +
-        '<div id="lista-episodios">' + listaEpisodios(visibles, "Episodios", "") + "</div>" +
+        '<div id="lista-episodios">' + listaEpisodios(visibles, estado.soloFavoritos ? "Tus favoritos" : "Episodios", "") + "</div>" +
         pie() +
       "</main>" +
       '<div class="pila-inferior">' + navInferior("inicio") + "</div>";
@@ -929,7 +1083,7 @@
           }) +
         "</section>" +
         herramientas(slug) +
-        '<div id="lista-episodios">' + listaEpisodios(visibles, categoria.nombre, categoria.descripcion) + "</div>" +
+        '<div id="lista-episodios">' + listaEpisodios(visibles, estado.soloFavoritos ? "Tus favoritos" : categoria.nombre, categoria.descripcion) + "</div>" +
         pie() +
       "</main>" +
       '<div class="pila-inferior">' + navInferior("categorias") + "</div>";
@@ -964,6 +1118,7 @@
         '<button class="boton-play-grande" type="button" data-play="' + escapar(ep.slug) + '" aria-pressed="' + sonando + '" aria-label="' + (sonando ? "Pausar " : "Reproducir ") + escapar(ep.titulo) + '">' + icono(sonando ? "pausa" : "play") + "</button>" +
         '<button class="boton-salto" type="button" data-action="adelantar" aria-label="Adelantar 15 segundos">' + icono("adelantar") + "<small>15</small></button>" +
         '<button class="boton-velocidad" type="button" data-action="velocidad" aria-label="Velocidad de reproducción: ' + estado.reproductor.velocidad + ' por. Toca para cambiarla">' + estado.reproductor.velocidad + "×</button>" +
+        '<button class="boton-dormir' + (estado.dormirMin ? " activo" : "") + '" type="button" data-action="dormir" aria-pressed="' + (estado.dormirMin > 0) + '" aria-label="Temporizador para dormir: ' + (estado.dormirMin ? estado.dormirMin + " minutos" : "apagado") + '. Toca para cambiarlo entre apagado, 15, 30 y 45 minutos">' + icono("luna", "icono-pequeno") + (estado.dormirMin ? estado.dormirMin + " min" : "Dormir") + "</button>" +
       "</div></section>";
   }
 
@@ -988,6 +1143,7 @@
 
     var jsonLd = [
       jsonLdBlogPosting(ep, parseado.textoPlano),
+      jsonLdEpisodio(ep),
       jsonLdMigas([
         { nombre: "Inicio", ruta: "/" },
         { nombre: ep.categoria, ruta: rutaCategoria(categoria.slug) },
@@ -1043,8 +1199,21 @@
           '<section class="tldr" aria-labelledby="tldr-titulo"><h2 id="tldr-titulo">Resumen rápido</h2><p>' + escapar(ep.tldr || ep.descripcion) + "</p></section>" +
           imgHtml({ src: img.src, alt: img.alt, ancho: img.ancho, alto: img.alto, prioritaria: true, clase: "img-principal" }) +
           reproductorHtml(ep) +
+          '<div class="articulo-acciones">' +
+            '<button class="boton-accion boton-favorito-articulo' + (esFavorito(ep.slug) ? " activo" : "") + '" type="button" data-favorito="' + escapar(ep.slug) + '" aria-pressed="' + esFavorito(ep.slug) + '" aria-label="' + (esFavorito(ep.slug) ? "Quitar de favoritos: " : "Agregar a favoritos: ") + escapar(ep.titulo) + '">' + icono(esFavorito(ep.slug) ? "corazon-lleno" : "corazon", "icono-pequeno") + (esFavorito(ep.slug) ? "En favoritos" : "Favorito") + "</button>" +
+            '<button class="boton-accion" type="button" data-compartir="' + escapar(ep.slug) + '" aria-label="Compartir: ' + escapar(ep.titulo) + '">' + icono("compartir", "icono-pequeno") + "Compartir</button>" +
+          "</div>" +
           (indiceHtml ? '<section class="bloque-episodio" aria-label="Contenido del episodio">' + indiceHtml + "</section>" : "") +
           '<div class="cuerpo-articulo">' + parseado.html + "</div>" +
+          (parseado.textoPlano
+            ? '<details class="transcripcion"><summary>Leer la transcripción</summary><div class="transcripcion-cuerpo">' +
+              parseado.textoPlano.split(/\n\s*\n/).filter(function (parrafo, i) {
+                return i > 0 || parrafo.trim() !== (parseado.h1 || ep.titulo).trim();
+              }).map(function (parrafo) {
+                return "<p>" + escapar(parrafo.trim()) + "</p>";
+              }).join("") +
+              "</div></details>"
+            : "") +
           (ep.veredicto ? '<section class="veredicto" aria-labelledby="veredicto-titulo"><h2 id="veredicto-titulo">Veredicto absurdo</h2><blockquote><p>' + escapar(ep.veredicto) + "</p></blockquote></section>" : "") +
           fuentesHtml +
         "</article>" +
@@ -1060,6 +1229,68 @@
         pie() +
       "</main></div>";
     document.body.classList.add("sin-nav-inferior");
+  }
+
+  /* ------------------------------ Acerca de ------------------------------ */
+  function renderAcerca() {
+    estado.tipo = "acerca";
+    estado.categoriaSlug = "";
+    var destacado = CONFIG.episodioDestacado ? episodioPorSlug(CONFIG.episodioDestacado) : null;
+    actualizarHead({
+      titulo: "Acerca de DeCuriosos | Humor absurdo y curiosidad",
+      descripcion: "DeCuriosos es una página web con episodios cortitos de humor absurdo para leer y escuchar: misterios domésticos, animales con problemas humanos y ¿qué pasaría si?",
+      ruta: "/acerca-de/",
+      imagen: CONFIG.imagenPrincipal,
+      altImagen: CONFIG.altImagenPrincipal,
+      tipoOg: "website",
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          name: "Acerca de DeCuriosos",
+          url: urlAbsoluta("/acerca-de/"),
+          inLanguage: CONFIG.idioma || "es-MX",
+          author: organizacion(),
+          publisher: { "@type": "Organization", name: "DeCuriosos", url: urlAbsoluta("/") }
+        },
+        jsonLdMigas([
+          { nombre: "Inicio", ruta: "/" },
+          { nombre: "Acerca de", ruta: "/acerca-de/" }
+        ])
+      ]
+    });
+
+    app.innerHTML =
+      barraSuperior("acerca") +
+      '<main id="contenido" class="pagina contenedor articulo-ancho" tabindex="-1">' +
+        '<ol class="migas" aria-label="Ruta de navegación"><li><a href="' + hrefRuta("/") + '" data-route="/">Inicio</a></li><li aria-hidden="true">›</li><li aria-current="page">Acerca de</li></ol>' +
+        '<p class="etiqueta">' + icono("cafe", "icono-pequeno") + "Humor absurdo, sin prisa</p>" +
+        '<h1 class="titulo-pagina" tabindex="-1" data-foco>Acerca de DeCuriosos</h1>' +
+        '<div class="cuerpo-articulo acerca-cuerpo">' +
+          "<p><strong>DeCuriosos es una página web con audios</strong>: episodios cortitos de humor absurdo y curiosidad para leer y escuchar con un café en la mano. Calcetines que desaparecen en la lavadora, gatos que son jefes, palomas inspectoras de la ciudad y lunes opcionales: tomamos una idea cotidiana o imposible y la seguimos hasta que empieza a causar problemas.</p>" +
+          "<h2>Las categorías</h2>" +
+          "<ul>" + CATEGORIAS.map(function (c) {
+            return '<li><a href="' + hrefRuta(rutaCategoria(c.slug)) + '" data-route="' + rutaCategoria(c.slug) + '">' +
+              escapar(c.nombre) + "</a>: " + escapar(c.descripcion) + ".</li>";
+          }).join("") + "</ul>" +
+          "<h2>Cómo se hace cada episodio</h2>" +
+          "<p>Cada episodio nace de una pregunta ridícula llevada muy en serio. Primero se escribe el guion en español mexicano hablado, con frases cortas y remates de comedia; después se graba con una sola voz, enérgica y fácil de escuchar, con su saludo y despedida de la casa y unos segundos de silencio al final para que el siguiente episodio no entre de golpe. La portada se ilustra a la medida y el texto completo queda en la página para quien prefiera leerlo.</p>" +
+          "<h2>El destacado de la semana</h2>" +
+          "<p>En la portada siempre hay un episodio destacado: el de temporada, el más nuevo o el que más nos hizo reír. " +
+            (destacado
+              ? 'Esta semana es <a href="' + hrefRuta(rutaArticulo(destacado.slug)) + '" data-route="' + rutaArticulo(destacado.slug) + '">' + escapar(destacado.titulo) + "</a>."
+              : "Vuelve cada semana para descubrir el siguiente.") +
+          "</p>" +
+          "<p>Donde la curiosidad no tiene límites.</p>" +
+        "</div>" +
+        '<div class="acciones-lista acerca-acciones">' +
+          '<button class="boton-accion" type="button" data-action="escuchar-todo">' + icono("lista", "icono-pequeno") + "Escuchar todo</button>" +
+          '<button class="boton-accion" type="button" data-action="sorprendeme">' + icono("dado", "icono-pequeno") + "Sorpréndeme</button>" +
+        "</div>" +
+        pie() +
+      "</main>" +
+      '<div class="pila-inferior">' + navInferior("acerca") + "</div>";
+    document.body.classList.remove("sin-nav-inferior");
   }
 
   /* --------------------------- 404 y mantenimiento --------------------------- */
@@ -1160,6 +1391,135 @@
     actualizarReproductor();
   }
 
+  /* Cola de «Escuchar todo»: orden explícito elegido por la persona
+     (los episodios visibles). Sin cola, el avance sigue el orden
+     general de EPISODIOS, como antes. */
+  function reproducirCola(episodios) {
+    var conAudio = (episodios || []).filter(function (ep) { return ep.audio; });
+    if (!conAudio.length) {
+      anunciar("No hay episodios con audio en esta lista");
+      return;
+    }
+    estado.cola = conAudio.map(function (ep) { return ep.slug; });
+    anunciar("Escuchando " + conAudio.length + (conAudio.length === 1 ? " episodio" : " episodios") + " en orden. Primero: " + conAudio[0].titulo);
+    if (estado.reproductor.slug === conAudio[0].slug && !audio.paused) {
+      actualizarReproductor();
+      return;
+    }
+    if (estado.reproductor.slug === conAudio[0].slug) estado.reproductor.slug = "";
+    reproducir(conAudio[0].slug);
+  }
+  function vecinoEnCola(delta) {
+    var lista = estado.cola.length
+      ? estado.cola
+      : EPISODIOS.filter(function (ep) { return ep.audio; }).map(function (ep) { return ep.slug; });
+    var i = lista.indexOf(estado.reproductor.slug);
+    if (i < 0) return null;
+    return lista[i + delta] || null;
+  }
+  function saltarEpisodio(delta) {
+    var destino = vecinoEnCola(delta);
+    if (!destino) {
+      anunciar(delta > 0 ? "Ya es el último episodio de la lista" : "Ya es el primero de la lista");
+      return;
+    }
+    reproducir(destino);
+  }
+
+  /* Temporizador para dormir: pausa el audio al vencer. */
+  function fijarDormir(minutos) {
+    estado.dormirMin = minutos;
+    if (estado.dormirTimer) { clearTimeout(estado.dormirTimer); estado.dormirTimer = null; }
+    if (minutos > 0) {
+      estado.dormirTimer = setTimeout(function () {
+        estado.dormirMin = 0;
+        estado.dormirTimer = null;
+        audio.pause();
+        anunciar("Temporizador para dormir: audio en pausa. Buenas noches.");
+        actualizarReproductor();
+        var boton = document.querySelector('[data-action="dormir"]');
+        if (boton) {
+          boton.classList.remove("activo");
+          boton.setAttribute("aria-pressed", "false");
+          boton.innerHTML = icono("luna", "icono-pequeno") + "Dormir";
+        }
+      }, minutos * 60 * 1000);
+    }
+    anunciar(minutos ? "El audio se pausará en " + minutos + " minutos" : "Temporizador para dormir apagado");
+  }
+
+  /* Compartir con tarjeta: imagen 1200x630 generada en canvas
+     (portada + título + marca) vía navigator.share cuando el
+     navegador acepta archivos; si no, enlace o portapapeles. */
+  function tarjetaCompartir(ep) {
+    return new Promise(function (resolve) {
+      var img = imagenEpisodio(ep);
+      var lienzo = document.createElement("canvas");
+      lienzo.width = 1200; lienzo.height = 630;
+      var ctx = lienzo.getContext("2d");
+      var oscuro = document.documentElement.getAttribute("data-theme") === "oscuro" ||
+        (!document.documentElement.getAttribute("data-theme") &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      ctx.fillStyle = oscuro ? "#241a13" : "#fbf3e4";
+      ctx.fillRect(0, 0, 1200, 630);
+      function texto() {
+        ctx.fillStyle = oscuro ? "#eda276" : "#9c4a24";
+        ctx.font = "800 34px Nunito, system-ui, sans-serif";
+        ctx.fillText("DeCuriosos · " + ep.categoria, 660, 110, 480);
+        ctx.fillStyle = oscuro ? "#f6e9d7" : "#3e2f25";
+        ctx.font = "800 54px 'Baloo 2', Nunito, system-ui, sans-serif";
+        var palabras = String(ep.titulo || "").split(/\s+/);
+        var linea = "", y = 190;
+        palabras.forEach(function (palabra) {
+          var prueba = linea ? linea + " " + palabra : palabra;
+          if (ctx.measureText(prueba).width > 470 && linea) {
+            ctx.fillText(linea, 660, y); linea = palabra; y += 64;
+          } else linea = prueba;
+        });
+        if (linea && y < 540) ctx.fillText(linea, 660, y);
+        ctx.fillStyle = oscuro ? "#d8bfa5" : "#6f5847";
+        ctx.font = "700 30px Nunito, system-ui, sans-serif";
+        ctx.fillText("Donde la curiosidad no tiene límites", 660, 575, 480);
+        if (lienzo.toBlob) lienzo.toBlob(function (blob) { resolve(blob); }, "image/png");
+        else resolve(null);
+      }
+      var foto = new Image();
+      foto.crossOrigin = "anonymous";
+      foto.onload = function () {
+        try { ctx.drawImage(foto, 40, 65, 560, 500); } catch (e) { /* sin portada */ }
+        texto();
+      };
+      foto.onerror = texto;
+      foto.src = urlImagen(img.src);
+    });
+  }
+  function compartirEpisodio(slug) {
+    var ep = episodioPorSlug(slug);
+    if (!ep) return;
+    var url = urlAbsoluta(rutaArticulo(ep.slug));
+    var datos = { title: ep.titulo + " · DeCuriosos", text: ep.descripcion || ep.titulo, url: url };
+    function copiar() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          anunciar("Enlace copiado: " + ep.titulo);
+        }).catch(function () { anunciar("Enlace: " + url); });
+      } else anunciar("Enlace: " + url);
+    }
+    if (!navigator.share) { copiar(); return; }
+    tarjetaCompartir(ep).then(function (blob) {
+      if (blob && window.File && navigator.canShare) {
+        var archivo = new File([blob], ep.slug + ".png", { type: "image/png" });
+        if (navigator.canShare({ files: [archivo] })) {
+          return navigator.share({ title: datos.title, text: datos.text + " " + url, files: [archivo] });
+        }
+      }
+      return navigator.share(datos);
+    }).catch(function (error) {
+      if (error && error.name === "AbortError") return;
+      copiar();
+    });
+  }
+
   function actualizarMediaSession(ep) {
     if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
     var img = imagenEpisodio(ep);
@@ -1173,6 +1533,10 @@
     navigator.mediaSession.setActionHandler("pause", function () { audio.pause(); });
     navigator.mediaSession.setActionHandler("seekbackward", function () { saltar(-15); });
     navigator.mediaSession.setActionHandler("seekforward", function () { saltar(15); });
+    try {
+      navigator.mediaSession.setActionHandler("previoustrack", function () { saltarEpisodio(-1); });
+      navigator.mediaSession.setActionHandler("nexttrack", function () { saltarEpisodio(1); });
+    } catch (e) { /* navegador sin pistas */ }
   }
 
   function saltar(delta) {
@@ -1225,7 +1589,9 @@
                 formatoTiempo(estado.reproductor.tiempo) +
                 (estado.reproductor.duracion ? " / " + formatoTiempo(estado.reproductor.duracion) : "") +
               "</span></span></a>" +
+            '<button class="boton-icono mini-salto" type="button" data-action="episodio-anterior" aria-label="Episodio anterior">' + icono("anterior") + "</button>" +
             '<button class="boton-play-mini" type="button" data-play="' + escapar(ep.slug) + '" aria-pressed="' + estado.reproductor.sonando + '" aria-label="' + (estado.reproductor.sonando ? "Pausar " : "Reproducir ") + escapar(ep.titulo) + '">' + icono(estado.reproductor.sonando ? "pausa" : "play") + "</button>" +
+            '<button class="boton-icono mini-salto" type="button" data-action="episodio-siguiente" aria-label="Episodio siguiente">' + icono("siguiente") + "</button>" +
             '<button class="boton-icono" type="button" data-action="cerrar-reproductor" aria-label="Cerrar el reproductor">' + icono("x") + "</button>" +
           "</div></div>";
     }
@@ -1301,16 +1667,19 @@
   });
   audio.addEventListener("timeupdate", function () {
     estado.reproductor.tiempo = audio.currentTime || 0;
+    if (audio.duration && audio.currentTime / audio.duration >= 0.9) {
+      marcarEscuchado(estado.reproductor.slug);
+    }
     actualizarReproductor();
   });
   audio.addEventListener("ended", function () {
-    var conAudio = EPISODIOS.filter(function (ep) { return ep.audio; });
-    var i = conAudio.findIndex(function (ep) { return ep.slug === estado.reproductor.slug; });
-    var siguiente = i >= 0 ? conAudio[i + 1] : null;
-    if (siguiente) reproducir(siguiente.slug);
+    marcarEscuchado(estado.reproductor.slug);
+    var siguiente = vecinoEnCola(1);
+    if (siguiente) reproducir(siguiente);
     else {
       estado.reproductor.sonando = false;
       estado.reproductor.tiempo = 0;
+      anunciar("Fin de la lista de reproducción");
       actualizarReproductor();
     }
   });
@@ -1423,6 +1792,7 @@
       var articulo = ruta.match(/^\/articulos\/([^/]+)\/?$/);
       var categoria = ruta.match(/^\/categorias\/([^/]+)\/?$/);
       if (ruta === "/" || ruta === "") renderInicio();
+      else if (ruta === "/acerca-de/" || ruta === "/acerca-de") renderAcerca();
       else if (articulo) renderArticulo(decodeURIComponent(articulo[1]));
       else if (categoria) renderCategoria(decodeURIComponent(categoria[1]));
       else if (ruta.replace(/\//g, "") && episodioPorSlug(ruta.replace(/\//g, ""))) {
@@ -1463,9 +1833,11 @@
     if (estado.tipo === "categoria") {
       var categoria = categoriaPorSlug(estado.categoriaSlug);
       var episodios = EPISODIOS.filter(function (ep) { return ep.categoria === categoria.nombre; });
-      contenedor.innerHTML = listaEpisodios(filtrar(episodios), categoria.nombre, categoria.descripcion);
+      contenedor.innerHTML = listaEpisodios(filtrar(episodios),
+        estado.soloFavoritos ? "Tus favoritos" : categoria.nombre, categoria.descripcion);
     } else {
-      contenedor.innerHTML = listaEpisodios(filtrar(EPISODIOS), "Episodios", "");
+      contenedor.innerHTML = listaEpisodios(filtrar(EPISODIOS),
+        estado.soloFavoritos ? "Tus favoritos" : "Episodios", "");
     }
     activarCarruseles();
     observarRevelado();
@@ -1548,6 +1920,20 @@
       return;
     }
 
+    var favorito = evento.target.closest("[data-favorito]");
+    if (favorito) {
+      vibrar();
+      alternarFavorito(favorito.getAttribute("data-favorito"));
+      return;
+    }
+
+    var compartir = evento.target.closest("[data-compartir]");
+    if (compartir) {
+      vibrar();
+      compartirEpisodio(compartir.getAttribute("data-compartir"));
+      return;
+    }
+
     var flecha = evento.target.closest("[data-carrusel]");
     if (flecha) {
       var listaC = flecha.closest(".carrusel").querySelector(".parrilla");
@@ -1571,7 +1957,46 @@
         actualizarLista();
       } else if (nombre === "ver-todos") {
         estado.busqueda = "";
+        estado.soloFavoritos = false;
         navegar("/");
+      } else if (nombre === "favoritos") {
+        vibrar();
+        estado.soloFavoritos = !estado.soloFavoritos;
+        anunciar(estado.soloFavoritos ? "Mostrando tus favoritos" : "Mostrando todos los episodios");
+        accion.setAttribute("aria-pressed", String(estado.soloFavoritos));
+        if (estado.soloFavoritos) accion.setAttribute("aria-current", "page");
+        else accion.removeAttribute("aria-current");
+        accion.innerHTML = icono(estado.soloFavoritos ? "corazon-lleno" : "corazon", "icono-pequeno") + "Favoritos";
+        actualizarLista();
+      } else if (nombre === "escuchar-todo") {
+        vibrar();
+        reproducirCola(episodiosVisibles());
+      } else if (nombre === "sorprendeme") {
+        vibrar();
+        var candidatos = EPISODIOS.filter(function (ep) {
+          return estado.tipo !== "articulo" || rutaArticulo(ep.slug) !== estado.ruta;
+        });
+        var elegido = candidatos[Math.floor(Math.random() * candidatos.length)];
+        if (elegido) {
+          anunciar("Sorpresa: " + elegido.titulo);
+          navegar(rutaArticulo(elegido.slug));
+        }
+      } else if (nombre === "tema") {
+        vibrar();
+        ciclarTema();
+      } else if (nombre === "episodio-anterior") { vibrar(); saltarEpisodio(-1); }
+      else if (nombre === "episodio-siguiente") { vibrar(); saltarEpisodio(1); }
+      else if (nombre === "dormir") {
+        vibrar();
+        var opciones = [0, 15, 30, 45];
+        var siguienteMin = opciones[(opciones.indexOf(estado.dormirMin) + 1) % opciones.length];
+        fijarDormir(siguienteMin);
+        accion.classList.toggle("activo", siguienteMin > 0);
+        accion.setAttribute("aria-pressed", String(siguienteMin > 0));
+        accion.setAttribute("aria-label", "Temporizador para dormir: " +
+          (siguienteMin ? siguienteMin + " minutos" : "apagado") +
+          ". Toca para cambiarlo entre apagado, 15, 30 y 45 minutos");
+        accion.innerHTML = icono("luna", "icono-pequeno") + (siguienteMin ? siguienteMin + " min" : "Dormir");
       } else if (nombre === "retroceder") { vibrar(); saltar(-15); }
       else if (nombre === "adelantar") { vibrar(); saltar(15); }
       else if (nombre === "velocidad") {
@@ -1585,6 +2010,7 @@
         anunciar("Velocidad " + estado.reproductor.velocidad + " por");
       } else if (nombre === "cerrar-reproductor") {
         audio.pause();
+        estado.cola = [];
         estado.reproductor.slug = "";
         estado.reproductor.sonando = false;
         estado.reproductor.tiempo = 0;
@@ -1711,5 +2137,9 @@
     });
   }
 
+  aplicarTema();
+  try {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
+  } catch (e) { /* navegador sin listener de media */ }
   renderizar(false);
 })();
