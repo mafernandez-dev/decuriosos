@@ -226,11 +226,24 @@
   (leerLocal("dc-escuchados", []) || []).forEach(function (slug) { ESCUCHADOS[slug] = true; });
 
   function esFavorito(slug) { return !!FAVORITOS[slug]; }
+  /* Chispa celebrando: saltito breve, no bloquea nada. */
+  function celebrarChispa() {
+    try {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var img = document.createElement("img");
+      img.src = "/img/chispa/celebrando.svg";
+      img.alt = ""; img.setAttribute("aria-hidden", "true");
+      img.className = "chispa-celebra";
+      document.body.appendChild(img);
+      setTimeout(function () { img.remove(); }, 1700);
+    } catch (e) { /* sin celebración */ }
+  }
   function alternarFavorito(slug) {
     var ep = episodioPorSlug(slug);
     if (FAVORITOS[slug]) delete FAVORITOS[slug];
     else FAVORITOS[slug] = true;
     guardarLocal("dc-favoritos", Object.keys(FAVORITOS));
+    if (FAVORITOS[slug]) celebrarChispa();
     anunciar((FAVORITOS[slug] ? "Agregado a favoritos: " : "Quitado de favoritos: ") + (ep ? ep.titulo : slug));
     document.querySelectorAll('[data-favorito="' + slug + '"]').forEach(function (boton) {
       var activo = esFavorito(slug);
@@ -246,6 +259,7 @@
     if (!slug || ESCUCHADOS[slug]) return;
     ESCUCHADOS[slug] = true;
     guardarLocal("dc-escuchados", Object.keys(ESCUCHADOS));
+    celebrarChispa();
   }
 
   /* Tema claro/oscuro/automático: data-theme en <html> manda sobre
@@ -746,7 +760,7 @@
   function barraSuperior(activa) {
     return '<header class="barra-app"><div class="contenedor barra-app-interior">' +
       '<a class="marca" href="' + hrefRuta("/") + '" data-route="/" aria-label="Ir al inicio del podcast">' +
-        '<img class="marca-icono" src="' + urlOptimizada("/img/logos/logo-gato-jefe.png", 144) + '" alt="" width="72" height="72">' +
+        '<img class="marca-icono" src="' + "/img/logos/chispa.svg" + '" alt="" width="72" height="72">' +
         '<span class="marca-texto"><strong>DeCuriosos</strong><span>Donde la curiosidad no tiene límites</span></span>' +
       "</a>" +
       '<nav class="nav-tableta" aria-label="Navegación principal">' +
@@ -774,7 +788,7 @@
     var anio = new Date().getFullYear();
     return '<footer class="pie">' +
       '<a class="pie-marca" href="' + hrefRuta("/") + '" data-route="/" aria-label="DeCuriosos, ir al inicio">' +
-        '<img src="' + urlOptimizada("/img/logos/logo-gato-jefe.png", 144) + '" alt="" width="72" height="72">' +
+        '<img src="' + "/img/logos/chispa.svg" + '" alt="" width="72" height="72">' +
         "<strong>DeCuriosos</strong>" +
       "</a>" +
       '<span class="pie-sep" aria-hidden="true">·</span>' +
@@ -940,7 +954,7 @@
 
   function listaEpisodios(episodios, titulo, tagline) {
     if (!episodios.length) {
-      return '<div class="estado-vacio"><h2>Nada por aquí… ni un calcetín</h2>' +
+      return '<div class="estado-vacio"><img class="chispa-vacio ' + (estado.soloFavoritos && !estado.busqueda ? "chispa-flota" : "chispa-balanceo") + '" src="/img/chispa/' + (estado.soloFavoritos && !estado.busqueda ? "enamorada" : "duda") + '.svg" alt="" width="150" height="150" loading="lazy"><h2>Nada por aquí… ni un calcetín</h2>' +
         "<p>" + (estado.soloFavoritos && !estado.busqueda
           ? "Todavía no tienes favoritos. Toca el corazón de un episodio para guardarlo aquí."
           : "Ningún episodio coincide con esa búsqueda en esta categoría.") + "</p>" +
@@ -1134,7 +1148,7 @@
         '<button class="boton-play-grande" type="button" data-play="' + escapar(ep.slug) + '" aria-pressed="' + sonando + '" aria-label="' + (sonando ? "Pausar " : "Reproducir ") + escapar(ep.titulo) + '">' + icono(sonando ? "pausa" : "play") + "</button>" +
         '<button class="boton-salto" type="button" data-action="adelantar" aria-label="Adelantar 15 segundos">' + icono("adelantar") + "<small>15</small></button>" +
         '<button class="boton-velocidad" type="button" data-action="velocidad" aria-label="Velocidad de reproducción: ' + estado.reproductor.velocidad + ' por. Toca para cambiarla">' + estado.reproductor.velocidad + "×</button>" +
-        '<button class="boton-dormir' + (estado.dormirMin ? " activo" : "") + '" type="button" data-action="dormir" aria-pressed="' + (estado.dormirMin > 0) + '" aria-label="Temporizador para dormir: ' + (estado.dormirMin ? estado.dormirMin + " minutos" : "apagado") + '. Toca para cambiarlo entre apagado, 15, 30 y 45 minutos">' + icono("luna", "icono-pequeno") + (estado.dormirMin ? estado.dormirMin + " min" : "Dormir") + "</button>" +
+        '<button class="boton-dormir' + (estado.dormirMin ? " activo" : "") + '" type="button" data-action="dormir" aria-pressed="' + (estado.dormirMin > 0) + '" aria-label="Temporizador para dormir: ' + (estado.dormirMin ? estado.dormirMin + " minutos" : "apagado") + '. Toca para cambiarlo entre apagado, 15, 30 y 45 minutos">' + (estado.dormirMin ? '<img class="chispa-dormida" src="/img/chispa/dormida.svg" alt="" width="26" height="26" aria-hidden="true">' : icono("luna", "icono-pequeno")) + (estado.dormirMin ? estado.dormirMin + " min" : "Dormir") + "</button>" +
       "</div></section>";
   }
 
@@ -1282,7 +1296,9 @@
         '<ol class="migas" aria-label="Ruta de navegación"><li><a href="' + hrefRuta("/") + '" data-route="/">Inicio</a></li><li aria-hidden="true">›</li><li aria-current="page">Acerca de</li></ol>' +
         '<p class="etiqueta">' + icono("cafe", "icono-pequeno") + "Humor absurdo, sin prisa</p>" +
         '<h1 class="titulo-pagina" tabindex="-1" data-foco>Acerca de DeCuriosos</h1>' +
+        '<img class="chispa-balanceo chispa-acerca" src="/img/chispa/pensativa.svg" alt="Chispa, la mascota de DeCuriosos, con una gran pregunta" width="220" height="220">' +
         '<div class="cuerpo-articulo acerca-cuerpo">' +
+          "<p><strong>Chispa es nuestra mascota oficial</strong>: una bolita crema con guantes blancos que vive preguntándose cosas. Si ves un signo de interrogación amarillo flotando por la página, es ella.</p>" +
           "<p><strong>DeCuriosos es una página web con audios</strong>: episodios cortitos de humor absurdo y curiosidad para leer y escuchar con un café en la mano. Calcetines que desaparecen en la lavadora, gatos que son jefes, palomas inspectoras de la ciudad y lunes opcionales: tomamos una idea cotidiana o imposible y la seguimos hasta que empieza a causar problemas.</p>" +
           "<h2>Las categorías</h2>" +
           "<ul>" + CATEGORIAS.map(function (c) {
@@ -1340,6 +1356,7 @@
       barraSuperior("") +
       '<main id="contenido" class="pagina contenedor" tabindex="-1">' +
         '<section class="pagina-simple" aria-labelledby="titulo-404">' +
+          '<img class="chispa-balanceo chispa-pagina" src="/img/chispa/pensativa.svg" alt="Chispa pensando dónde quedó este episodio" width="180" height="180">' +
           '<p class="etiqueta">Error 404</p>' +
           '<h1 id="titulo-404" tabindex="-1" data-foco>Este episodio se escondió como calcetín</h1>' +
           "<p>No encontramos ese artículo. Puede que haya cambiado de dirección, que el enlace tenga un error o que el sindicato de calcetines lo haya adoptado.</p>" +
@@ -1366,7 +1383,7 @@
         '<section class="pagina-simple" aria-labelledby="titulo-mantenimiento">' +
           '<p class="etiqueta">' + icono("cafe", "icono-pequeno") + "Un momento</p>" +
           '<h1 id="titulo-mantenimiento" tabindex="-1" data-foco>Estamos en mantenimiento</h1>' +
-          "<p>Estamos ajustando la lavadora, negociando con el gato jefe y ordenando la silla de la ropa. Vuelve en un rato: el humor absurdo sigue aquí.</p>" +
+          "<p>Estamos ajustando la lavadora, negociando con Chispa y ordenando la silla de la ropa. Vuelve en un rato: el humor absurdo sigue aquí.</p>" +
         "</section>" +
       "</main>";
     document.body.classList.add("sin-nav-inferior");
@@ -1598,6 +1615,7 @@
         '<div class="mini-reproductor anim-pop-in" role="region" aria-label="Reproduciendo: ' + escapar(ep.titulo) + '">' +
           '<div class="mini-progreso" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
           '<div class="mini-interior">' +
+            '<img class="chispa-mini' + (estado.reproductor.sonando ? " chispa-rebota" : "") + '" src="/img/chispa/audifonos.svg" alt="" width="44" height="44" aria-hidden="true">' +
             '<a class="mini-abrir" href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '" aria-label="Abrir el episodio ' + escapar(ep.titulo) + '">' +
               imgHtml({ src: img.src, alt: "", ancho: img.ancho, alto: img.alto }) +
               '<span class="mini-texto"><strong>' + escapar(ep.titulo) + "</strong><span>" +
@@ -2221,7 +2239,7 @@
       aviso.className = "aviso-version anim-pop-in";
       aviso.setAttribute("role", "status");
       aviso.innerHTML =
-        '<img src="' + urlOptimizada("/img/logos/logo-gato-jefe.png", 256) + '" alt="" width="256" height="256" />' +
+        '<img src="' + "/img/logos/chispa.svg" + '" alt="" width="256" height="256" />' +
         "<div><strong>Hay una versión nueva</strong>" +
         "<span>Se aplica cuando quieras, sin cortar tu episodio.</span></div>" +
         '<button type="button" class="aviso-version-boton">Actualizar</button>' +

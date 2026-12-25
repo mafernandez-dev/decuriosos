@@ -10,7 +10,7 @@
    cacheado (scripts/prerender.mjs); el valor de aquí es solo para local. */
 var VERSION = 'decuriosos-v24';
 var OFFLINE_FALLBACK = '/';
-var PRECACHE = [OFFLINE_FALLBACK, '/styles.css', '/img/logos/logo-decuriosos.png'];
+var PRECACHE = [OFFLINE_FALLBACK, '/styles.css', '/img/logos/chispa.svg'];
 /* Host anterior a la migración al dominio canónico. Un SW registrado
    ahí intercepta la navegación y sirve el sitio bajo la URL vieja, y
    su revisión de actualización fallaría si /sw.js redirigiera a otro

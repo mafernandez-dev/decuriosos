@@ -1363,3 +1363,19 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
     0 4px 10px rgba(0, 0, 0, .35);
 }
 :root[data-theme="oscuro"] .tarjeta-media { border-color: #a06a3b; }
+
+/* Chispa, mascota oficial: poses animadas suaves */
+.chispa-flota{animation:chispa-flota 2.6s ease-in-out infinite}
+.chispa-balanceo{animation:chispa-balanceo 3.2s ease-in-out infinite;transform-origin:50% 85%}
+.chispa-rebota{animation:chispa-rebota .9s ease-in-out infinite}
+@keyframes chispa-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes chispa-balanceo{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes chispa-rebota{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.04)}}
+.chispa-vacio{width:150px;height:150px;object-fit:contain;margin:0 auto 1rem;display:block}
+.chispa-pagina{width:180px;height:180px;object-fit:contain;display:block;margin-bottom:1rem}
+.chispa-acerca{width:220px;height:220px;object-fit:contain;display:block;margin:0 auto 1.5rem}
+.chispa-mini{width:44px;height:44px;object-fit:contain;flex:none;align-self:center}
+.chispa-dormida{width:26px;height:26px;object-fit:contain;vertical-align:-7px}
+.chispa-celebra{position:fixed;right:1rem;bottom:5.5rem;width:96px;height:96px;object-fit:contain;z-index:60;pointer-events:none;animation:chispa-salto 1.6s ease-in-out}
+@keyframes chispa-salto{0%{transform:translateY(24px) scale(.8);opacity:0}25%{transform:translateY(-14px) scale(1.05);opacity:1}45%{transform:translateY(0)}65%{transform:translateY(-8px)}100%{transform:translateY(10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.chispa-flota,.chispa-balanceo,.chispa-rebota,.chispa-celebra{animation:none}}
