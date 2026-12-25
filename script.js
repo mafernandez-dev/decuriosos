@@ -1766,35 +1766,68 @@
   }
 
 
-  /* Tarjeta enfocada en pantallas táctiles: sin hover real, la
-     tarjeta más centrada en el rango visual recibe el mismo
-     efecto flotante que el hover de PC (clase .enfocada).
-     IntersectionObserver con banda central vertical mantiene las
-     candidatas; el scroll (página y carruseles) recalcula cuál
-     está más cerca del centro, con rAF para no generar jank. */
+  /* Tarjeta enfocada en pantallas táctiles: sin hover real, solo
+     la tarjeta MÁS visible recibe el efecto flotante (clase
+     .enfocada), y tras ~800 ms estable en esa posición, para que
+     se vea la transición. Al pasar a otra, la anterior vuelve a
+     su estado original de inmediato. Una sola .enfocada en todo
+     el documento. La fracción visible se calcula contra el
+     viewport y contra el contenedor con scroll horizontal
+     (carrusel), así la tarjeta que sobresale a la derecha no
+     hereda el efecto. */
   var observadorEnfoque = null;
   var candidatasEnfoque = new Set();
   var enfoqueProgramado = false;
+  var candidataEstable = null;
+  var temporizadorEnfoque = null;
   var tactilSinHover = window.matchMedia("(hover: none), (pointer: coarse)");
+
+  function fraccionVisible(tarjeta) {
+    var r = tarjeta.getBoundingClientRect();
+    if (!r.width || !r.height) return 0;
+    var izq = Math.max(r.left, 0), der = Math.min(r.right, window.innerWidth);
+    var arr = Math.max(r.top, 0), aba = Math.min(r.bottom, window.innerHeight);
+    var cont = tarjeta.closest(".parrilla");
+    if (cont) {
+      var c = cont.getBoundingClientRect();
+      izq = Math.max(izq, c.left); der = Math.min(der, c.right);
+      arr = Math.max(arr, c.top); aba = Math.min(aba, c.bottom);
+    }
+    var ancho = Math.max(0, der - izq), alto = Math.max(0, aba - arr);
+    return (ancho * alto) / (r.width * r.height);
+  }
+
+  function quitarEnfocada(excepto) {
+    document.querySelectorAll(".tarjeta.enfocada").forEach(function (t) {
+      if (t !== excepto) t.classList.remove("enfocada");
+    });
+  }
 
   function elegirTarjetaEnfocada() {
     enfoqueProgramado = false;
-    var cx = window.innerWidth / 2;
-    var cy = window.innerHeight / 2;
-    var mejor = null;
-    var mejorDistancia = Infinity;
+    var mejor = null, mejorFraccion = 0;
     candidatasEnfoque.forEach(function (tarjeta) {
       if (!tarjeta.isConnected) { candidatasEnfoque.delete(tarjeta); return; }
-      var r = tarjeta.getBoundingClientRect();
-      var dx = (r.left + r.width / 2 - cx) / window.innerWidth;
-      var dy = (r.top + r.height / 2 - cy) / window.innerHeight;
-      var distancia = dx * dx + dy * dy;
-      if (distancia < mejorDistancia) { mejorDistancia = distancia; mejor = tarjeta; }
+      var f = fraccionVisible(tarjeta);
+      if (f > mejorFraccion) { mejorFraccion = f; mejor = tarjeta; }
     });
-    document.querySelectorAll(".tarjeta.enfocada").forEach(function (t) {
-      if (t !== mejor) t.classList.remove("enfocada");
-    });
-    if (mejor) mejor.classList.add("enfocada");
+    if (mejorFraccion <= 0.6) mejor = null;
+    if (mejor === candidataEstable) return;
+    /* Cambió la candidata: la anterior vuelve a su estado
+       original ya, y la nueva espera estabilidad antes de
+       elevarse, para que la animación se vea. */
+    candidataEstable = mejor;
+    clearTimeout(temporizadorEnfoque);
+    quitarEnfocada(null);
+    if (mejor) {
+      temporizadorEnfoque = setTimeout(function () {
+        if (candidataEstable === mejor && mejor.isConnected &&
+            fraccionVisible(mejor) > 0.6) {
+          quitarEnfocada(mejor);
+          mejor.classList.add("enfocada");
+        }
+      }, 800);
+    }
   }
 
   function programarEnfoque() {
@@ -1806,9 +1839,9 @@
   function observarTarjetaEnfocada() {
     if (observadorEnfoque) { observadorEnfoque.disconnect(); observadorEnfoque = null; }
     candidatasEnfoque.clear();
-    document.querySelectorAll(".tarjeta.enfocada").forEach(function (t) {
-      t.classList.remove("enfocada");
-    });
+    candidataEstable = null;
+    clearTimeout(temporizadorEnfoque);
+    quitarEnfocada(null);
     if (movimientoReducido || !tactilSinHover.matches ||
         typeof IntersectionObserver !== "function") return;
     observadorEnfoque = new IntersectionObserver(function (entradas) {
@@ -1817,12 +1850,10 @@
         else candidatasEnfoque.delete(entrada.target);
       });
       programarEnfoque();
-    }, { rootMargin: "-35% 0px -35% 0px", threshold: 0 });
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
     document.querySelectorAll(".tarjeta").forEach(function (t) {
       observadorEnfoque.observe(t);
     });
-    /* El carrusel se desplaza en horizontal sin cruzar la banda
-       vertical: su scroll también recalcula la enfocada. */
     document.querySelectorAll(".parrilla").forEach(function (p) {
       p.addEventListener("scroll", programarEnfoque, { passive: true });
     });
