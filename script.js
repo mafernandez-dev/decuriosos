@@ -807,7 +807,6 @@
     var sonando = esActual && estado.reproductor.sonando;
     return '<li class="reveal' + (claseExtra ? ' ' + claseExtra : '') + '" style="transition-delay:' + Math.min(indice || 0, 8) * 60 + 'ms">' +
       '<article class="tarjeta">' +
-        '<img class="marco-tarjeta" src="img/marco-tarjeta.svg" alt="" aria-hidden="true" width="760" height="947" loading="lazy" decoding="async">' +
         '<div class="tarjeta-media">' +
           '<a href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '" aria-label="Leer y escuchar: ' + escapar(ep.titulo) + '">' +
             imgHtml({ src: img.src, alt: img.alt, ancho: img.ancho, alto: img.alto }) +
