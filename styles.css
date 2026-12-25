@@ -1234,3 +1234,45 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 .acerca-cuerpo { margin-top: 1.25rem; }
 .acerca-acciones { margin-top: 1.5rem; }
 @media (min-width: 640px) { .acerca-acciones { justify-content: flex-start; } }
+
+/* ---- Marco ilustrado de tarjeta (de Miguel) + textos parejos ---- */
+.tarjeta {
+  position: relative;
+  display: flex; flex-direction: column;
+  height: 100%;
+  background: #f8efe1;
+  border: 0; box-shadow: none;
+  border-radius: 30px;
+  padding: .85rem .85rem 1.1rem;
+}
+@media (min-width: 640px) {
+  .tarjeta { background: #f8efe1; padding: .9rem .9rem 1.15rem; box-shadow: none; border: 0; }
+}
+html[data-theme="oscuro"] .tarjeta { background: var(--surface); }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="claro"]) .tarjeta { background: var(--surface); }
+}
+.tarjeta .marco-tarjeta {
+  position: absolute; inset: -4px -3px;
+  width: calc(100% + 6px); height: calc(100% + 8px);
+  object-fit: fill; pointer-events: none; z-index: 3;
+}
+.tarjeta-media { border-radius: 22px; box-shadow: none; }
+.tarjeta-media .insignias, .tarjeta-media .tarjeta-acciones,
+.tarjeta-media .boton-play-tarjeta, .tarjeta-media .insignia-duracion,
+.tarjeta-media .ecualizador { z-index: 4; }
+.tarjeta-media img.cinta-escuchado { z-index: 4; }
+.tarjeta-texto { position: relative; z-index: 4; padding: .15rem .35rem 0; }
+@media (min-width: 640px) { .tarjeta-texto { padding-inline: .35rem; } }
+.tarjeta-categoria { margin-top: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarjeta h3 {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.35rem * 1.28 * 2);
+}
+.tarjeta-descripcion {
+  -webkit-line-clamp: 3;
+  min-height: calc(1rem * 1.6 * 3);
+}
+/* Aire para que el destello del marco no se recorte en el carrusel */
+.parrilla { padding-top: .35rem; padding-bottom: .35rem; }
