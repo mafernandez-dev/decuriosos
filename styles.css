@@ -521,12 +521,9 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   letter-spacing: .04em; text-transform: uppercase;
 }
 .tarjeta h3 { margin: .3rem 0 0; font-size: 1.35rem; line-height: 1.28; }
-.tarjeta-texto:hover h3 {
-  text-decoration: underline;
-  text-decoration-color: var(--mustard);
-  text-decoration-thickness: 4px;
-  text-underline-offset: 4px;
-}
+/* El título no se subraya en ningún estado (pedido de Miguel);
+   el subrayado amarillo queda solo en la categoría. */
+.tarjeta h3, .tarjeta-texto:hover h3 { text-decoration: none; }
 .tarjeta-descripcion {
   margin: .55rem 0 0; color: var(--dim); line-height: 1.6;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
@@ -1265,9 +1262,22 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
       0 8px 16px rgba(62, 47, 37, .14);
   }
 }
+/* En pantallas táctiles no hay hover: script.js marca con
+   .enfocada la tarjeta más centrada en el rango visual y recibe
+   el mismo efecto flotante que el hover de PC. */
+@media (hover: none), (pointer: coarse) {
+  .tarjeta.enfocada {
+    transform: translateY(-5px) rotate(-.3deg);
+    box-shadow:
+      7px 10px 0 rgba(227, 179, 76, .6),
+      0 26px 40px rgba(62, 47, 37, .22),
+      0 8px 16px rgba(62, 47, 37, .14);
+  }
+  .tarjeta.enfocada .tarjeta-media > a img { transform: scale(1.03); }
+}
 @media (prefers-reduced-motion: reduce) {
   .tarjeta { transition: none; }
-  .tarjeta:hover, .tarjeta:focus-within { transform: none; }
+  .tarjeta:hover, .tarjeta:focus-within, .tarjeta.enfocada { transform: none; }
 }
 /* Banda amarilla: el padding del contenedor pinta el marco de la foto */
 .tarjeta-media {
