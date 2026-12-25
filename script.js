@@ -807,6 +807,7 @@
     var sonando = esActual && estado.reproductor.sonando;
     return '<li class="reveal' + (claseExtra ? ' ' + claseExtra : '') + '" style="transition-delay:' + Math.min(indice || 0, 8) * 60 + 'ms">' +
       '<article class="tarjeta">' +
+        '<img class="marco-tarjeta" src="img/marco-tarjeta.svg" alt="" aria-hidden="true" width="720" height="811" loading="lazy" decoding="async">' +
         '<div class="tarjeta-media">' +
           '<a href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '" aria-label="Leer y escuchar: ' + escapar(ep.titulo) + '">' +
             imgHtml({ src: img.src, alt: img.alt, ancho: img.ancho, alto: img.alto }) +
@@ -1970,6 +1971,15 @@
         if (estado.soloFavoritos) accion.setAttribute("aria-current", "page");
         else accion.removeAttribute("aria-current");
         accion.innerHTML = icono(estado.soloFavoritos ? "corazon-lleno" : "corazon", "icono-pequeno") + "Favoritos";
+        /* Solo un chip activo a la vez: al activar Favoritos, Todos y las
+           categorías dejan de verse seleccionados; al desactivarlo vuelve
+           el de la pantalla actual. */
+        document.querySelectorAll(".chips .chip[data-route]").forEach(function (chip) {
+          var rutaChip = chip.getAttribute("data-route");
+          var esActual = rutaChip === estado.ruta || (rutaChip === "/" && (estado.ruta === "/" || estado.ruta === ""));
+          if (!estado.soloFavoritos && esActual) chip.setAttribute("aria-current", "page");
+          else chip.removeAttribute("aria-current");
+        });
         actualizarLista();
       } else if (nombre === "escuchar-todo") {
         vibrar();
