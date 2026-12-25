@@ -1765,6 +1765,76 @@
     elementos.forEach(function (el) { observador.observe(el); });
   }
 
+
+  /* Tarjeta enfocada en pantallas táctiles: sin hover real, la
+     tarjeta más centrada en el rango visual recibe el mismo
+     efecto flotante que el hover de PC (clase .enfocada).
+     IntersectionObserver con banda central vertical mantiene las
+     candidatas; el scroll (página y carruseles) recalcula cuál
+     está más cerca del centro, con rAF para no generar jank. */
+  var observadorEnfoque = null;
+  var candidatasEnfoque = new Set();
+  var enfoqueProgramado = false;
+  var tactilSinHover = window.matchMedia("(hover: none), (pointer: coarse)");
+
+  function elegirTarjetaEnfocada() {
+    enfoqueProgramado = false;
+    var cx = window.innerWidth / 2;
+    var cy = window.innerHeight / 2;
+    var mejor = null;
+    var mejorDistancia = Infinity;
+    candidatasEnfoque.forEach(function (tarjeta) {
+      if (!tarjeta.isConnected) { candidatasEnfoque.delete(tarjeta); return; }
+      var r = tarjeta.getBoundingClientRect();
+      var dx = (r.left + r.width / 2 - cx) / window.innerWidth;
+      var dy = (r.top + r.height / 2 - cy) / window.innerHeight;
+      var distancia = dx * dx + dy * dy;
+      if (distancia < mejorDistancia) { mejorDistancia = distancia; mejor = tarjeta; }
+    });
+    document.querySelectorAll(".tarjeta.enfocada").forEach(function (t) {
+      if (t !== mejor) t.classList.remove("enfocada");
+    });
+    if (mejor) mejor.classList.add("enfocada");
+  }
+
+  function programarEnfoque() {
+    if (enfoqueProgramado || !observadorEnfoque) return;
+    enfoqueProgramado = true;
+    requestAnimationFrame(elegirTarjetaEnfocada);
+  }
+
+  function observarTarjetaEnfocada() {
+    if (observadorEnfoque) { observadorEnfoque.disconnect(); observadorEnfoque = null; }
+    candidatasEnfoque.clear();
+    document.querySelectorAll(".tarjeta.enfocada").forEach(function (t) {
+      t.classList.remove("enfocada");
+    });
+    if (movimientoReducido || !tactilSinHover.matches ||
+        typeof IntersectionObserver !== "function") return;
+    observadorEnfoque = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (entrada) {
+        if (entrada.isIntersecting) candidatasEnfoque.add(entrada.target);
+        else candidatasEnfoque.delete(entrada.target);
+      });
+      programarEnfoque();
+    }, { rootMargin: "-35% 0px -35% 0px", threshold: 0 });
+    document.querySelectorAll(".tarjeta").forEach(function (t) {
+      observadorEnfoque.observe(t);
+    });
+    /* El carrusel se desplaza en horizontal sin cruzar la banda
+       vertical: su scroll también recalcula la enfocada. */
+    document.querySelectorAll(".parrilla").forEach(function (p) {
+      p.addEventListener("scroll", programarEnfoque, { passive: true });
+    });
+    programarEnfoque();
+  }
+
+  window.addEventListener("scroll", programarEnfoque, { passive: true });
+  window.addEventListener("resize", programarEnfoque, { passive: true });
+  if (tactilSinHover.addEventListener) {
+    tactilSinHover.addEventListener("change", observarTarjetaEnfocada);
+  }
+
   /* ------------------------------ Render general ------------------------------ */
   function enMantenimiento() {
     return Boolean(CONFIG.mantenimiento) || params.get("mantenimiento") === "1";
@@ -1813,6 +1883,7 @@
     enlazarBuscador();
     activarCarruseles();
     observarRevelado();
+    observarTarjetaEnfocada();
     retirarCarga();
     actualizarReproductor();
 
@@ -1844,6 +1915,7 @@
     }
     activarCarruseles();
     observarRevelado();
+    observarTarjetaEnfocada();
     actualizarBotonesPlay();
   }
 
