@@ -141,14 +141,11 @@ section[id], h2[id], h3[id], article[id], aside[id] { scroll-margin-top: 4.5rem;
 /* Revelado progresivo con IntersectionObserver (script.js).
    Sin JS o con movimiento reducido, el contenido se ve igual. */
 .reveal { opacity: 1; transform: none; }
-/* Nunca oculta el contenido: solo lo desplaza un poco hasta revelarse,
-   así ningún control queda inalcanzable bajo el pliegue. */
-.js .reveal {
-  opacity: 1;
-  transform: translateY(10px);
-  transition: transform .45s cubic-bezier(.22,.9,.3,1);
-}
-.js .reveal.visible { transform: none; }
+/* Sin animación de entrada: la tarjeta nace en su sitio, visible.
+   El único movimiento vertical debe ser su elevación al estar
+   enfocada (o el hover en PC), para que la que sobresale en el
+   carrusel no se mueva hasta que le toque el foco. */
+.js .reveal { opacity: 1; transform: none; }
 
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes slide-in { from { opacity: .4; transform: translateX(48px); } to { opacity: 1; transform: none; } }
