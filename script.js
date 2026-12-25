@@ -1907,13 +1907,66 @@
   function bypassQA() { return params.get("qa") === "1"; }
 
 
-  /* Retira la pantalla de carga tras el primer render. La capa
-     también se va sola por CSS a los 5s si algo falla. */
+  /* Retira la pantalla de carga tras el primer render, dejando ver
+     a Chispa saludando un mínimo de ~1.4 s y esperando a que lo
+     esencial (fuentes y portada del héroe) esté listo detrás, para
+     que la entrada sea fluida y sin saltos. Tope máximo ~3 s:
+     nunca deja al usuario atrapado. Solo actúa en la carga inicial;
+     en navegaciones internas la capa ya no existe. La capa también
+     se va sola por CSS a los 3 s si algo falla. */
+  var cargaRetirada = false;
   function retirarCarga() {
+    if (cargaRetirada) return;
+    cargaRetirada = true;
     var capa = document.getElementById("capa-carga");
     if (!capa) return;
-    capa.classList.add("saliendo");
-    setTimeout(function () { capa.remove(); }, 400);
+    var reducido = false;
+    try {
+      reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (e) { /* sin matchMedia: tiempos normales */ }
+    var minimo = reducido ? 150 : 1400;
+    var maximo = 3000;
+    /* performance.now() cuenta desde el inicio de la navegación,
+       así el mínimo incluye lo que tardó en llegar el JS. */
+    var transcurrido = (window.performance && performance.now)
+      ? performance.now() : minimo;
+    var esperaMinima = Math.max(0, minimo - transcurrido);
+    var presupuesto = Math.max(0, maximo - transcurrido);
+
+    function salir() {
+      capa.classList.add("saliendo");
+      setTimeout(function () { capa.remove(); }, reducido ? 60 : 500);
+    }
+
+    /* Lo esencial listo: fuentes y la imagen prioritaria del héroe
+       (si la vista la trae), sin bloquear más allá del tope. */
+    var esenciales = [];
+    if (document.fonts && document.fonts.ready) {
+      esenciales.push(document.fonts.ready.catch(function () {}));
+    }
+    var hero = app.querySelector("img.hero-img");
+    if (hero && !hero.complete) {
+      esenciales.push(new Promise(function (resolve) {
+        hero.addEventListener("load", resolve, { once: true });
+        hero.addEventListener("error", resolve, { once: true });
+      }));
+    }
+    /* Dos frames para asegurar que el primer render ya se pintó
+       detrás de la capa antes de revelar. */
+    esenciales.push(new Promise(function (resolve) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(resolve);
+      });
+    }));
+
+    var listo = Promise.all(esenciales);
+    var minimoCumplido = new Promise(function (resolve) {
+      setTimeout(resolve, esperaMinima);
+    });
+    var tope = new Promise(function (resolve) {
+      setTimeout(resolve, presupuesto);
+    });
+    Promise.race([Promise.all([listo, minimoCumplido]), tope]).then(salir);
   }
 
   function renderizar(esNavegacion) {
