@@ -27,7 +27,16 @@
       var marker = path.match(/\/(articulos|categorias)\/[^/]+\/?$/);
       if (marker) {
         document.getElementById("base-del-sitio").href = "../../";
+      } else if (/\/acerca-de\/?$/.test(path)) {
+        document.getElementById("base-del-sitio").href = "../";
       }
+      /* Tema guardado antes del primer pintado: sin parpadeo. */
+      try {
+        var tema = JSON.parse(window.localStorage.getItem("dc-tema") || '"auto"');
+        if (tema === "claro" || tema === "oscuro") {
+          document.documentElement.setAttribute("data-theme", tema);
+        }
+      } catch (e) { /* sin localStorage: tema automático */ }
     })();
   </script>
 

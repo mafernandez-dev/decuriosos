@@ -56,6 +56,10 @@ const inline = s => esc(s)
   .replace(/\*([^*]+)\*/g, '<em>$1</em>')
   .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 const jsonLdSeguro = obj => JSON.stringify(obj).replace(/</g, '\\u003c');
+const duracionISO = duracion => {
+  const m = String(duracion || '').match(/(\d+):(\d{2})/);
+  return m ? 'PT' + Number(m[1]) + 'M' + Number(m[2]) + 'S' : undefined;
+};
 const urlAbsoluta = ruta => DOMINIO + (ruta.startsWith('/') ? ruta : '/' + ruta);
 const urlImagenPublica = src => {
   const s = String(src || '');
@@ -128,7 +132,7 @@ async function episodiosDesdeSupabase() {
         metaDescripcion: f.seo_desc_es || f.content_es.excerpt || '',
         fechaPublicacion: f.published_at || '',
         fechaModificacion: (f.updated_at || f.published_at || '').slice(0, 10),
-        duracion: f.minutes ? f.minutes + ' min de lectura' : '',
+        duracion: (local && local.duracion) || (f.minutes ? f.minutes + ':00' : ''),
         palabraClave: (f.filter_tags || []).join(', '),
         audio: f.audio_url_es || '',
         imagen: imagen && !/^https?:\/\//.test(imagen) ? '/' + imagen.replace(/^\/+/, '') : imagen,
@@ -325,7 +329,7 @@ function tarjeta(ep) {
     + '</span></a></article>';
 }
 
-function cabeza({ titulo, descripcion, canonical, tipo, imagen, jsonld }) {
+function cabeza({ titulo, descripcion, canonical, tipo, imagen, jsonld, base = '../../' }) {
   const t = recortar(titulo, 60);
   const d = recortar(descripcion, 155);
   return `<!doctype html>
@@ -334,7 +338,8 @@ ${MARCADOR}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <base href="../../">
+  <base href="${base}">
+  <script>try{var t=JSON.parse(window.localStorage.getItem('dc-tema')||'"auto"');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>${esc(t)}</title>
   <meta name="description" content="${esc(d)}">
   <meta name="author" content="DeCuriosos">
@@ -363,7 +368,7 @@ ${MARCADOR}
   <link rel="apple-touch-icon" href="/img/logos/apple-touch-icon.png" sizes="180x180">
   <link rel="manifest" href="/manifest.webmanifest">
   <script type="application/ld+json">${jsonLdSeguro(jsonld)}</script>
-  <style>:root{color-scheme:light dark;--bg:#fbf3e4;--surface:#fffaf0;--surface2:#f6e8d2;--text:#3e2f25;--dim:#6f5847;--border:#e2cda9;--accent:#9c4a24} @media (prefers-color-scheme:dark){:root{--bg:#241a13;--surface:#32241a;--surface2:#3d2c20;--text:#f6e9d7;--dim:#d8bfa5;--border:#5a4230;--accent:#eda276}} *{box-sizing:border-box}img{max-width:100%;height:auto;border-radius:24px}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65} a{color:var(--accent);font-weight:700;text-underline-offset:.18em}h1,h2,h3{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.12} .skip-link{position:fixed;left:1rem;top:-5rem;z-index:100;background:var(--text);color:var(--bg);padding:.75rem 1rem;border-radius:999px;font-weight:800} .skip-link:focus{top:1rem} .contenedor{max-width:72rem;margin:0 auto;padding-inline:1rem}.carga-inicial{max-width:72rem;margin:0 auto;padding:2rem 1rem 3rem}.articulo-ancho{max-width:52rem} .carga-inicial header p:first-child{color:var(--accent);font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.85rem} .carga-inicial h1,.articulo h1{font-size:clamp(2.1rem,7vw,3.4rem);margin:.3rem 0 .8rem} .carga-inicial p,.descripcion-pagina{color:var(--dim);font-size:1.08rem;max-width:42rem} .carga-inicial ul{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.7rem} .carga-inicial li a{display:block;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1rem 1.1rem;color:var(--text);text-decoration:none;font-weight:800;box-shadow:0 10px 30px rgba(62,47,37,.10)} .migas ol{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem;padding:0;color:var(--dim);font-size:.92rem} .etiqueta a{display:inline-block;background:var(--surface2);border-radius:999px;padding:.3rem .8rem;text-decoration:none} .bloque-episodio{display:grid;gap:1.25rem;margin:1.2rem 0;padding:1.25rem;border:1px solid var(--border);border-radius:24px;background:var(--surface)}.bloque-zona+.bloque-zona{border-top:1px solid var(--border);padding-top:1.25rem}.bloque-zona h2{margin:0 0 .7rem;font-size:1.2rem}.indice ol{margin:0;padding-left:1.2rem;line-height:1.55}.indice li{margin:.35rem 0}.indice li.nivel-3{margin-left:1rem}.indice a{color:var(--dim);text-decoration:none}.datos-episodio{margin:0;display:grid;gap:.65rem}.datos-episodio div{display:grid;grid-template-columns:6.5rem 1fr;gap:.75rem}.datos-episodio dt{color:var(--dim);font-weight:900}.datos-episodio dd{margin:0;font-weight:800}@media(min-width:768px){.bloque-episodio{grid-template-columns:1.15fr 1fr}.bloque-zona+.bloque-zona{border-top:0;border-left:1px solid var(--border);padding-top:0;padding-left:1.25rem}}.faq-item{margin:.75rem 0;border:1px solid var(--border);border-radius:20px;background:var(--surface);overflow:hidden}.faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;cursor:pointer;list-style:none}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary h3{margin:0;color:var(--accent);font-size:1.08rem}.faq-flecha{color:var(--accent);font-size:1.4rem;font-weight:900;transition:transform .25s ease}.faq-item[open] .faq-flecha{transform:rotate(180deg)}.faq-respuesta{padding:0 1.25rem 1.1rem}.faq-respuesta p{margin:0}.tldr,.fuentes,.veredicto{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1rem 1.2rem;margin:1.2rem 0} .parrilla{display:grid;gap:1rem}.tarjeta{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1rem} .pie{max-width:72rem;margin:0 auto;padding:1.5rem 1rem;color:var(--dim)} /* Capa de carga: cubre el HTML de respaldo (que sigue en la página para SEO) hasta que la SPA renderiza. Se retira sola por CSS a los 5s si el JS falla: nunca tapa la página. */ .capa-carga{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;animation:carga-fuera .45s ease 5s forwards} .capa-carga.saliendo{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s} @keyframes carga-fuera{to{opacity:0;visibility:hidden}} .carga-barra{display:flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.25rem 1rem;border-bottom:1px solid var(--border)} .carga-icono{width:2.25rem;height:2.25rem;flex:none;border-radius:.85rem;object-fit:cover} .carga-marca{line-height:1.15}.carga-marca strong{display:block;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:.98rem} .carga-marca span{display:block;color:var(--dim);font-size:.72rem;font-weight:800} .carga-centro{flex:1;display:grid;place-content:center;justify-items:center;gap:.5rem;text-align:center;padding:1rem} .carga-logo{width:4rem;height:4rem;border-radius:1.4rem;object-fit:cover;box-shadow:0 10px 30px rgba(62,47,37,.18)} .carga-nombre{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:2rem;font-weight:800;line-height:1.1} .carga-lema{color:var(--dim);font-weight:800} .carga-puntos{display:flex;gap:.4rem;margin-top:.6rem} .carga-puntos i{width:.55rem;height:.55rem;border-radius:999px;background:var(--accent);animation:carga-pulso 1s ease-in-out infinite} .carga-puntos i:nth-child(2){animation-delay:.15s}.carga-puntos i:nth-child(3){animation-delay:.3s} @keyframes carga-pulso{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}} @media (prefers-reduced-motion:reduce){.carga-puntos i{animation:none}} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+  <style>:root{color-scheme:light dark;--bg:#fbf3e4;--surface:#fffaf0;--surface2:#f6e8d2;--text:#3e2f25;--dim:#6f5847;--border:#e2cda9;--accent:#9c4a24} @media (prefers-color-scheme:dark){:root:not([data-theme="claro"]){--bg:#241a13;--surface:#32241a;--surface2:#3d2c20;--text:#f6e9d7;--dim:#d8bfa5;--border:#5a4230;--accent:#eda276}} :root[data-theme="oscuro"]{color-scheme:dark;--bg:#241a13;--surface:#32241a;--surface2:#3d2c20;--text:#f6e9d7;--dim:#d8bfa5;--border:#5a4230;--accent:#eda276} :root[data-theme="claro"]{color-scheme:light} *{box-sizing:border-box}img{max-width:100%;height:auto;border-radius:24px}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65} a{color:var(--accent);font-weight:700;text-underline-offset:.18em}h1,h2,h3{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.12} .skip-link{position:fixed;left:1rem;top:-5rem;z-index:100;background:var(--text);color:var(--bg);padding:.75rem 1rem;border-radius:999px;font-weight:800} .skip-link:focus{top:1rem} .contenedor{max-width:72rem;margin:0 auto;padding-inline:1rem}.carga-inicial{max-width:72rem;margin:0 auto;padding:2rem 1rem 3rem}.articulo-ancho{max-width:52rem} .carga-inicial header p:first-child{color:var(--accent);font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.85rem} .carga-inicial h1,.articulo h1{font-size:clamp(2.1rem,7vw,3.4rem);margin:.3rem 0 .8rem} .carga-inicial p,.descripcion-pagina{color:var(--dim);font-size:1.08rem;max-width:42rem} .carga-inicial ul{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.7rem} .carga-inicial li a{display:block;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1rem 1.1rem;color:var(--text);text-decoration:none;font-weight:800;box-shadow:0 10px 30px rgba(62,47,37,.10)} .migas ol{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem;padding:0;color:var(--dim);font-size:.92rem} .etiqueta a{display:inline-block;background:var(--surface2);border-radius:999px;padding:.3rem .8rem;text-decoration:none} .bloque-episodio{display:grid;gap:1.25rem;margin:1.2rem 0;padding:1.25rem;border:1px solid var(--border);border-radius:24px;background:var(--surface)}.bloque-zona+.bloque-zona{border-top:1px solid var(--border);padding-top:1.25rem}.bloque-zona h2{margin:0 0 .7rem;font-size:1.2rem}.indice ol{margin:0;padding-left:1.2rem;line-height:1.55}.indice li{margin:.35rem 0}.indice li.nivel-3{margin-left:1rem}.indice a{color:var(--dim);text-decoration:none}.datos-episodio{margin:0;display:grid;gap:.65rem}.datos-episodio div{display:grid;grid-template-columns:6.5rem 1fr;gap:.75rem}.datos-episodio dt{color:var(--dim);font-weight:900}.datos-episodio dd{margin:0;font-weight:800}@media(min-width:768px){.bloque-episodio{grid-template-columns:1.15fr 1fr}.bloque-zona+.bloque-zona{border-top:0;border-left:1px solid var(--border);padding-top:0;padding-left:1.25rem}}.faq-item{margin:.75rem 0;border:1px solid var(--border);border-radius:20px;background:var(--surface);overflow:hidden}.faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;cursor:pointer;list-style:none}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary h3{margin:0;color:var(--accent);font-size:1.08rem}.faq-flecha{color:var(--accent);font-size:1.4rem;font-weight:900;transition:transform .25s ease}.faq-item[open] .faq-flecha{transform:rotate(180deg)}.faq-respuesta{padding:0 1.25rem 1.1rem}.faq-respuesta p{margin:0}.tldr,.fuentes,.veredicto{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1rem 1.2rem;margin:1.2rem 0} .parrilla{display:grid;gap:1rem}.tarjeta{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1rem} .pie{max-width:72rem;margin:0 auto;padding:1.5rem 1rem;color:var(--dim)} /* Capa de carga: cubre el HTML de respaldo (que sigue en la página para SEO) hasta que la SPA renderiza. Se retira sola por CSS a los 5s si el JS falla: nunca tapa la página. */ .capa-carga{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;animation:carga-fuera .45s ease 5s forwards} .capa-carga.saliendo{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s} @keyframes carga-fuera{to{opacity:0;visibility:hidden}} .carga-barra{display:flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.25rem 1rem;border-bottom:1px solid var(--border)} .carga-icono{width:2.25rem;height:2.25rem;flex:none;border-radius:.85rem;object-fit:cover} .carga-marca{line-height:1.15}.carga-marca strong{display:block;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:.98rem} .carga-marca span{display:block;color:var(--dim);font-size:.72rem;font-weight:800} .carga-centro{flex:1;display:grid;place-content:center;justify-items:center;gap:.5rem;text-align:center;padding:1rem} .carga-logo{width:4rem;height:4rem;border-radius:1.4rem;object-fit:cover;box-shadow:0 10px 30px rgba(62,47,37,.18)} .carga-nombre{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:2rem;font-weight:800;line-height:1.1} .carga-lema{color:var(--dim);font-weight:800} .carga-puntos{display:flex;gap:.4rem;margin-top:.6rem} .carga-puntos i{width:.55rem;height:.55rem;border-radius:999px;background:var(--accent);animation:carga-pulso 1s ease-in-out infinite} .carga-puntos i:nth-child(2){animation-delay:.15s}.carga-puntos i:nth-child(3){animation-delay:.3s} @keyframes carga-pulso{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}} @media (prefers-reduced-motion:reduce){.carga-puntos i{animation:none}} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -452,7 +457,7 @@ const migasJsonLd = items => ({
   itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.nombre, item: urlAbsoluta(it.href || '/') }))
 });
 
-const pieHtml = () => '<footer class="pie"><a class="pie-marca" href="/"><img src="/_vercel/image?url=%2Fimg%2Flogos%2Flogo-gato-jefe.png&w=144&q=75" alt="" width="72" height="72"><strong>' + MARCA + '</strong></a><span class="pie-sep" aria-hidden="true">·</span><span class="pie-lema">Donde la curiosidad no tiene límites.</span><span class="pie-sep" aria-hidden="true">·</span><nav class="pie-enlaces" aria-label="Pie de página"><a href="/legal">Legal y privacidad</a><span class="pie-sep" aria-hidden="true">·</span><button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav><span class="pie-sep" aria-hidden="true">·</span><p class="pie-copy">© ' + new Date().getFullYear() + ' ' + MARCA + '</p></footer>';
+const pieHtml = () => '<footer class="pie"><a class="pie-marca" href="/"><img src="/_vercel/image?url=%2Fimg%2Flogos%2Flogo-gato-jefe.png&w=144&q=75" alt="" width="72" height="72"><strong>' + MARCA + '</strong></a><span class="pie-sep" aria-hidden="true">·</span><span class="pie-lema">Donde la curiosidad no tiene límites.</span><span class="pie-sep" aria-hidden="true">·</span><nav class="pie-enlaces" aria-label="Pie de página"><a href="/acerca-de/">Acerca de</a><span class="pie-sep" aria-hidden="true">·</span><a href="/legal">Legal y privacidad</a><span class="pie-sep" aria-hidden="true">·</span><button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button></nav><span class="pie-sep" aria-hidden="true">·</span><p class="pie-copy">© ' + new Date().getFullYear() + ' ' + MARCA + '</p></footer>';
 
 function paginaArticulo(ep, indice) {
   const cat = categoriaPorSlug(ep.categoriaSlug) || categoriaPorNombre(ep.categoria);
@@ -487,7 +492,19 @@ function paginaArticulo(ep, indice) {
       editor: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' },
       publisher: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' },
       mainEntityOfPage: canonical,
-      ...(ep.audio ? { associatedMedia: { '@type': 'AudioObject', contentUrl: ep.audio, encodingFormat: 'audio/mpeg' } } : {})
+      ...(ep.audio ? { associatedMedia: { '@type': 'AudioObject', contentUrl: ep.audio, encodingFormat: 'audio/mpeg', duration: duracionISO(ep.duracion) } } : {})
+    },
+    {
+      '@type': 'PodcastEpisode',
+      name: ep.titulo,
+      description: recortar(ep.metaDescripcion || ep.descripcion, 155),
+      url: canonical,
+      image: imagenPublica,
+      datePublished: ep.fechaPublicacion || undefined,
+      inLanguage: 'es-MX',
+      partOfSeries: { '@type': 'PodcastSeries', name: MARCA, url: DOMINIO + '/' },
+      author: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' },
+      ...(ep.audio ? { associatedMedia: { '@type': 'AudioObject', name: ep.titulo, contentUrl: ep.audio, encodingFormat: 'audio/mpeg', duration: duracionISO(ep.duracion), inLanguage: 'es-MX' } } : {})
     },
     migasJsonLd(ruta)
   ];
@@ -599,6 +616,55 @@ function paginaCategoria(cat) {
   </div>${piePagina}`;
 }
 
+function paginaAcerca() {
+  const canonical = urlAbsoluta('/acerca-de/');
+  const ruta = [
+    { nombre: 'Inicio', href: '/' },
+    { nombre: 'Acerca de', href: '/acerca-de/' }
+  ];
+  const destacadoSlug = respaldo && respaldo.config && respaldo.config.episodioDestacado;
+  const destacado = episodios.find(ep => ep.slug === destacadoSlug);
+  return cabeza({
+    titulo: 'Acerca de DeCuriosos | Humor absurdo y curiosidad',
+    descripcion: 'DeCuriosos es una página web con episodios cortitos de humor absurdo para leer y escuchar: misterios domésticos, animales con problemas humanos y ¿qué pasaría si?',
+    canonical, tipo: 'website',
+    imagen: urlImagenPublica(respaldo && respaldo.config && respaldo.config.imagenPrincipal),
+    base: '../',
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'AboutPage', name: 'Acerca de DeCuriosos', url: canonical, inLanguage: 'es-MX',
+          author: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' },
+          publisher: { '@type': 'Organization', name: MARCA, url: DOMINIO + '/' }
+        },
+        migasJsonLd(ruta)
+      ]
+    }
+  }) + `
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>${capaCarga}  <div id="app">
+    <main id="contenido" class="pagina contenedor articulo-ancho" tabindex="-1">
+      ${migas(ruta)}
+      <article class="articulo">
+        <p class="etiqueta">Humor absurdo, sin prisa</p>
+        <h1>Acerca de DeCuriosos</h1>
+        <div class="cuerpo-articulo">
+          <p><strong>DeCuriosos es una página web con audios</strong>: episodios cortitos de humor absurdo y curiosidad para leer y escuchar con un café en la mano. Calcetines que desaparecen en la lavadora, gatos que son jefes, palomas inspectoras de la ciudad y lunes opcionales: tomamos una idea cotidiana o imposible y la seguimos hasta que empieza a causar problemas.</p>
+          <h2>Las categorías</h2>
+          <ul>${categorias.map(c => '<li><a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a>: ' + esc(c.descripcion) + '.</li>').join('')}</ul>
+          <h2>Cómo se hace cada episodio</h2>
+          <p>Cada episodio nace de una pregunta ridícula llevada muy en serio. Primero se escribe el guion en español mexicano hablado, con frases cortas y remates de comedia; después se graba con una sola voz, enérgica y fácil de escuchar, con su saludo y despedida de la casa y unos segundos de silencio al final para que el siguiente episodio no entre de golpe. La portada se ilustra a la medida y el texto completo queda en la página para quien prefiera leerlo.</p>
+          <h2>El destacado de la semana</h2>
+          <p>En la portada siempre hay un episodio destacado: el de temporada, el más nuevo o el que más nos hizo reír.${destacado ? ' Esta semana es <a href="/articulos/' + destacado.slug + '/">' + esc(destacado.titulo) + '</a>.' : ' Vuelve cada semana para descubrir el siguiente.'}</p>
+          <p>Donde la curiosidad no tiene límites.</p>
+        </div>
+      </article>
+    </main>
+    ${pieHtml()}
+  </div>${piePagina}`;
+}
+
 /* ---------------- Escritura de páginas ---------------- */
 function limpiarGeneradas(carpeta, slugsVigentes) {
   const base = path.join(root, carpeta);
@@ -623,11 +689,13 @@ limpiarGeneradas('articulos', new Set(episodios.map(e => e.slug)));
 limpiarGeneradas('categorias', new Set(categorias.map(c => c.slug)));
 episodios.forEach((ep, i) => escribir(path.join('articulos', ep.slug, 'index.html'), paginaArticulo(ep, i)));
 categorias.forEach(cat => escribir(path.join('categorias', cat.slug, 'index.html'), paginaCategoria(cat)));
+escribir(path.join('acerca-de', 'index.html'), paginaAcerca());
 
 /* ---------------- Sitemap, robots y extras ---------------- */
 const urls = [
   { loc: DOMINIO + '/' },
   { loc: DOMINIO + '/legal' },
+  { loc: DOMINIO + '/acerca-de/' },
   ...categorias.map(c => ({ loc: urlAbsoluta('/categorias/' + c.slug + '/') })),
   ...episodios.map(ep => ({ loc: urlAbsoluta('/articulos/' + ep.slug + '/'), lastmod: ep.fechaModificacion || ep.fechaPublicacion }))
 ];
