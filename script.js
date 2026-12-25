@@ -27,8 +27,16 @@
     "ciencia-sin-bata": "/img/categoria-ciencia-sin-bata.svg"
   };
   var MINIATURA_TODOS = "/img/categoria-todos.svg";
+  /* Portadas panorámicas completas para el encabezado de categoría */
+  var PORTADAS_CATEGORIA = {
+    "misterios-domesticos": "/img/portada-categoria-misterios-domesticos.svg",
+    "animales-con-problemas-humanos": "/img/portada-categoria-animales.svg",
+    "que-pasaria-si": "/img/portada-categoria-que-pasaria-si.svg",
+    "ciencia-sin-bata": "/img/portada-categoria-ciencia-sin-bata.svg"
+  };
   CATEGORIAS.forEach(function (c) {
     if (MINIATURAS_CATEGORIA[c.slug]) { c.imagen = MINIATURAS_CATEGORIA[c.slug]; c.ancho = 480; c.alto = 480; }
+    if (PORTADAS_CATEGORIA[c.slug]) c.portada = PORTADAS_CATEGORIA[c.slug];
   });
   /* Rotación por fecha: el episodio más nuevo va primero y los viejos
      descienden solos al carrusel de "Más episodios". Desempate por id descendente y slug, para que
@@ -1107,9 +1115,10 @@
             '<p class="descripcion-pagina">' + escapar(categoria.descripcion) + ". " + deCategoria.length + (deCategoria.length === 1 ? " episodio" : " episodios") + " para leer y escuchar.</p>" +
           "</div>" +
           imgHtml({
-            src: categoria.imagen, alt: categoria.alt,
-            ancho: categoria.ancho, alto: categoria.alto,
-            prioritaria: true, clase: "hero-img"
+            src: categoria.portada || categoria.imagen, alt: categoria.alt,
+            ancho: categoria.portada ? 1080 : categoria.ancho,
+            alto: categoria.portada ? 608 : categoria.alto,
+            prioritaria: true, clase: "hero-img categoria-portada"
           }) +
         "</section>" +
         herramientas(slug) +
