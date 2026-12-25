@@ -1148,7 +1148,7 @@
         '<button class="boton-play-grande" type="button" data-play="' + escapar(ep.slug) + '" aria-pressed="' + sonando + '" aria-label="' + (sonando ? "Pausar " : "Reproducir ") + escapar(ep.titulo) + '">' + icono(sonando ? "pausa" : "play") + "</button>" +
         '<button class="boton-salto" type="button" data-action="adelantar" aria-label="Adelantar 15 segundos">' + icono("adelantar") + "<small>15</small></button>" +
         '<button class="boton-velocidad" type="button" data-action="velocidad" aria-label="Velocidad de reproducción: ' + estado.reproductor.velocidad + ' por. Toca para cambiarla">' + estado.reproductor.velocidad + "×</button>" +
-        '<button class="boton-dormir' + (estado.dormirMin ? " activo" : "") + '" type="button" data-action="dormir" aria-pressed="' + (estado.dormirMin > 0) + '" aria-label="Temporizador para dormir: ' + (estado.dormirMin ? estado.dormirMin + " minutos" : "apagado") + '. Toca para cambiarlo entre apagado, 15, 30 y 45 minutos">' + (estado.dormirMin ? '<img class="chispa-dormida" src="/img/chispa/dormida.svg" alt="" width="26" height="26" aria-hidden="true">' : icono("luna", "icono-pequeno")) + (estado.dormirMin ? estado.dormirMin + " min" : "Dormir") + "</button>" +
+        '<button class="boton-dormir' + (estado.dormirMin ? " activo" : "") + '" type="button" data-action="dormir" aria-pressed="' + (estado.dormirMin > 0) + '" aria-label="Temporizador para dormir: ' + (estado.dormirMin ? estado.dormirMin + " minutos" : "apagado") + '. Toca para cambiarlo entre apagado, 15, 30 y 45 minutos">' + (estado.dormirMin ? '<img class="chispa-dormida" src="/img/chispa/dormida.svg" alt="" width="26" height="26" aria-hidden="true">' : icono("luna", "icono-pequeno")) + "</button>" +
       "</div></section>";
   }
 
@@ -1459,6 +1459,26 @@
     reproducir(destino);
   }
 
+  /* Aviso breve visible (toast) sobre el reproductor, p. ej. al
+     fijar el temporizador para dormir; se desvanece solo. */
+  var toastDormirTimer = null;
+  function mostrarToastDormir(mensaje) {
+    var previo = document.querySelector(".toast-dormir");
+    if (previo) previo.remove();
+    if (toastDormirTimer) clearTimeout(toastDormirTimer);
+    var toast = document.createElement("div");
+    toast.className = "toast-dormir";
+    toast.setAttribute("aria-hidden", "true");
+    toast.textContent = mensaje;
+    var reproductor = document.querySelector(".reproductor");
+    (reproductor || document.body).appendChild(toast);
+    requestAnimationFrame(function () { toast.classList.add("visible"); });
+    toastDormirTimer = setTimeout(function () {
+      toast.classList.remove("visible");
+      setTimeout(function () { toast.remove(); }, 350);
+    }, 2600);
+  }
+
   /* Temporizador para dormir: pausa el audio al vencer. */
   function fijarDormir(minutos) {
     estado.dormirMin = minutos;
@@ -1474,11 +1494,12 @@
         if (boton) {
           boton.classList.remove("activo");
           boton.setAttribute("aria-pressed", "false");
-          boton.innerHTML = icono("luna", "icono-pequeno") + "Dormir";
+          boton.innerHTML = icono("luna", "icono-pequeno");
         }
       }, minutos * 60 * 1000);
     }
     anunciar(minutos ? "El audio se pausará en " + minutos + " minutos" : "Temporizador para dormir apagado");
+    mostrarToastDormir(minutos ? "Se apaga en " + minutos + " min" : "Temporizador apagado");
   }
 
   /* Compartir con tarjeta: imagen 1200x630 generada en canvas
@@ -2198,7 +2219,9 @@
         accion.setAttribute("aria-label", "Temporizador para dormir: " +
           (siguienteMin ? siguienteMin + " minutos" : "apagado") +
           ". Toca para cambiarlo entre apagado, 15, 30 y 45 minutos");
-        accion.innerHTML = icono("luna", "icono-pequeno") + (siguienteMin ? siguienteMin + " min" : "Dormir");
+        accion.innerHTML = siguienteMin
+          ? '<img class="chispa-dormida" src="/img/chispa/dormida.svg" alt="" width="30" height="30" aria-hidden="true">'
+          : icono("luna", "icono-pequeno");
       } else if (nombre === "retroceder") { vibrar(); saltar(-15); }
       else if (nombre === "adelantar") { vibrar(); saltar(15); }
       else if (nombre === "velocidad") {

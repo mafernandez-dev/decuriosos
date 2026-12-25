@@ -858,13 +858,14 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
   font-variant-numeric: tabular-nums;
 }
 .controles {
-  display: flex; align-items: center; justify-content: center; gap: .8rem;
+  display: flex; align-items: center; justify-content: center; gap: .55rem;
   margin-top: .6rem;
 }
+.controles > button { flex: none; }
 @media (min-width: 640px) { .controles { gap: 1.25rem; } }
 .boton-salto {
   position: relative; display: grid; place-items: center;
-  width: 3rem; height: 3rem;
+  width: 3rem; height: 3rem; aspect-ratio: 1;
   border: 0; border-radius: 999px;
   background: transparent; color: var(--dim);
 }
@@ -874,7 +875,7 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
 .boton-salto small { position: absolute; font-size: .56rem; font-weight: 900; }
 .boton-play-grande {
   display: grid; place-items: center;
-  width: 4rem; height: 4rem;
+  width: 4rem; height: 4rem; aspect-ratio: 1;
   border: 0; border-radius: 999px;
   background: var(--accent); color: var(--on-accent);
   box-shadow: 0 14px 30px rgba(62,47,37,.25);
@@ -882,7 +883,8 @@ input[type="range"].seek:disabled { cursor: default; opacity: .55; }
 .boton-play-grande:active { transform: scale(.9); }
 .boton-play-grande .icono { width: 1.75rem; height: 1.75rem; }
 .boton-velocidad {
-  min-width: 3.25rem; min-height: 2.75rem; padding: .4rem .75rem;
+  display: grid; place-items: center;
+  width: 3rem; height: 3rem; aspect-ratio: 1; padding: 0;
   border: 0; border-radius: 999px;
   background: var(--surface-2); color: var(--accent);
   font-family: var(--font-display); font-size: .92rem; font-weight: 800;
@@ -1212,8 +1214,8 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 
 /* Temporizador para dormir, junto a la velocidad */
 .boton-dormir {
-  display: inline-flex; align-items: center; gap: .35rem;
-  min-width: 3.25rem; min-height: 2.75rem; padding: .4rem .75rem;
+  display: grid; place-items: center;
+  width: 3rem; height: 3rem; aspect-ratio: 1; padding: 0;
   border: 0; border-radius: 999px;
   background: var(--surface-2); color: var(--accent);
   font-family: var(--font-display); font-size: .92rem; font-weight: 800;
@@ -1379,3 +1381,23 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 .chispa-celebra{position:fixed;right:1rem;bottom:5.5rem;width:96px;height:96px;object-fit:contain;z-index:60;pointer-events:none;animation:chispa-salto 1.6s ease-in-out}
 @keyframes chispa-salto{0%{transform:translateY(24px) scale(.8);opacity:0}25%{transform:translateY(-14px) scale(1.05);opacity:1}45%{transform:translateY(0)}65%{transform:translateY(-8px)}100%{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.chispa-flota,.chispa-balanceo,.chispa-rebota,.chispa-celebra{animation:none}}
+
+.boton-dormir .icono { width: 1.45rem; height: 1.45rem; }
+.boton-dormir .chispa-dormida { width: 30px; height: 30px; }
+
+/* Toast del temporizador para dormir, sobre el reproductor. */
+.reproductor { position: relative; }
+.toast-dormir {
+  position: absolute; left: 50%; bottom: 5.6rem; z-index: 5;
+  transform: translate(-50%, .5rem);
+  padding: .55rem 1rem; border-radius: 999px;
+  background: var(--text); color: var(--bg);
+  font-family: var(--font-display); font-size: .92rem; font-weight: 800;
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .3s ease, transform .3s ease;
+  box-shadow: var(--shadow);
+}
+.toast-dormir.visible { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .toast-dormir { transition: none; }
+}
