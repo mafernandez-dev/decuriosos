@@ -1255,15 +1255,7 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
   transition: transform .25s ease, box-shadow .25s ease;
   container-type: inline-size;
 }
-/* Destellos amarillos asomando en la esquina superior izquierda */
-.tarjeta::before {
-  content: "";
-  position: absolute; left: -.7rem; top: -.9rem;
-  width: 3.4rem; height: 3.4rem;
-  background: url("img/destellos-marco.svg") center / contain no-repeat;
-  pointer-events: none; z-index: 4;
-  filter: drop-shadow(0 3px 4px rgba(62, 47, 37, .25));
-}
+/* Sin destellos: el recorte del marco anterior dejaba residuo en la esquina */
 @media (hover: hover) and (min-width: 768px) {
   .tarjeta:hover, .tarjeta:focus-within {
     transform: translateY(-5px) rotate(-.3deg);
@@ -1331,7 +1323,7 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 /* Alturas parejas en cuadrícula y carrusel */
 .parrilla { align-items: stretch; }
 .parrilla > li { min-width: 0; }
-/* Aire para destellos y sombra flotante sin recorte en el carrusel */
+/* Aire para la sombra flotante sin recorte en el carrusel */
 .parrilla { padding-top: 1.1rem; padding-bottom: 1.5rem; padding-left: .8rem; padding-right: .8rem; }
 @media (min-width: 1024px) {
   .parrilla { padding-left: .8rem; padding-right: .8rem; }
