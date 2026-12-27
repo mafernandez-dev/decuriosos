@@ -116,7 +116,9 @@
     lista: '<path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/>',
     facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
     instagram: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.4 6.6h.01"/>',
-    tiktok: '<path d="M9 12.5a4 4 0 1 0 4 4V4.5a5.2 5.2 0 0 0 5 5"/>'
+    tiktok: '<path d="M9 12.5a4 4 0 1 0 4 4V4.5a5.2 5.2 0 0 0 5 5"/>',
+    matraz: '<path d="M10 3h4"/><path d="M10.5 3v5.2L5.6 17a2.4 2.4 0 0 0 2.1 3.6h8.6A2.4 2.4 0 0 0 18.4 17L13.5 8.2V3"/><path d="M8 14.5h8"/><path d="M10.5 17.5h.01M13.5 15.8h.01"/>',
+    pergamino: '<path d="M7 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7"/><path d="M7 4a2 2 0 1 0 0 4h11"/><path d="M7 20a2 2 0 1 1 0-4h11"/><path d="M11 9.5h5M11 13h5"/>'
   };
 
   var REDES = [
@@ -148,6 +150,8 @@
   function iconoCategoria(nombre) {
     if (nombre === "Misterios Domésticos") return "lavadora";
     if (nombre === "Animales con problemas humanos") return "gato";
+    if (nombre === "Ciencia sin bata") return "matraz";
+    if (nombre === "Historia mal contada") return "pergamino";
     return "luna";
   }
 
@@ -1737,29 +1741,26 @@
      Idempotente para no mover el DOM en cada timeupdate. */
   function actualizarEcualizadores() {
     var slug = estado.reproductor.slug;
-    var boton = slug
-      ? document.querySelector('.boton-play-tarjeta[data-play="' + slug + '"]')
-      : null;
-    var destino = boton ? boton.parentNode : null;
-    var actuales = document.querySelectorAll(".tarjeta-media .ecualizador");
-    if (!destino) {
-      actuales.forEach(function (eq) { eq.remove(); });
-      return;
-    }
-    if (actuales.length === 1 && actuales[0].parentNode === destino) {
-      actuales[0].classList.toggle("ecualizador-pausado", !estado.reproductor.sonando);
-      return;
-    }
-    actuales.forEach(function (eq) { eq.remove(); });
-    var eq = document.createElement("span");
-    eq.className = "ecualizador" + (estado.reproductor.sonando ? "" : " ecualizador-pausado");
-    eq.setAttribute("aria-hidden", "true");
-    eq.innerHTML = '<span class="eq-bar"></span>' +
-      '<span class="eq-bar" style="animation-delay:150ms"></span>' +
-      '<span class="eq-bar" style="animation-delay:300ms"></span>';
-    destino.insertBefore(eq, boton);
+    var botones = slug
+      ? document.querySelectorAll('.boton-play-tarjeta[data-play="' + slug + '"]')
+      : [];
+    var destinos = [];
+    botones.forEach(function (b) { if (b.parentNode) destinos.push(b.parentNode); });
+    document.querySelectorAll(".tarjeta-media .ecualizador").forEach(function (eq) {
+      if (destinos.indexOf(eq.parentNode) === -1) eq.remove();
+      else eq.classList.toggle("ecualizador-pausado", !estado.reproductor.sonando);
+    });
+    botones.forEach(function (boton) {
+      if (boton.parentNode.querySelector(".ecualizador")) return;
+      var eq = document.createElement("span");
+      eq.className = "ecualizador" + (estado.reproductor.sonando ? "" : " ecualizador-pausado");
+      eq.setAttribute("aria-hidden", "true");
+      eq.innerHTML = '<span class="eq-bar"></span>' +
+        '<span class="eq-bar" style="animation-delay:150ms"></span>' +
+        '<span class="eq-bar" style="animation-delay:300ms"></span>';
+      boton.parentNode.insertBefore(eq, boton);
+    });
   }
-
   function actualizarReproductor() {
     renderMini();
     actualizarBotonesPlay();
@@ -2099,6 +2100,12 @@
     observarTarjetaEnfocada();
     retirarCarga();
     actualizarReproductor();
+    /* La fila de categorías es de una sola línea con desplazamiento:
+       la pill activa debe quedar a la vista sin mover la página. */
+    var chipActivo = document.querySelector('.chips .chip[aria-current="page"]');
+    if (chipActivo && chipActivo.scrollIntoView) {
+      chipActivo.scrollIntoView({ block: "nearest", inline: "center", behavior: "auto" });
+    }
 
     if (esNavegacion) {
       window.scrollTo({ top: 0, behavior: "auto" });
