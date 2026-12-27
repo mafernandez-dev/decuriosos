@@ -1,0 +1,11 @@
+name: Redespliegue semanal
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar despliegue en Vercel
+        run: curl -fsS -X POST "${{ secrets.DEPLOY_HOOK_URL }}"
