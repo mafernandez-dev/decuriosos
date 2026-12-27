@@ -991,6 +991,56 @@
     });
   }
 
+  /* Fila de categorías en PC: arrastrar con el mouse y rueda
+     horizontal. En táctil el desplazamiento nativo ya funciona. */
+  function activarPills() {
+    document.querySelectorAll(".chips").forEach(function (fila) {
+      if (fila.dataset.pillsActivas) return;
+      fila.dataset.pillsActivas = "1";
+      var arrastrando = false, movio = false, xInicio = 0, scrollInicio = 0, suprimirClicHasta = 0;
+      fila.addEventListener("pointerdown", function (e) {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        arrastrando = true; movio = false;
+        xInicio = e.clientX; scrollInicio = fila.scrollLeft;
+      });
+      fila.addEventListener("pointermove", function (e) {
+        if (!arrastrando) return;
+        var dx = e.clientX - xInicio;
+        if (!movio && Math.abs(dx) < 5) return;
+        if (!movio) { movio = true; fila.classList.add("arrastrando"); }
+        fila.scrollLeft = scrollInicio - dx;
+        e.preventDefault();
+      });
+      function soltar() {
+        if (!arrastrando) return;
+        arrastrando = false;
+        fila.classList.remove("arrastrando");
+        if (movio) suprimirClicHasta = Date.now() + 250;
+        movio = false;
+      }
+      fila.addEventListener("pointerup", soltar);
+      fila.addEventListener("pointercancel", soltar);
+      fila.addEventListener("pointerleave", soltar);
+      /* El arrastre no debe activar la pill al soltar. */
+      fila.addEventListener("click", function (e) {
+        if (Date.now() < suprimirClicHasta) {
+          e.preventDefault(); e.stopPropagation();
+        }
+      }, true);
+      fila.addEventListener("dragstart", function (e) { e.preventDefault(); });
+      fila.addEventListener("wheel", function (e) {
+        if (fila.scrollWidth <= fila.clientWidth) return;
+        var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (!delta) return;
+        var destino = fila.scrollLeft + delta;
+        var maximo = fila.scrollWidth - fila.clientWidth;
+        if ((delta < 0 && fila.scrollLeft <= 0) || (delta > 0 && fila.scrollLeft >= maximo)) return;
+        e.preventDefault();
+        fila.scrollLeft = Math.max(0, Math.min(maximo, destino));
+      }, { passive: false });
+    });
+  }
+
   function listaEpisodios(episodios, titulo, tagline) {
     if (!episodios.length) {
       return '<div class="estado-vacio"><img class="chispa-vacio ' + (estado.soloFavoritos && !estado.busqueda ? "chispa-flota" : "chispa-balanceo") + '" src="/img/chispa/' + (estado.soloFavoritos && !estado.busqueda ? "enamorada" : "duda") + '.svg" alt="" width="150" height="150" loading="lazy"><h2>Nada por aquí… ni un calcetín</h2>' +
@@ -2096,6 +2146,7 @@
 
     enlazarBuscador();
     activarCarruseles();
+    activarPills();
     observarRevelado();
     observarTarjetaEnfocada();
     retirarCarga();
@@ -2134,6 +2185,7 @@
         estado.soloFavoritos ? "Tus favoritos" : "Episodios", "");
     }
     activarCarruseles();
+    activarPills();
     observarRevelado();
     observarTarjetaEnfocada();
     actualizarBotonesPlay();
