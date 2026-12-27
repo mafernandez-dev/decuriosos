@@ -50,8 +50,20 @@
     if (ia !== ib) return ib - ia;
     return String(a.slug).localeCompare(String(b.slug));
   }
+  /* Publicación programada: un episodio con fecha futura
+     (publicaEl o fechaPublicacion, YYYY-MM-DD) queda oculto de
+     todo —tarjetas, buscador, favoritos, cola, Sorpréndeme,
+     conteos y ruta directa (404)— hasta que llega su día en
+     America/Mexico_City. Ese día aparece solo, con «Nuevo». */
+  var HOY_MX = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date());
+  function yaPublicado(ep) {
+    var fecha = String((ep && (ep.publicaEl || ep.fechaPublicacion)) || "").slice(0, 10);
+    return !fecha || fecha <= HOY_MX;
+  }
   var EPISODIOS = (Array.isArray(DATA.episodios) ? DATA.episodios : []).filter(function (ep) {
-    return ep && ep.slug && ep.titulo;
+    return ep && ep.slug && ep.titulo && yaPublicado(ep);
   }).sort(compararEpisodios);
   /* Solo los 3 episodios más recientes llevan la etiqueta "Nuevo";
      al publicar otros, la etiqueta pasa sola a los nuevos. */
@@ -1076,8 +1088,29 @@
   /* ------------------------------- Portada ------------------------------- */
   /* Episodio destacado del hero (config.episodioDestacado en
      episodios-respaldo.js). Si no existe, se muestra la imagen principal. */
+  /* Destacado: config.episodioDestacado manda si destacadoFijo
+     es true (especial de temporada). Si no, cuando el episodio
+     más reciente tiene menos de 7 días y es más nuevo que el
+     configurado, el hero rota solo a ese con etiqueta semanal. */
+  function destacadoActual() {
+    var fijo = CONFIG.episodioDestacado ? episodioPorSlug(CONFIG.episodioDestacado) : null;
+    if (CONFIG.destacadoFijo || !EPISODIOS.length) {
+      return { ep: fijo, etiqueta: CONFIG.etiquetaDestacado || "Episodio destacado" };
+    }
+    var reciente = EPISODIOS[0];
+    var fechaReciente = String(reciente.publicaEl || reciente.fechaPublicacion || "").slice(0, 10);
+    var fechaFijo = fijo ? String(fijo.publicaEl || fijo.fechaPublicacion || "").slice(0, 10) : "";
+    var hace7 = new Date(HOY_MX + "T12:00:00Z");
+    hace7.setUTCDate(hace7.getUTCDate() - 7);
+    var limite = hace7.toISOString().slice(0, 10);
+    if (fechaReciente && fechaReciente >= limite && fechaReciente > fechaFijo) {
+      return { ep: reciente, etiqueta: "Episodio destacado de la semana" };
+    }
+    return { ep: fijo, etiqueta: CONFIG.etiquetaDestacado || "Episodio destacado" };
+  }
   function heroDestacado() {
-    var ep = CONFIG.episodioDestacado ? episodioPorSlug(CONFIG.episodioDestacado) : null;
+    var destacado = destacadoActual();
+    var ep = destacado.ep;
     if (!ep) {
       return '<figure class="hero-foto"><span class="cinta" aria-hidden="true"></span>' +
         imgHtml({
@@ -1091,7 +1124,7 @@
     return '<article class="hero-destacado">' +
       '<a class="hero-destacado-imagen" href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '" aria-label="Leer y escuchar: ' + escapar(ep.titulo) + '">' +
         imgHtml({ src: img.src, alt: img.alt, ancho: img.ancho, alto: img.alto, prioritaria: true, clase: "hero-img" }) +
-        '<span class="hero-destacado-etiqueta">' + escapar(CONFIG.etiquetaDestacado || "Episodio destacado") + "</span>" +
+        '<span class="hero-destacado-etiqueta">' + escapar(destacado.etiqueta) + "</span>" +
       "</a>" +
       '<div class="hero-destacado-texto">' +
         '<h2 class="hero-destacado-titulo"><a href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '">' + escapar(ep.titulo) + "</a></h2>" +
@@ -1375,7 +1408,7 @@
   function renderAcerca() {
     estado.tipo = "acerca";
     estado.categoriaSlug = "";
-    var destacado = CONFIG.episodioDestacado ? episodioPorSlug(CONFIG.episodioDestacado) : null;
+    var destacado = destacadoActual().ep;
     actualizarHead({
       titulo: "Acerca de DeCuriosos | Humor absurdo y curiosidad",
       descripcion: "DeCuriosos es una página web con episodios cortitos de humor absurdo para leer y escuchar: misterios domésticos, animales con problemas humanos y ¿qué pasaría si?",

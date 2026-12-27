@@ -13,6 +13,11 @@
    6) urlSitio ya apunta a https://www.decuriosos.com.
    7) Las imágenes y el audio viven en Supabase Storage; aquí
       solo van sus URLs públicas.
+   8) Publicación programada: fechaPublicacion futura (o
+      publicaEl) oculta el episodio hasta ese día (hora de
+      Ciudad de México); en Supabase usa published_at futuro.
+   9) destacadoFijo: true fija el especial del hero; en
+      false, el hero rota solo al episodio de la semana.
    ============================================================ */
 window.PODCAST_DATA = {
   "config": {
@@ -31,7 +36,8 @@ window.PODCAST_DATA = {
     "anchoImagenPrincipal": 1200,
     "altoImagenPrincipal": 750,
     "episodioDestacado": "el-reno-que-pidio-vacaciones-en-plena-nochebuena",
-    "etiquetaDestacado": "Especial navideño · Episodio destacado"
+    "etiquetaDestacado": "Especial navideño · Episodio destacado",
+    "destacadoFijo": true
   },
   "categorias": [
     {

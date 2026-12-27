@@ -47,6 +47,25 @@ ok(/var VERSION = 'decuriosos-[a-z0-9]+';/.test(leer('sw.js')), 'sw.js declara V
 ok(!leer('index.html').includes('<script async src="https://www.googletagmanager.com'),
   'gtag.js no se carga sin consentimiento');
 
+
+/* Publicación programada: fixture futuro no debe filtrarse */
+const hoyMx = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
+}).format(new Date());
+const yaPublicado = ep => {
+  const f = String(ep.publicaEl || ep.fechaPublicacion || '').slice(0, 10);
+  return !f || f <= hoyMx;
+};
+ok(!yaPublicado({ slug: 'fixture-futuro', fechaPublicacion: '2999-01-01' }), 'episodio futuro queda oculto');
+ok(yaPublicado({ slug: 'fixture-hoy', fechaPublicacion: hoyMx }), 'episodio de hoy se muestra');
+ok(leer('script.js').includes('yaPublicado(ep)'), 'SPA filtra episodios futuros');
+ok(leer('scripts/prerender.mjs').includes("published_at', 'lte.'"), 'prerender pide solo publicados a Supabase');
+const respaldoTxt = leer('episodios-respaldo.js');
+const futuros = [...respaldoTxt.matchAll(/"slug":\s*"([^"]+)"[\s\S]*?"fechaPublicacion":\s*"(\d{4}-\d{2}-\d{2})"/g)]
+  .filter(m => m[2] > hoyMx).map(m => m[1]);
+ok(futuros.every(slug => !sitemap.includes('/articulos/' + slug + '/')),
+  'sitemap sin episodios futuros (' + futuros.length + ' programados)');
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);
