@@ -235,16 +235,23 @@
 
   function esFavorito(slug) { return !!FAVORITOS[slug]; }
   /* Chispa celebrando: saltito breve, no bloquea nada. */
+  var celebrandoChispa = false;
   function celebrarChispa() {
     try {
+      if (celebrandoChispa) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      celebrandoChispa = true;
       var img = document.createElement("img");
       img.src = "/img/chispa/celebrando.svg";
       img.alt = ""; img.setAttribute("aria-hidden", "true");
       img.className = "chispa-celebra";
+      var limpiar = function () { img.remove(); celebrandoChispa = false; };
+      img.addEventListener("animationend", limpiar, { once: true });
       document.body.appendChild(img);
-      setTimeout(function () { img.remove(); }, 1700);
-    } catch (e) { /* sin celebración */ }
+      /* Respaldo por si animationend no llega; la animación CSS lleva
+         forwards, así que nunca reaparece entre el fin y la limpieza. */
+      setTimeout(limpiar, 1750);
+    } catch (e) { celebrandoChispa = false; /* sin celebración */ }
   }
   function alternarFavorito(slug) {
     var ep = episodioPorSlug(slug);
@@ -1635,6 +1642,8 @@
     if (miniRoot.dataset.slug === ep.slug && miniRoot.querySelector(".mini-reproductor")) {
       /* Ya está dibujado: solo progreso y tiempo, sin recrearlo. */
       miniRoot.querySelector(".mini-progreso span").style.width = pct + "%";
+      var chispaMini = miniRoot.querySelector(".chispa-mini");
+      if (chispaMini) chispaMini.classList.toggle("chispa-rebota", !!estado.reproductor.sonando);
       miniRoot.querySelector(".mini-texto > span").textContent =
         (estado.reproductor.sonando ? "Sonando ahora" : "En pausa") + " · " + ep.categoria + " · " +
         formatoTiempo(estado.reproductor.tiempo) +
@@ -1685,6 +1694,11 @@
       var slug = boton.getAttribute("data-play");
       var ep = episodioPorSlug(slug);
       var sonando = estado.reproductor.slug === slug && estado.reproductor.sonando;
+      /* Solo tocar el botón si su estado cambió: reescribir el icono en
+         cada timeupdate reemplazaba el nodo entre el toque y el clic y
+         el botón «no agarraba» (había que dar varios clics). */
+      if (boton.dataset.sonando === String(sonando)) return;
+      boton.dataset.sonando = String(sonando);
       boton.setAttribute("aria-pressed", String(sonando));
       boton.innerHTML = icono(sonando ? "pausa" : "play");
       if (ep) {
@@ -1693,6 +1707,32 @@
           ep.titulo + (boton.classList.contains("boton-play-tarjeta") && !sonando ? " sin salir de aquí" : ""));
       }
     });
+    actualizarEcualizadores();
+  }
+
+  /* El indicador «reproduciendo» (barritas) sigue al episodio actual:
+     se quita de la tarjeta anterior y aparece en la nueva; al pausar
+     desaparece. Idempotente para no mover el DOM en cada timeupdate. */
+  function actualizarEcualizadores() {
+    var slug = estado.reproductor.sonando ? estado.reproductor.slug : "";
+    var boton = slug
+      ? document.querySelector('.boton-play-tarjeta[data-play="' + slug + '"]')
+      : null;
+    var destino = boton ? boton.parentNode : null;
+    var actuales = document.querySelectorAll(".tarjeta-media .ecualizador");
+    if (!destino) {
+      actuales.forEach(function (eq) { eq.remove(); });
+      return;
+    }
+    if (actuales.length === 1 && actuales[0].parentNode === destino) return;
+    actuales.forEach(function (eq) { eq.remove(); });
+    var eq = document.createElement("span");
+    eq.className = "ecualizador";
+    eq.setAttribute("aria-hidden", "true");
+    eq.innerHTML = '<span class="eq-bar"></span>' +
+      '<span class="eq-bar" style="animation-delay:150ms"></span>' +
+      '<span class="eq-bar" style="animation-delay:300ms"></span>';
+    destino.insertBefore(eq, boton);
   }
 
   function actualizarReproductor() {
