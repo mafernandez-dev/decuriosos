@@ -128,6 +128,7 @@ async function episodiosDesdeSupabase() {
     const u = new URL('/rest/v1/articles', sb.url);
     u.searchParams.set('select', 'id,slug,category,filter_tags,minutes,published_at,updated_at,image,cover_image_url,content_es,sources,seo_title_es,seo_desc_es,audio_url_es');
     u.searchParams.set('status', 'eq.published');
+    u.searchParams.set('published_at', 'lte.' + new Date().toISOString());
     u.searchParams.set('category', 'in.(' + categorias.map(c => c.slug).join(',') + ')');
     u.searchParams.set('order', 'published_at.desc');
     const r = await fetch(u, { headers: { apikey: sb.clave, Authorization: 'Bearer ' + sb.clave } });
@@ -188,6 +189,16 @@ const compararEpisodios = (a, b) => {
   if (ia !== ib) return ib - ia;
   return String(a.slug).localeCompare(String(b.slug));
 };
+/* Publicación programada: fuera los de fecha futura (día en
+   America/Mexico_City). Entran solos en el redespliegue
+   semanal posterior a su fecha. */
+const HOY_MX = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
+}).format(new Date());
+episodios = episodios.filter(ep => {
+  const fecha = String(ep.publicaEl || ep.fechaPublicacion || '').slice(0, 10);
+  return !fecha || fecha <= HOY_MX;
+});
 episodios.sort(compararEpisodios);
 const SLUGS_NUEVOS = new Set(episodios.slice(0, 3).map(ep => ep.slug));
 

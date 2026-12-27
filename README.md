@@ -45,3 +45,27 @@ No hay dependencias: solo Node 22.
 Vercel sirve el sitio; Cloudflare va delante y su caché se purga con el
 workflow `.github/workflows/cloudflare-purge.yml` tras cada despliegue.
 El dominio canónico es `www.decuriosos.com`; el host de Vercel redirige ahí.
+
+## Publicación programada semanal
+
+Para dejar episodios guardados y que salgan solos, uno por semana:
+
+1. Sube audio y portada a Supabase Storage como siempre.
+2. Inserta la fila en `articles` con `status = 'published'` y
+   `published_at` en la fecha futura elegida (p. ej. un lunes).
+   La RLS pública solo deja leer `published_at <= now()`, así que
+   nadie lo ve antes de tiempo.
+3. Agrega el mismo episodio a `episodios-respaldo.js` con
+   `fechaPublicacion` (o `publicaEl`) en esa misma fecha futura.
+   La SPA lo oculta de tarjetas, buscador, favoritos, cola,
+   Sorpréndeme, conteos y ruta directa hasta ese día
+   (America/Mexico_City); al llegar aparece con etiqueta «Nuevo».
+4. El prerender excluye futuros de HTML y sitemap. El workflow
+   semanal `redeploy-semanal.yml` (lunes 8:00 hora de Ciudad de
+   México) dispara un redespliegue vía deploy hook de Vercel para
+   que la página estática y el sitemap incluyan el episodio nuevo.
+
+Hero: con `destacadoFijo: true` en la config del respaldo, el
+especial fijado (`episodioDestacado`) no rota. Con `false`, si el
+episodio más reciente tiene menos de 7 días, el hero rota solo a
+ese con la etiqueta «Episodio destacado de la semana».
