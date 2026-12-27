@@ -502,6 +502,10 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   display: block; width: 3px; height: 14px; border-radius: 999px; transform-origin: bottom;
   background: #fff; animation: eq-bounce .7s ease-in-out infinite;
 }
+/* En pausa las barritas se quedan quietas y atenuadas: marcan el
+   episodio actual sin fingir que está sonando. */
+.ecualizador-pausado { opacity: .75; }
+.ecualizador-pausado .eq-bar { animation: none; transform: scaleY(.45); }
 .boton-play-tarjeta {
   position: absolute; right: .75rem; bottom: .75rem;
   display: grid; place-items: center;
@@ -567,6 +571,18 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 }
 .pie-enlaces a:hover, .pie-enlaces button:hover { text-decoration: underline; text-underline-offset: .2em; }
 .pie-copy { margin: 0; font-size: .88rem; }
+.pie-redes { display: inline-flex; align-items: center; gap: .5rem; }
+.pie-redes a {
+  display: grid; place-items: center;
+  width: 2.75rem; height: 2.75rem; border-radius: 999px;
+  border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--accent); text-decoration: none;
+  transition: transform .2s ease, background .2s ease, color .2s ease;
+}
+.pie-redes a:hover { background: var(--accent); color: var(--on-accent); transform: translateY(-2px); }
+.pie-redes a:active { transform: scale(.94); }
+.pie-redes .icono { width: 1.3rem; height: 1.3rem; }
+@media (prefers-reduced-motion: reduce) { .pie-redes a { transition: none; } }
 
 /* ------------------------- Navegación inferior ------------------------- */
 .pila-inferior {
