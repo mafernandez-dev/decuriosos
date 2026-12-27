@@ -312,10 +312,14 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   list-style: none; overflow-x: auto; overflow-y: hidden;
   scroll-snap-type: x proximity; scroll-padding-inline: 1rem;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  cursor: grab;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
 }
 .chips::-webkit-scrollbar { display: none; }
+.chips.arrastrando { cursor: grabbing; scroll-snap-type: none; }
+.chips.arrastrando .chip { pointer-events: none; }
+@media (hover: none) { .chips { cursor: auto; } }
 .chip { white-space: nowrap; }
 .chips li { flex: none; scroll-snap-align: start; }
 .chip {
@@ -498,14 +502,14 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 .insignia-duracion { left: .75rem; bottom: .75rem; background: rgba(0,0,0,.62); color: #fff; font-size: .88rem; }
 .ecualizador {
   position: absolute; right: .75rem; top: .75rem; z-index: 4;
-  display: flex; align-items: flex-end; gap: 3.5px;
-  height: 2.4rem; padding: 0 .7rem .55rem;
+  display: flex; align-items: center; justify-content: center; gap: 2.5px;
+  width: 2rem; height: 2rem; aspect-ratio: 1; flex: none; padding: 0;
   border: 1.5px solid rgba(255,255,255,.75);
-  border-radius: 999px; background: rgba(20,12,6,.78);
+  border-radius: 50%; background: rgba(20,12,6,.78);
   box-shadow: 0 6px 16px rgba(62,47,37,.35); pointer-events: none;
 }
 .eq-bar {
-  display: block; width: 4px; height: 18px; border-radius: 999px; transform-origin: bottom;
+  display: block; width: 3px; height: 13px; border-radius: 999px; transform-origin: center;
   background: #fff; animation: eq-bounce .7s ease-in-out infinite;
 }
 /* En pausa las barritas se quedan quietas y atenuadas: marcan el
