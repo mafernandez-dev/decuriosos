@@ -24,7 +24,8 @@
     "misterios-domesticos": "/img/categoria-misterios-domesticos.svg",
     "animales-con-problemas-humanos": "/img/categoria-animales.svg",
     "que-pasaria-si": "/img/categoria-que-pasaria-si.svg",
-    "ciencia-sin-bata": "/img/categoria-ciencia-sin-bata.svg"
+    "ciencia-sin-bata": "/img/categoria-ciencia-sin-bata.svg",
+    "historia-mal-contada": "/img/categoria-historia-mal-contada.svg"
   };
   var MINIATURA_TODOS = "/img/categoria-todos.svg";
   /* Portadas panorámicas completas para el encabezado de categoría */
@@ -32,7 +33,8 @@
     "misterios-domesticos": "/img/portada-categoria-misterios-domesticos.svg",
     "animales-con-problemas-humanos": "/img/portada-categoria-animales.svg",
     "que-pasaria-si": "/img/portada-categoria-que-pasaria-si.svg",
-    "ciencia-sin-bata": "/img/portada-categoria-ciencia-sin-bata.svg"
+    "ciencia-sin-bata": "/img/portada-categoria-ciencia-sin-bata.svg",
+    "historia-mal-contada": "/img/portada-categoria-historia-mal-contada.svg"
   };
   CATEGORIAS.forEach(function (c) {
     if (MINIATURAS_CATEGORIA[c.slug]) { c.imagen = MINIATURAS_CATEGORIA[c.slug]; c.ancho = 480; c.alto = 480; }

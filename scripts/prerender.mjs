@@ -30,7 +30,8 @@ const CATEGORIAS_BASE = [
   { slug: 'misterios-domesticos', nombre: 'Misterios Domésticos', descripcion: 'Cosas de la casa investigadas como crímenes', metaDescripcion: 'Misterios domésticos con humor absurdo: calcetines desaparecidos, sillas llenas de ropa y otros crímenes cotidianos para leer y escuchar.' },
   { slug: 'animales-con-problemas-humanos', nombre: 'Animales con problemas humanos', descripcion: 'Trabajo, estrés y jefes peludos', metaDescripcion: 'Animales con problemas humanos: gatos jefes, palomas inspectoras y humor absurdo sobre trabajo, estrés y vida cotidiana.' },
   { slug: 'que-pasaria-si', nombre: '¿Qué pasaría si?', descripcion: 'Ideas imposibles llevadas al extremo', metaDescripcion: '¿Qué pasaría si los lunes fueran opcionales o pudiéramos hibernar? Ideas imposibles con humor absurdo para leer y escuchar.' },
-  { slug: 'ciencia-sin-bata', nombre: 'Ciencia sin bata', descripcion: 'Datos reales llevados al absurdo', metaDescripcion: 'Ciencia sin bata: datos reales llevados al absurdo, del cuerpo-estufa a Venus, para leer y escuchar en DeCuriosos.' }
+  { slug: 'ciencia-sin-bata', nombre: 'Ciencia sin bata', descripcion: 'Datos reales llevados al absurdo', metaDescripcion: 'Ciencia sin bata: datos reales llevados al absurdo, del cuerpo-estufa a Venus, para leer y escuchar en DeCuriosos.' },
+  { slug: 'historia-mal-contada', nombre: 'Historia mal contada', descripcion: 'Hechos reales contados como chisme', metaDescripcion: 'Historia mal contada: hechos reales contados como chisme, de la oreja de Jenkins a los mamuts con pirámides, para leer y escuchar en DeCuriosos.' }
 ];
 
 /* ---------------- Utilidades ---------------- */
@@ -87,13 +88,15 @@ const MINIATURAS_CATEGORIA = {
   'misterios-domesticos': '/img/categoria-misterios-domesticos.svg',
   'animales-con-problemas-humanos': '/img/categoria-animales.svg',
   'que-pasaria-si': '/img/categoria-que-pasaria-si.svg',
-  'ciencia-sin-bata': '/img/categoria-ciencia-sin-bata.svg'
+  'ciencia-sin-bata': '/img/categoria-ciencia-sin-bata.svg',
+  'historia-mal-contada': '/img/categoria-historia-mal-contada.svg'
 };
 const PORTADAS_CATEGORIA = {
   'misterios-domesticos': '/img/portada-categoria-misterios-domesticos.svg',
   'animales-con-problemas-humanos': '/img/portada-categoria-animales.svg',
   'que-pasaria-si': '/img/portada-categoria-que-pasaria-si.svg',
-  'ciencia-sin-bata': '/img/portada-categoria-ciencia-sin-bata.svg'
+  'ciencia-sin-bata': '/img/portada-categoria-ciencia-sin-bata.svg',
+  'historia-mal-contada': '/img/portada-categoria-historia-mal-contada.svg'
 };
 const categorias = CATEGORIAS_BASE.map(base => {
   const local = respaldo && (respaldo.categorias || []).find(c => c.slug === base.slug);
