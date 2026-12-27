@@ -111,8 +111,24 @@
     siguiente: '<path d="M6 5.5v13l8.5-6.5z"/><path d="M17.5 5.5v13"/>',
     anterior: '<path d="M18 5.5v13L9.5 12z"/><path d="M6.5 5.5v13"/>',
     sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
-    lista: '<path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/>'
+    lista: '<path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/>',
+    facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+    instagram: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.4 6.6h.01"/>',
+    tiktok: '<path d="M9 12.5a4 4 0 1 0 4 4V4.5a5.2 5.2 0 0 0 5 5"/>'
   };
+
+  var REDES = [
+    { nombre: "Facebook", icono: "facebook", url: "https://www.facebook.com/share/1AQQNrHrTE/" },
+    { nombre: "Instagram", icono: "instagram", url: "https://www.instagram.com/decuriosos.oficial" },
+    { nombre: "TikTok", icono: "tiktok", url: "https://www.tiktok.com/@decuriosos.com" }
+  ];
+
+  function redesHtml() {
+    return '<nav class="pie-redes" aria-label="Redes sociales de DeCuriosos">' +
+      REDES.map(function (r) {
+        return '<a href="' + r.url + '" target="_blank" rel="noopener noreferrer" aria-label="DeCuriosos en ' + r.nombre + ' (se abre en otra pestaña)">' + icono(r.icono) + "</a>";
+      }).join("") + "</nav>";
+  }
 
   function icono(nombre, clase) {
     if (nombre === "play") {
@@ -817,6 +833,8 @@
         '<button type="button" class="dc-cookies-enlace" data-cookies>Cookies</button>' +
       "</nav>" +
       '<span class="pie-sep" aria-hidden="true">·</span>' +
+      redesHtml() +
+      '<span class="pie-sep" aria-hidden="true">·</span>' +
       '<p class="pie-copy">© ' + anio + ' DeCuriosos</p>' +
     "</footer>";
   }
@@ -864,7 +882,7 @@
             '<button class="boton-favorito' + (esFavorito(ep.slug) ? " activo" : "") + '" type="button" data-favorito="' + escapar(ep.slug) + '" data-icono-clase="icono-pequeno" aria-pressed="' + esFavorito(ep.slug) + '" aria-label="' + (esFavorito(ep.slug) ? "Quitar de favoritos: " : "Agregar a favoritos: ") + escapar(ep.titulo) + '">' + icono(esFavorito(ep.slug) ? "corazon-lleno" : "corazon", "icono-pequeno") + "</button>" +
             '<button class="boton-compartir" type="button" data-compartir="' + escapar(ep.slug) + '" aria-label="Compartir: ' + escapar(ep.titulo) + '">' + icono("compartir", "icono-pequeno") + "</button>" +
           "</span>" +
-          (sonando ? '<span class="ecualizador" aria-hidden="true"><span class="eq-bar"></span><span class="eq-bar" style="animation-delay:150ms"></span><span class="eq-bar" style="animation-delay:300ms"></span></span>' : "") +
+          (esActual ? '<span class="ecualizador' + (sonando ? "" : " ecualizador-pausado") + '" aria-hidden="true"><span class="eq-bar"></span><span class="eq-bar" style="animation-delay:150ms"></span><span class="eq-bar" style="animation-delay:300ms"></span></span>' : "") +
           (ESCUCHADOS[ep.slug] ? '<img class="cinta-escuchado" src="img/escuchado.svg" alt="Episodio escuchado" width="480" height="148" loading="lazy" decoding="async">' : "") +
           (ep.duracion ? '<span class="insignia insignia-duracion">' + icono("reloj", "icono-pequeno") + escapar(ep.duracion) + "</span>" : "") +
           (ep.audio ? '<button class="boton-play-tarjeta" type="button" data-play="' + escapar(ep.slug) + '" aria-pressed="' + sonando + '" aria-label="' + (sonando ? "Pausar " : "Escuchar ") + escapar(ep.titulo) + (sonando ? "" : " sin salir de aquí") + '">' + icono(sonando ? "pausa" : "play") + "</button>" : "") +
@@ -1711,10 +1729,12 @@
   }
 
   /* El indicador «reproduciendo» (barritas) sigue al episodio actual:
-     se quita de la tarjeta anterior y aparece en la nueva; al pausar
-     desaparece. Idempotente para no mover el DOM en cada timeupdate. */
+     se quita de la tarjeta anterior y aparece en la nueva. Al pausar
+     se queda quieto y atenuado (no desaparece) para que se note cuál
+     es el episodio actual; solo se va al cerrar el reproductor.
+     Idempotente para no mover el DOM en cada timeupdate. */
   function actualizarEcualizadores() {
-    var slug = estado.reproductor.sonando ? estado.reproductor.slug : "";
+    var slug = estado.reproductor.slug;
     var boton = slug
       ? document.querySelector('.boton-play-tarjeta[data-play="' + slug + '"]')
       : null;
@@ -1724,10 +1744,13 @@
       actuales.forEach(function (eq) { eq.remove(); });
       return;
     }
-    if (actuales.length === 1 && actuales[0].parentNode === destino) return;
+    if (actuales.length === 1 && actuales[0].parentNode === destino) {
+      actuales[0].classList.toggle("ecualizador-pausado", !estado.reproductor.sonando);
+      return;
+    }
     actuales.forEach(function (eq) { eq.remove(); });
     var eq = document.createElement("span");
-    eq.className = "ecualizador";
+    eq.className = "ecualizador" + (estado.reproductor.sonando ? "" : " ecualizador-pausado");
     eq.setAttribute("aria-hidden", "true");
     eq.innerHTML = '<span class="eq-bar"></span>' +
       '<span class="eq-bar" style="animation-delay:150ms"></span>' +
