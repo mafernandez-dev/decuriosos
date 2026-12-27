@@ -302,17 +302,21 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   width: 2.25rem; height: 2.25rem;
   border: 0; border-radius: 999px; background: transparent; color: var(--dim);
 }
+/* Una sola línea siempre: desplazamiento horizontal suave, sin barra
+   visible; centrada cuando cabe y con degradado en los bordes
+   cuando hay más pills fuera de vista. */
 .chips {
-  display: flex; gap: .5rem;
-  margin: .75rem -1rem 0; padding: 0 1rem .25rem;
-  list-style: none; overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  display: flex; flex-wrap: nowrap; gap: .5rem;
+  width: fit-content; max-width: calc(100% + 2rem);
+  margin: .75rem auto 0; padding: 0 1rem .25rem;
+  list-style: none; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x proximity; scroll-padding-inline: 1rem;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
 }
 .chips::-webkit-scrollbar { display: none; }
-@media (min-width: 640px) {
-  .chips { flex-wrap: wrap; justify-content: center; overflow: visible; margin-inline: 0; padding-inline: 0; }
-}
+.chip { white-space: nowrap; }
 .chips li { flex: none; scroll-snap-align: start; }
 .chip {
   display: inline-flex; align-items: center; gap: .5rem;
@@ -493,19 +497,21 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 }
 .insignia-duracion { left: .75rem; bottom: .75rem; background: rgba(0,0,0,.62); color: #fff; font-size: .88rem; }
 .ecualizador {
-  position: absolute; right: .75rem; top: .75rem;
-  display: flex; align-items: flex-end; gap: 3px;
-  height: 2rem; padding: 0 .6rem .5rem;
-  border-radius: 999px; background: rgba(0,0,0,.55); pointer-events: none;
+  position: absolute; right: .75rem; top: .75rem; z-index: 4;
+  display: flex; align-items: flex-end; gap: 3.5px;
+  height: 2.4rem; padding: 0 .7rem .55rem;
+  border: 1.5px solid rgba(255,255,255,.75);
+  border-radius: 999px; background: rgba(20,12,6,.78);
+  box-shadow: 0 6px 16px rgba(62,47,37,.35); pointer-events: none;
 }
 .eq-bar {
-  display: block; width: 3px; height: 14px; border-radius: 999px; transform-origin: bottom;
+  display: block; width: 4px; height: 18px; border-radius: 999px; transform-origin: bottom;
   background: #fff; animation: eq-bounce .7s ease-in-out infinite;
 }
 /* En pausa las barritas se quedan quietas y atenuadas: marcan el
    episodio actual sin fingir que está sonando. */
-.ecualizador-pausado { opacity: .75; }
-.ecualizador-pausado .eq-bar { animation: none; transform: scaleY(.45); }
+.ecualizador-pausado { opacity: .95; }
+.ecualizador-pausado .eq-bar { animation: none; transform: scaleY(.62); }
 .boton-play-tarjeta {
   position: absolute; right: .75rem; bottom: .75rem;
   display: grid; place-items: center;
@@ -1324,7 +1330,7 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 .tarjeta-media .tarjeta-acciones { right: 1.05rem; top: 1.05rem; z-index: 3; }
 .tarjeta-media .boton-play-tarjeta { right: 1.05rem; bottom: 1.05rem; z-index: 3; }
 .tarjeta-media .insignia-duracion { left: 1.05rem; bottom: 1.05rem; z-index: 3; }
-.tarjeta-media .ecualizador { right: 1.05rem; top: 4.2rem; z-index: 3; }
+.tarjeta-media .ecualizador { right: 1.05rem; top: 4.35rem; z-index: 4; }
 .tarjeta-media img.cinta-escuchado { z-index: 3; width: 42%; bottom: .85rem; }
 .tarjeta-texto {
   display: block;
