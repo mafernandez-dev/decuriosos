@@ -1429,3 +1429,37 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 @media (prefers-reduced-motion: reduce) {
   .toast-dormir { transition: none; }
 }
+
+/* ---------- Hero con cariño (2026-12-27) ---------- */
+.hero {
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--mustard) 34%, transparent) 1.6px, transparent 2.2px),
+    radial-gradient(circle, color-mix(in srgb, var(--accent-soft) 26%, transparent) 1.3px, transparent 1.9px),
+    radial-gradient(circle, color-mix(in srgb, var(--sage) 24%, transparent) 1.2px, transparent 1.8px);
+  background-size: 150px 150px, 210px 210px, 260px 260px;
+  background-position: 18px 26px, 92px 64px, 44px 118px;
+}
+.hero-titulo { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.hero-chispa { width: 3.4rem; height: 3.4rem; object-fit: contain; flex: none; }
+@media (min-width: 768px) { .hero-chispa { width: 4.4rem; height: 4.4rem; } }
+.hero-destacado-imagen .hero-img {
+  box-shadow: 10px 12px 0 color-mix(in srgb, var(--mustard) 55%, transparent),
+    0 22px 44px rgba(122, 74, 40, .20), 0 6px 16px rgba(122, 74, 40, .14);
+  transition: transform .45s ease, box-shadow .45s ease;
+}
+.hero-destacado-etiqueta { transform: rotate(-2deg); }
+@media (hover: hover) and (pointer: fine) {
+  .hero-destacado-imagen:hover .hero-img {
+    transform: rotate(0deg) translateY(-4px);
+    box-shadow: 14px 16px 0 color-mix(in srgb, var(--mustard) 55%, transparent),
+      0 28px 52px rgba(122, 74, 40, .24), 0 8px 20px rgba(122, 74, 40, .16);
+  }
+}
+@media (hover: none) {
+  .hero-destacado-imagen:hover .hero-img { transform: rotate(-1.1deg); }
+}
+.datos-temporada [data-conteo] { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-chispa { animation: none; }
+  .hero-destacado-imagen .hero-img { transition: none; }
+}

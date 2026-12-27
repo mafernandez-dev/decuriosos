@@ -1104,6 +1104,25 @@
     "</article>";
   }
 
+  var conteoHecho = false;
+  function animarConteos() {
+    if (conteoHecho) return;
+    conteoHecho = true;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    app.querySelectorAll("[data-conteo]").forEach(function (el) {
+      var meta = Number(el.getAttribute("data-conteo")) || 0;
+      var inicio = null;
+      function paso(ts) {
+        if (!inicio) inicio = ts;
+        var p = Math.min((ts - inicio) / 1000, 1);
+        el.textContent = Math.round(meta * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(paso);
+      }
+      el.textContent = "0";
+      requestAnimationFrame(paso);
+    });
+  }
+
   function renderInicio() {
     estado.tipo = "inicio";
     estado.categoriaSlug = "";
@@ -1130,12 +1149,12 @@
         '<section class="hero" aria-labelledby="titulo-portada">' +
           '<div class="hero-texto">' +
             '<p class="etiqueta">' + icono("cafe", "icono-pequeno") + "Humor absurdo, sin prisa</p>" +
-            '<h1 id="titulo-portada" tabindex="-1" data-foco><span class="titulo-garabato">DeCuriosos<svg class="garabato" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 40 3, 75 12, 112 7 S 185 4, 217 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span></h1>' +
+            '<h1 id="titulo-portada" class="hero-titulo" tabindex="-1" data-foco><span class="titulo-garabato">DeCuriosos<svg class="garabato" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 40 3, 75 12, 112 7 S 185 4, 217 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span><img class="hero-chispa chispa-flota" src="/img/chispa/saludo.svg" alt="" aria-hidden="true" width="72" height="72"></h1>' +
             '<p class="hero-descripcion">Calcetines que desaparecen, gatos que son jefes, palomas inspectoras y lunes opcionales. Episodios cortitos de humor cotidiano para leer y escuchar con un café en la mano.</p>' +
             '<ul class="datos-temporada" aria-label="Datos de la temporada">' +
-              "<li>" + icono("audifonos", "icono-pequeno") + EPISODIOS.length + (EPISODIOS.length === 1 ? " episodio" : " episodios") + "</li>" +
-              (minutos ? "<li>" + icono("reloj", "icono-pequeno") + minutos + " minutos de temporada</li>" : "") +
-              "<li>" + icono("categorias", "icono-pequeno") + CATEGORIAS.length + " categorías</li>" +
+              "<li>" + icono("audifonos", "icono-pequeno") + '<span data-conteo="' + EPISODIOS.length + '">' + EPISODIOS.length + "</span>" + (EPISODIOS.length === 1 ? " episodio" : " episodios") + "</li>" +
+              (minutos ? "<li>" + icono("reloj", "icono-pequeno") + '<span data-conteo="' + minutos + '">' + minutos + "</span> minutos de temporada</li>" : "") +
+              "<li>" + icono("categorias", "icono-pequeno") + '<span data-conteo="' + CATEGORIAS.length + '">' + CATEGORIAS.length + "</span> categorías</li>" +
             "</ul>" +
           "</div>" +
           heroDestacado() +
@@ -1146,6 +1165,7 @@
       "</main>" +
       '<div class="pila-inferior">' + navInferior("inicio") + "</div>";
     document.body.classList.remove("sin-nav-inferior");
+    animarConteos();
   }
 
   /* ------------------------------ Categoría ------------------------------ */
