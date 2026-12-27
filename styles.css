@@ -618,9 +618,9 @@ body.sin-nav-inferior .mini-reproductor { padding-bottom: var(--safe-bottom); }
     padding-bottom: 0;
   }
 }
-.mini-progreso { position: absolute; inset-inline: 0; top: 0; height: 3px; overflow: hidden; }
-@media (min-width: 768px) { .mini-progreso { border-radius: 999px 999px 0 0; } }
-.mini-progreso span { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
+.mini-progreso { position: absolute; inset-inline: 1.75rem; top: 2px; height: 3px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--accent) 18%, transparent); pointer-events: none; }
+@media (min-width: 768px) { .mini-progreso { inset-inline: 2.75rem; } }
+.mini-progreso span { display: block; height: 100%; max-width: 100%; border-radius: inherit; background: var(--accent); transition: width .3s linear; }
 .mini-interior {
   display: flex; align-items: center; gap: .75rem;
   max-width: 48rem; margin-inline: auto; padding: .5rem .75rem;
@@ -644,7 +644,7 @@ body.sin-nav-inferior .mini-reproductor { padding-bottom: var(--safe-bottom); }
 }
 .boton-play-mini {
   display: grid; place-items: center; flex: none;
-  width: 2.75rem; height: 2.75rem;
+  width: 3rem; height: 3rem; touch-action: manipulation;
   border: 0; border-radius: 999px;
   background: var(--accent); color: var(--on-accent);
   box-shadow: var(--shadow);
@@ -1380,7 +1380,7 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 .chispa-acerca{width:220px;height:220px;object-fit:contain;display:block;margin:0 auto 1.5rem}
 .chispa-mini{width:44px;height:44px;object-fit:contain;flex:none;align-self:center}
 .chispa-dormida{width:26px;height:26px;object-fit:contain;vertical-align:-7px}
-.chispa-celebra{position:fixed;right:1rem;bottom:5.5rem;width:96px;height:96px;object-fit:contain;z-index:60;pointer-events:none;animation:chispa-salto 1.6s ease-in-out}
+.chispa-celebra{position:fixed;right:1rem;bottom:5.5rem;width:96px;height:96px;object-fit:contain;z-index:60;pointer-events:none;animation:chispa-salto 1.6s ease-in-out forwards}
 @keyframes chispa-salto{0%{transform:translateY(24px) scale(.8);opacity:0}25%{transform:translateY(-14px) scale(1.05);opacity:1}45%{transform:translateY(0)}65%{transform:translateY(-8px)}100%{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.chispa-flota,.chispa-balanceo,.chispa-rebota,.chispa-celebra{animation:none}}
 
