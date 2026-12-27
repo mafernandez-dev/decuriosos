@@ -73,9 +73,349 @@ window.PODCAST_DATA = {
       "alt": "Ilustración de un curioso rodeado de planetas, un dinosaurio, una abeja y matraces",
       "ancho": 480,
       "alto": 480
+    },
+    {
+      "nombre": "Historia mal contada",
+      "slug": "historia-mal-contada",
+      "descripcion": "Hechos reales contados como chisme",
+      "metaDescripcion": "Historia mal contada: hechos reales contados como chisme, de la oreja de Jenkins a los mamuts con pirámides, para leer y escuchar en DeCuriosos.",
+      "imagen": "/img/categoria-historia-mal-contada.svg",
+      "alt": "Ilustración de un curioso entre personajes y escenas de la historia",
+      "ancho": 480,
+      "alto": 480
     }
   ],
   "episodios": [
+    {
+      "id": 51,
+      "slug": "habia-mamuts-cuando-ya-existian-las-piramides",
+      "titulo": "Había mamuts cuando ya existían las pirámides",
+      "seoTitle": "Había mamuts cuando ya existían las pirámides | DeCuriosos",
+      "metaTitle": "Había mamuts cuando ya existían las pirámides | DeCuriosos",
+      "descripcion": "Los últimos mamuts de la isla Wrangel vivieron hasta hacia 2000 a.C., cuando la Gran Pirámide, de hacia 2560 a.C., ya llevaba siglos en pie.",
+      "metaDescripcion": "Había mamuts cuando ya existían las pirámides: la población de la isla Wrangel sobrevivió hasta hace unos 4.000 años, siglos después de la Gran Pirámide.",
+      "categoria": "Historia mal contada",
+      "duracion": "4:03",
+      "palabraClave": "mamuts",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/habia-mamuts-cuando-ya-existian-las-piramides.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/habia-mamuts-cuando-ya-existian-las-piramides.webp",
+      "altImagen": "Ilustración del episodio Había mamuts cuando ya existían las pirámides",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "La mayoría de los mamuts desapareció hace 10.000-12.000 años, pero en la isla Wrangel sobrevivieron hasta hace unos 4.000 años.",
+      "veredicto": "La mayoría de los mamuts desapareció hace 10.000-12.000 años, pero en la isla Wrangel sobrevivieron hasta hace unos 4.000 años.",
+      "fuentes": [
+        {
+          "title": "Mamut lanudo",
+          "url": "https://atlasdeanimales.com/animales-extintos/megafauna-pleistoceno/mamut-lanudo/",
+          "note": "Datos sobre el mamut lanudo, su desaparición general y la población tardía de la isla Wrangel."
+        },
+        {
+          "title": "Había mamuts cuando se construyeron las pirámides",
+          "url": "https://tidumi.app/es/blog/habia-mamuts-cuando-se-construyeron-las-piramides/",
+          "note": "La comparación entre los últimos mamuts de Wrangel y la antigüedad de la Gran Pirámide."
+        }
+      ],
+      "contenido": "# Había mamuts cuando ya existían las pirámides\n\n## La extinción que no fue de golpe\n\nLa mayoría de los mamuts desapareció hace unos 10.000 o 12.000 años, al final de la última glaciación. Esa es la versión que casi todos aprendimos: mamut, hielo, extinción y fin de la historia. Pero la realidad dejó una nota al pie enorme y peluda en una isla del Ártico ruso llamada Wrangel, donde una población aguantó miles de años más.\n\nEsa excepción rompe la idea de que la prehistoria terminó de golpe, como si alguien hubiera apagado a los mamuts y encendido las civilizaciones. Los cambios fueron graduales y desiguales según el lugar. Mientras en unas regiones el mundo ya era otro, en Wrangel seguía habiendo mamuts caminando sobre el frío.\n\n## Seis mil años aislados en Wrangel\n\nCuando subió el nivel del mar, una población de mamuts quedó aislada en la isla Wrangel, sin poder salir. Allí sobrevivió unos 6.000 años, con más de 200 generaciones en una población pequeña. Generación tras generación, esos mamuts nacieron y murieron en la misma isla, mientras el resto del planeta cambiaba por completo sin que ellos lo supieran.\n\nSobrevivieron hasta hace unos 4.000 años, alrededor del año 2000 a.C. Es una cifra que cuesta ubicar: no hablamos de los albores de la humanidad, sino de una época en la que ya existían ciudades, escritura y grandes monumentos en otras partes del mundo. La isla funcionó como una cápsula del tiempo involuntaria.\n\n## Pirámides en pie, mamuts vivos\n\nLa Gran Pirámide de Guiza se construyó hacia 2560 a.C. Por tanto, cuando los últimos mamuts de Wrangel murieron, hacia 2000 a.C., la pirámide ya llevaba siglos en pie. Ya era un monumento antiguo. Y, al mismo tiempo, todavía había mamuts vivos en el Ártico. No en Egipto ni posando junto a la pirámide, claro, pero compartiendo planeta y época.\n\nEl contraste es lo que hace irresistible el dato. En Egipto, una civilización había levantado una de las construcciones más famosas de la historia. En una isla lejana del norte, un grupo de mamuts seguía su vida sin enterarse de nada. La historia no avanza en fila ordenada: se solapa, y a veces produce cruces que ni el cine se atreve a imaginar.\n\n## Un final sin culpable claro\n\n¿Por qué desaparecieron finalmente los mamuts de Wrangel? La causa exacta sigue sin estar clara. Se consideran factores como el tamaño reducido de la población, cambios ambientales, enfermedades o eventos repentinos. Lo que sí se sabe es que los humanos llegaron a la isla siglos después de su desaparición, así que en este caso no fuimos los responsables directos.\n\nEse matiz cierra bien la historia: una extinción lenta, en silencio, en una isla remota, mientras la Gran Pirámide ya miraba el desierto desde hacía siglos. Había mamuts cuando ya existían las pirámides. Si eso no es historia mal contada, es difícil saber qué lo sería.\n\n## Preguntas frecuentes\n\n### ¿Había mamuts cuando se construyeron las pirámides?\n\nLa mayoría de los mamuts ya había desaparecido, pero la población aislada de la isla Wrangel sobrevivió hasta hace unos 4.000 años, hacia 2000 a.C. La Gran Pirámide, de hacia 2560 a.C., ya llevaba siglos en pie cuando murieron los últimos.\n\n### ¿Los humanos acabaron con los mamuts de Wrangel?\n\nNo hay evidencia de ello: los humanos llegaron a la isla siglos después de la desaparición de esos mamuts, y la causa final de su extinción sigue siendo incierta.\n\n### ¿Qué es Historia mal contada?\n\nEs una categoría de DeCuriosos dedicada a hechos reales que suenan imposibles o que solemos ubicar mal en el tiempo. Cada episodio cuenta la historia con humor, pero respetando los datos y sus matices.\n"
+    },
+    {
+      "id": 50,
+      "slug": "oxford-ya-daba-clases-antes-de-tenochtitlan",
+      "titulo": "Oxford ya daba clases antes de Tenochtitlan",
+      "seoTitle": "Oxford ya daba clases antes de Tenochtitlan | DeCuriosos",
+      "metaTitle": "Oxford ya daba clases antes de Tenochtitlan | DeCuriosos",
+      "descripcion": "Oxford ya tenía maestros y alumnos en 1096, siglos antes de Tenochtitlan (hacia 1325) y del imperio mexica (1428). Y sigue abierta unos 930 años después.",
+      "metaDescripcion": "Oxford daba clases desde 1096, antes de Tenochtitlan (1325) y del imperio mexica (1428-1521). El matiz: eran maestros y alumnos, no un campus moderno.",
+      "categoria": "Historia mal contada",
+      "duracion": "4:17",
+      "palabraClave": "Oxford",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/oxford-ya-daba-clases-antes-de-tenochtitlan.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/oxford-ya-daba-clases-antes-de-tenochtitlan.webp",
+      "altImagen": "Ilustración del episodio Oxford ya daba clases antes de Tenochtitlan",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "Hay enseñanza documentada en Oxford desde 1096. Tenochtitlan se fundó hacia 1325: 229 años después.",
+      "veredicto": "Hay enseñanza documentada en Oxford desde 1096. Tenochtitlan se fundó hacia 1325: 229 años después.",
+      "fuentes": [
+        {
+          "title": "Oxford y el imperio azteca: la comparación de fechas",
+          "url": "https://curiousmundi.com/es/oxford-imperio-azteca",
+          "note": "La comparación entre la enseñanza en Oxford desde 1096 y las fechas de Tenochtitlan y el imperio mexica."
+        },
+        {
+          "title": "La Universidad de Oxford es más antigua que el imperio azteca",
+          "url": "https://cultivarte.mx/la-universidad-de-oxford-es-mas-antigua-que-el-imperio-azteca/",
+          "note": "Explicación divulgativa de por qué Oxford ya existía antes que el imperio mexica."
+        }
+      ],
+      "contenido": "# Oxford ya daba clases antes de Tenochtitlan\n\n## 1096: clases sin campus moderno\n\nLa Universidad de Oxford no tiene una fecha de fundación clara y única. Lo que sí existe es enseñanza documentada en Oxford desde 1096: maestros y alumnos trabajando allí a finales del siglo XI. El matiz importa, porque no hablamos de un campus moderno con cafetería y wifi, sino de una comunidad de enseñanza que fue tomando forma con el tiempo.\n\nEsa actividad creció en 1167, cuando estudiar en París se complicó para muchos estudiantes ingleses, y en 1248 una carta real reconoció a la universidad. El orden fue muy humano: primero se enseñaba, después llegó la estructura y al final el reconocimiento oficial. Aun con ese matiz, en 1096 Oxford ya estaba en marcha.\n\n## 1325: nace Tenochtitlan\n\nTenochtitlan, la gran ciudad mexica construida sobre el lago de Texcoco, se fundó alrededor de 1325. La resta es sencilla y demoledora: 1325 menos 1096 son 229 años. Cuando los mexicas fundaron su ciudad, en Oxford ya llevaban más de dos siglos enseñando, con generaciones de maestros y alumnos sucediéndose.\n\nNo se trata de comparar el valor de dos culturas, sino de ordenar el calendario. Nuestro cerebro suele imaginar que todo lo antiguo ocurrió a la vez, en un mismo pasado borroso. Pero mientras una ciudad nacía sobre un lago en América, en Inglaterra una institución de enseñanza ya era veterana.\n\n## 1428-1521: un imperio de 93 años\n\nSi hablamos del imperio mexica, la distancia aumenta. La Triple Alianza que dio forma a ese poder se formó en 1428, es decir, 332 años después de 1096. Oxford ya era antigua cuando el imperio mexica apenas comenzaba su etapa de expansión. Es como llegar a una fiesta y descubrir que alguien lleva allí desde antes de que construyeran la casa.\n\nEse imperio cayó en 1521 con la conquista de Tenochtitlan. Desde 1428, duró unos 93 años: menos de un siglo. Fue poderoso, extenso e impresionante, pero breve en términos de calendario. Y durante todo ese tiempo, Oxford siguió con sus clases, exámenes y discusiones, ajena a lo que ocurría al otro lado del océano.\n\n## Novecientos treinta años después\n\nOxford sigue abierta hoy, con unos 930 años de enseñanza documentada desde 1096. Ha visto pasar reyes, guerras, la imprenta, revoluciones científicas y generaciones incontables de estudiantes trasnochados. Tenochtitlan, en cambio, quedó bajo la actual Ciudad de México, y su etapa como ciudad mexica fue mucho más corta, aunque su huella histórica sea inmensa.\n\nLa lección no es que una historia importe más que la otra. Es que la historia avanza en paralelo, en lugares que no se conocen entre sí, y a veces las comparaciones de fechas resultan absurdas. Oxford daba clases antes de Tenochtitlan, antes del imperio mexica, y todavía las da. El calendario, bien mirado, es un chiste muy serio.\n\n## Preguntas frecuentes\n\n### ¿Oxford es más antigua que Tenochtitlan?\n\nSí. Hay enseñanza documentada en Oxford desde 1096 y Tenochtitlan se fundó hacia 1325, unos 229 años después. El matiz es que en 1096 eran maestros y alumnos, no un campus moderno.\n\n### ¿Cuánto duró el imperio mexica?\n\nDesde la formación de la Triple Alianza en 1428 hasta la caída de Tenochtitlan en 1521 pasaron unos 93 años, menos de un siglo.\n\n### ¿Qué es Historia mal contada?\n\nEs una categoría de DeCuriosos dedicada a hechos reales que suenan imposibles o que solemos ubicar mal en el tiempo. Cada episodio cuenta la historia con humor, pero respetando los datos y sus matices.\n"
+    },
+    {
+      "id": 49,
+      "slug": "cleopatra-estuvo-mas-cerca-del-iphone",
+      "titulo": "Cleopatra estuvo más cerca del iPhone",
+      "seoTitle": "Cleopatra estuvo más cerca del iPhone | DeCuriosos",
+      "metaTitle": "Cleopatra estuvo más cerca del iPhone | DeCuriosos",
+      "descripcion": "Cleopatra vivió más cerca en el tiempo del primer iPhone que de la construcción de la Gran Pirámide. Para ella, las pirámides ya eran antigüedades.",
+      "metaDescripcion": "Cleopatra estuvo más cerca del iPhone que de las pirámides: Gran Pirámide hacia 2560 a.C., Cleopatra 69-30 a.C. y primer iPhone en 2007.",
+      "categoria": "Historia mal contada",
+      "duracion": "4:05",
+      "palabraClave": "Cleopatra",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/cleopatra-estuvo-mas-cerca-del-iphone.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/cleopatra-estuvo-mas-cerca-del-iphone.webp",
+      "altImagen": "Ilustración del episodio Cleopatra estuvo más cerca del iPhone",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "Entre la Gran Pirámide y Cleopatra pasaron unos 2.530 años; entre su muerte y el primer iPhone, unos 2.036. Haz la cuenta.",
+      "veredicto": "Entre la Gran Pirámide y Cleopatra pasaron unos 2.530 años; entre su muerte y el primer iPhone, unos 2.036. Haz la cuenta.",
+      "fuentes": [
+        {
+          "title": "Cleopatra vivió más cerca del iPhone que de las pirámides",
+          "url": "https://folio13.com/expedientes/cleopatra-vivio-mas-cerca-del-iphone-que-de-las-piramides.html",
+          "note": "La comparación cronológica entre la Gran Pirámide, Cleopatra y el primer iPhone."
+        },
+        {
+          "title": "3.000 años en 60 segundos",
+          "url": "https://egiptodesdecero.es/episodios/3000-anos-en-60-segundos.html",
+          "note": "Contexto sobre la larga historia egipcia y la distancia temporal entre sus grandes épocas."
+        }
+      ],
+      "contenido": "# Cleopatra estuvo más cerca del iPhone\n\n## La Gran Pirámide: hacia 2560 a.C.\n\nLa Gran Pirámide de Guiza se construyó alrededor del año 2560 a.C., hace más de 4.500 años. Es tan antigua que en las fotos parece haber estado siempre ahí, como parte natural del paisaje. Además, fue la construcción humana más alta del mundo durante unos 3.700 años, un récord que atravesó imperios, idiomas y épocas enteras sin que nadie lo superara.\n\nEsa longevidad ayuda a perder la noción del tiempo. Tendemos a meter todo lo «antiguo» en el mismo cajón mental: pirámides, faraones, Cleopatra. Pero entre unos y otros caben milenios completos, con civilizaciones que nacieron, florecieron y desaparecieron mientras la pirámide seguía en pie, mirando el desierto.\n\n## Cleopatra llegó 2.530 años después\n\nCleopatra nació en el año 69 a.C. y murió en el 30 a.C. Entre la construcción de la Gran Pirámide, hacia 2560 a.C., y su época pasaron unos 2.530 años. Es decir, para Cleopatra las pirámides ya eran monumentos antiquísimos, reliquias de un pasado lejano, no obras recientes de su propio mundo.\n\nSu familia, los ptolomeos, era de origen macedonio. Cleopatra hablaba griego y además aprendió egipcio, algo poco común entre sus antecesores. No era simplemente la figura de película con delineador perfecto, sino una gobernante culta y política que entendía el peso de los símbolos, incluidos unos monumentos que ya tenían dos milenios y medio.\n\n## Del 30 a.C. al iPhone de 2007\n\nEl primer iPhone se presentó en 2007. Desde la muerte de Cleopatra, en el 30 a.C., hasta 2007 transcurrieron unos 2.036 años, teniendo en cuenta que no existe el año cero. Esa cifra es menor que los aproximadamente 2.530 años que separaban a Cleopatra de la Gran Pirámide. Por eso la frase es correcta: estuvo más cerca del iPhone que de las pirámides.\n\nNo significa, claro, que Cleopatra pudiera imaginarse un teléfono. Significa que nuestra intuición cronológica falla. Ella no vivió en la época de los constructores de Guiza, sino miles de años después, cuando la pirámide ya era historia antigua y seguía siendo, además, lo más alto construido por humanos.\n\n## El pasado también tenía pasado\n\nEste dato se queda en la cabeza porque rompe la idea de un pasado plano. Cada época tuvo su propio «antes»: Cleopatra miraba las pirámides como nosotros miramos monumentos de hace dos milenios y medio. Y dentro de dos mil años, alguien podría decir que nosotros vivíamos más cerca de Cleopatra que de ellos.\n\nLa historia no es un solo bloque antiguo, sino una fila larguísima de generaciones, cada una convencida de que lo anterior ya era viejísimo. Entenderlo no quita lo absurdo del dato; al contrario, lo hace mejor. Cleopatra, el iPhone y una pirámide: tres piezas que no deberían caber en la misma frase, pero caben.\n\n## Preguntas frecuentes\n\n### ¿Es verdad que Cleopatra estuvo más cerca del iPhone que de las pirámides?\n\nSí. La Gran Pirámide data de hacia 2560 a.C. y Cleopatra vivió entre 69 y 30 a.C., unos 2.530 años después. Del 30 a.C. al primer iPhone, en 2007, pasaron unos 2.036 años, sin contar un año cero que no existe.\n\n### ¿Cleopatra era egipcia de origen?\n\nSu familia, los ptolomeos, era de origen macedonio y hablaba griego. Cleopatra aprendió además egipcio, algo que la distinguió de varios de sus antecesores.\n\n### ¿Qué es Historia mal contada?\n\nEs una categoría de DeCuriosos dedicada a hechos reales que suenan imposibles o que solemos ubicar mal en el tiempo. Cada episodio cuenta la historia con humor, pero respetando los datos y sus matices.\n"
+    },
+    {
+      "id": 48,
+      "slug": "buscaban-agua-y-encontraron-un-ejercito",
+      "titulo": "Buscaban agua y encontraron un ejército",
+      "seoTitle": "Buscaban agua y encontraron un ejército | DeCuriosos",
+      "metaTitle": "Buscaban agua y encontraron un ejército | DeCuriosos",
+      "descripcion": "Buscaban agua y hallaron el ejército funerario de Qin Shi Huang: unos 8.000 soldados de terracota, cada uno con un rostro distinto.",
+      "metaDescripcion": "El descubrimiento de los guerreros de terracota en 1974: campesinos que cavaban un pozo, 8.000 soldados de Qin Shi Huang y una tumba aún sin excavar.",
+      "categoria": "Historia mal contada",
+      "duracion": "4:04",
+      "palabraClave": "guerreros de terracota",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/buscaban-agua-y-encontraron-un-ejercito.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/buscaban-agua-y-encontraron-un-ejercito.webp",
+      "altImagen": "Ilustración del episodio Buscaban agua y encontraron un ejército",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "En 1974, unos campesinos cavaban un pozo por la sequía cerca de Xi'an y encontraron cabezas de terracota de tamaño real.",
+      "veredicto": "En 1974, unos campesinos cavaban un pozo por la sequía cerca de Xi'an y encontraron cabezas de terracota de tamaño real.",
+      "fuentes": [
+        {
+          "title": "Guerreros de terracota",
+          "url": "https://es.wikipedia.org/wiki/Guerreros_de_terracota",
+          "note": "Datos del descubrimiento de 1974, el ejército de Qin Shi Huang, las dimensiones del mausoleo y el reconocimiento de la UNESCO en 1987."
+        },
+        {
+          "title": "La accidentada historia de cómo se descubrieron en China los guerreros de terracota",
+          "url": "https://www.lanacion.com.ar/el-mundo/la-accidentada-historia-de-como-se-descubrieron-en-china-los-guerreros-de-terracota-uno-de-los-nid27042024/",
+          "note": "Relato del hallazgo por los campesinos que cavaban un pozo y del papel del arqueólogo Zhao Kangmin."
+        }
+      ],
+      "contenido": "# Buscaban agua y encontraron un ejército\n\n## Un pozo en plena sequía\n\nEn 1974, cerca de Xi'an, en China, había sequía y unos campesinos se pusieron a cavar un pozo en busca de agua. Era un trabajo común y urgente. Lo que apareció bajo la tierra no fue agua, sino cabezas de terracota de tamaño real y puntas de flecha. Imaginar la escena ayuda a entender el asombro: cavar esperando agua y encontrarse con un rostro que llevaba más de dos mil años enterrado.\n\nEl arqueólogo Zhao Kangmin fue clave para reconocer la importancia del hallazgo. Aquellos fragmentos no eran restos sueltos de una estatua, sino parte de algo mucho mayor. Lo que empezó como una solución a la sequía terminó revelando uno de los descubrimientos arqueológicos más famosos del siglo XX.\n\n## Ocho mil soldados, ningún rostro repetido\n\nEl ejército funerario pertenecía a Qin Shi Huang, el primer emperador de China. Se calcula que lo forman unos 8.000 soldados de terracota, además de caballos y carros, dispuestos como una formación militar lista para proteger al emperador en el más allá. La cifra ya impresiona, pero el detalle que más sorprende es otro: cada rostro es distinto.\n\nNo se trata de miles de copias idénticas. Los soldados muestran gestos, peinados y rasgos diferentes, como si cada uno tuviera identidad propia. Detrás de esa variedad hay un trabajo artesanal y organizativo enorme, propio de un imperio capaz de movilizar recursos colosales incluso para planear la eternidad de su gobernante.\n\n## Un mausoleo del tamaño de una ciudad\n\nEl hallazgo se encuentra a solo 1,5 kilómetros de la tumba del emperador, y su mausoleo completo abarca unos 56 kilómetros cuadrados. Para dimensionarlo: no hablamos de una tumba monumental al uso, sino de un complejo funerario con escala de ciudad. El ejército de terracota era solo una parte de ese conjunto pensado para acompañar a Qin Shi Huang después de su muerte.\n\nEn 1987, el sitio fue reconocido como Patrimonio Mundial por la UNESCO. Los guerreros no solo destacan por su cantidad y conservación, sino por lo que cuentan sobre la organización del primer imperio chino, sus artesanos, su ejército y la ambición de un emperador que quiso que su poder continuara bajo tierra.\n\n## La tumba que sigue cerrada\n\nLo más llamativo es que la tumba principal de Qin Shi Huang todavía no se ha excavado. Sigue cerrada, a la espera de que la tecnología y los criterios de conservación permitan abrirla sin dañar lo que contiene. Conocemos a su ejército, pero no hemos entrado en la cámara central del mausoleo.\n\nTodo empezó por una sequía y un pozo. A veces la historia se busca en archivos y bibliotecas, y a veces aparece justo bajo los pies de quien solo quería agua. Pocas excavaciones resumen tan bien lo absurdo y lo maravilloso de la arqueología como esta.\n\n## Preguntas frecuentes\n\n### ¿Cuándo y cómo se descubrieron los guerreros de terracota?\n\nEn 1974, cuando unos campesinos que cavaban un pozo por la sequía cerca de Xi'an encontraron cabezas de terracota de tamaño real y puntas de flecha.\n\n### ¿Cuántos guerreros de terracota hay?\n\nSe calcula que unos 8.000 soldados, además de caballos y carros. Cada rostro es distinto, un detalle que muestra el enorme trabajo artesanal detrás del ejército funerario.\n\n### ¿Qué es Historia mal contada?\n\nEs una categoría de DeCuriosos dedicada a hechos reales que suenan imposibles o que solemos ubicar mal en el tiempo. Cada episodio cuenta la historia con humor, pero respetando los datos y sus matices.\n"
+    },
+    {
+      "id": 47,
+      "slug": "la-ciudad-que-bailo-sin-poder-parar",
+      "titulo": "La ciudad que bailó sin poder parar",
+      "seoTitle": "La ciudad que bailó sin poder parar | DeCuriosos",
+      "metaTitle": "La ciudad que bailó sin poder parar | DeCuriosos",
+      "descripcion": "Frau Troffea empezó a bailar sin música en julio de 1518. En un mes eran unas 400 personas, y las autoridades primero pusieron músicos y luego prohibieron bailar.",
+      "metaDescripcion": "La epidemia de baile de Estrasburgo de 1518: Frau Troffea, cientos de personas bailando sin parar, médicos, músicos oficiales y teorías sin causa segura.",
+      "categoria": "Historia mal contada",
+      "duracion": "4:19",
+      "palabraClave": "epidemia de baile",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/la-ciudad-que-bailo-sin-poder-parar.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/la-ciudad-que-bailo-sin-poder-parar.webp",
+      "altImagen": "Ilustración del episodio La ciudad que bailó sin poder parar",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "En 1518, Estrasburgo vivió semanas de baile forzado: empezó una mujer, siguieron cientos y nadie supo cómo detenerlo.",
+      "veredicto": "En 1518, Estrasburgo vivió semanas de baile forzado: empezó una mujer, siguieron cientos y nadie supo cómo detenerlo.",
+      "fuentes": [
+        {
+          "title": "Epidemia de baile de 1518",
+          "url": "https://es.wikipedia.org/wiki/Epidemia_de_baile_de_1518",
+          "note": "Resumen del episodio de Estrasburgo, sus cifras, las medidas de las autoridades y las teorías sobre su causa."
+        },
+        {
+          "title": "El día que centenares de personas danzaron hasta morir: la extraña epidemia de baile de Estrasburgo",
+          "url": "https://www.infobae.com/historia/2025/07/05/el-dia-que-centenares-de-personas-danzaron-hasta-morir-la-extrana-epidemia-de-baile-de-estrasburgo-que-desato-una-histeria-colectiva/",
+          "note": "Crónica sobre Frau Troffea, el crecimiento del fenómeno y la hipótesis de la histeria colectiva."
+        }
+      ],
+      "contenido": "# La ciudad que bailó sin poder parar\n\n## Una mujer bailando sin música\n\nEn julio de 1518, en Estrasburgo, una mujer conocida como Frau Troffea salió a la calle y empezó a bailar. No había música ni fiesta. Bailó durante días, casi sin descansar, ante la mirada de sus vecinos. Al principio pudo parecer una rareza pasajera, pero no paró. Lo inquietante no fue solo que bailara, sino que parecía no poder detenerse, aunque el cansancio fuera evidente para todos los que la veían.\n\nCon el paso de los días, otras personas se sumaron al baile. No como invitados a una celebración, sino como afectados por el mismo fenómeno. La escena dejó de ser una curiosidad callejera y se convirtió en un problema para toda la ciudad, que no entendía qué estaba pasando ni cómo ayudar a quienes no lograban parar.\n\n## De 34 a unas 400 personas\n\nEn una semana ya eran 34 las personas que bailaban sin poder parar. En un mes, la cifra llegó a unas 400. Bailaban en las calles, de día y de noche, hasta quedar exhaustas. Algunos se desmayaban y otros seguían pese al dolor y las heridas en los pies. Según los relatos de la época, hubo muertes atribuidas a infartos, derrames y agotamiento extremo.\n\nConviene leer esas cifras con cuidado: vienen de crónicas de hace más de cinco siglos, no de un registro moderno. Aun así, el patrón es claro en las fuentes: el fenómeno creció rápido, duró semanas y causó un sufrimiento real. No era alegría ni una fiesta descontrolada, sino gente atrapada en un movimiento que no podía detener.\n\n## Médicos, escenarios y músicos\n\nLos médicos de la época diagnosticaron «sangre caliente» y recomendaron que los afectados siguieran bailando hasta que el mal se les pasara. Siguiendo esa lógica, las autoridades instalaron escenarios, contrataron músicos y habilitaron espacios para el baile. La medida, pensada como tratamiento, pudo atraer a más personas y agravar el problema en lugar de resolverlo.\n\nDespués, las autoridades cambiaron de estrategia: prohibieron la música y el baile en público y organizaron una peregrinación a San Vito, a quien se atribuía protección frente a este tipo de males. Poco a poco, el episodio se fue apagando. El giro es parte de lo absurdo de la historia: primero la ciudad puso la banda y después canceló el concierto.\n\n## ¿Qué lo causó? Nadie lo sabe seguro\n\nHasta hoy no hay una causa segura. Una teoría apunta a la histeria colectiva, favorecida por el hambre, la enfermedad y un estrés extremo. Otra menciona el cornezuelo del centeno, un hongo que puede afectar el cuerpo y la mente. El historiador John Waller ha subrayado el contexto de hambre y tensión social como terreno fértil para que el fenómeno explotara.\n\nNinguna explicación cierra el caso por completo, y ese es el matiz importante. La epidemia de baile de 1518 no necesita adornos para ser asombrosa: una calle, una mujer que no pudo parar y una ciudad entera respondiendo primero con músicos y después con prohibiciones ya es historia suficientemente mal contada.\n\n## Preguntas frecuentes\n\n### ¿Cuántas personas bailaron en Estrasburgo en 1518?\n\nSegún los relatos de la época, en una semana eran 34 y en un mes llegaron a unas 400 personas. Son cifras de crónicas antiguas, así que deben tomarse como aproximaciones.\n\n### ¿Por qué las autoridades pusieron músicos?\n\nPorque los médicos diagnosticaron «sangre caliente» y creyeron que los afectados debían seguir bailando hasta curarse. Luego se prohibió la música y se organizó una peregrinación a San Vito.\n\n### ¿Qué es Historia mal contada?\n\nEs una categoría de DeCuriosos dedicada a hechos reales que suenan imposibles o que solemos ubicar mal en el tiempo. Cada episodio cuenta la historia con humor, pero respetando los datos y sus matices.\n"
+    },
+    {
+      "id": 46,
+      "slug": "el-hombre-que-sobrevivio-a-dos-bombas-atomicas",
+      "titulo": "El hombre que sobrevivió a dos bombas atómicas",
+      "seoTitle": "El hombre que sobrevivió a dos bombas atómicas | DeCuriosos",
+      "metaTitle": "El hombre que sobrevivió a dos bombas atómicas | DeCuriosos",
+      "descripcion": "Tsutomu Yamaguchi sobrevivió a las bombas atómicas de Hiroshima y Nagasaki en 1945. Es el único reconocido oficialmente como nijyuu hibakusha y dedicó su vida a pedir paz.",
+      "metaDescripcion": "Tsutomu Yamaguchi sobrevivió a Hiroshima y Nagasaki en 1945 y fue reconocido oficialmente como nijyuu hibakusha. Su historia, contada con respeto.",
+      "categoria": "Historia mal contada",
+      "duracion": "4:02",
+      "palabraClave": "tsutomu yamaguchi",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/el-hombre-que-sobrevivio-a-dos-bombas-atomicas.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/el-hombre-que-sobrevivio-a-dos-bombas-atomicas.webp",
+      "altImagen": "Ilustración del episodio El hombre que sobrevivió a dos bombas atómicas",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "Tsutomu Yamaguchi estaba en Hiroshima el 6 de agosto de 1945. Tres días después, estaba en Nagasaki.",
+      "veredicto": "Tsutomu Yamaguchi estaba en Hiroshima el 6 de agosto de 1945. Tres días después, estaba en Nagasaki.",
+      "fuentes": [
+        {
+          "title": "Tsutomu Yamaguchi",
+          "url": "https://es.wikipedia.org/wiki/Tsutomu_Yamaguchi",
+          "note": "Biografía de Yamaguchi, su presencia en Hiroshima y Nagasaki y su reconocimiento como nijyuu hibakusha."
+        },
+        {
+          "title": "El único japonés que oficialmente sobrevivió a Hiroshima y Nagasaki - La Nación",
+          "url": "https://www.lanacion.com.ar/el-mundo/la-increible-historia-del-unico-japones-que-oficialmente-sobrevivio-a-hiroshima-y-nagasaki-y-tuvo-nid06082025/",
+          "note": "Relato periodístico de su experiencia en ambas ciudades y de su activismo antinuclear."
+        }
+      ],
+      "contenido": "# El hombre que sobrevivió a dos bombas atómicas\n\n## Un viaje de trabajo a Hiroshima\n\nTsutomu Yamaguchi era un ingeniero japonés que vivía en Nagasaki. A principios de agosto de 1945 se encontraba en Hiroshima por un viaje de trabajo. El 6 de agosto estaba a unos tres kilómetros del punto donde explotó la primera bomba atómica lanzada sobre la ciudad. Sufrió quemaduras graves, pero sobrevivió a una explosión que mató a decenas de miles de personas ese día y en las semanas siguientes. Herido, logró regresar a Nagasaki, donde se reencontró con su esposa y su hijo pequeño, que también estaban vivos. Parecía que lo peor había quedado atrás. El viaje de regreso, herido y entre ciudades destruidas, muestra también el caos de aquellos días, en los que miles de personas buscaban a sus familias sin saber qué había ocurrido.\n\n## De regreso en Nagasaki\n\nEl 9 de agosto, todavía vendado por las quemaduras, Yamaguchi acudió a su trabajo y le estaba contando a su jefe lo que había presenciado en Hiroshima: cómo una sola bomba había destruido una ciudad entera. En ese momento, la segunda bomba atómica cayó sobre Nagasaki. Yamaguchi se encontraba de nuevo a unos tres kilómetros de la explosión y sobrevivió por segunda vez. Su esposa y su hijo también sobrevivieron. En apenas tres días, había estado presente en los dos únicos ataques con armas atómicas contra ciudades en la historia, y había salido vivo de ambos. La escena de Yamaguchi explicando Hiroshima a su jefe en el instante en que caía la bomba sobre Nagasaki se ha convertido en uno de los testimonios más estremecedores de la guerra.\n\n## El único reconocido oficialmente\n\nEn Japón, los sobrevivientes de las bombas atómicas reciben el nombre de hibakusha. En 2009, Yamaguchi fue reconocido oficialmente como nijyuu hibakusha, es decir, sobreviviente doble, el único con ese reconocimiento oficial. El Museo de la Bomba Atómica de Nagasaki estima que pudo haber alrededor de 165 personas en circunstancias similares, pero solo su caso quedó certificado de esa manera. No se trata de un récord para celebrar, sino de una coincidencia terrible dentro de una tragedia inmensa que marcó su salud y su vida entera. Su reconocimiento tardío, más de seis décadas después, también habla de lo difícil que fue para muchos hibakusha obtener reconocimiento y apoyo oficial a lo largo de sus vidas.\n\n## Una vida pidiendo paz\n\nCon el paso de los años, Yamaguchi se convirtió en activista contra las armas nucleares y compartió su testimonio para que el mundo comprendiera, de primera mano, lo que significa una explosión atómica. Murió en 2010, a los 93 años. Su historia suele contarse como una curiosidad asombrosa, y lo es, pero reducirla a eso sería injusto. Es, sobre todo, el testimonio de un hombre común atrapado dos veces en el horror, que decidió dedicar su vejez a pedir que nadie más tuviera que vivir algo semejante. Escuchar su testimonio hoy sigue siendo una forma de honrar a las víctimas de ambas ciudades y de recordar por qué las armas nucleares continúan siendo una amenaza para la humanidad.\n\n## Preguntas frecuentes\n\n### ¿Cómo sobrevivió Yamaguchi a las dos bombas?\n\nEstaba a unos tres kilómetros de la explosión en Hiroshima el 6 de agosto de 1945 y, tras regresar a Nagasaki, a una distancia similar el 9 de agosto. Sufrió quemaduras, pero sobrevivió en ambas ocasiones.\n\n### ¿Fue la única persona en esa situación?\n\nEs el único reconocido oficialmente como nijyuu hibakusha, en 2009. El Museo de la Bomba Atómica de Nagasaki estima que pudo haber unos 165 casos similares.\n\n### ¿Qué es Historia mal contada?\n\nEs la categoría de DeCuriosos donde revisamos episodios reales que suelen contarse de forma simplificada o exagerada, separando los hechos comprobados de las leyendas, con humor y sin inventar datos.\n"
+    },
+    {
+      "id": 45,
+      "slug": "la-guerra-que-duro-38-minutos",
+      "titulo": "La guerra que duró 38 minutos",
+      "seoTitle": "La guerra que duró 38 minutos | DeCuriosos",
+      "metaTitle": "La guerra que duró 38 minutos | DeCuriosos",
+      "descripcion": "El 27 de agosto de 1896, la guerra entre Gran Bretaña y Zanzíbar duró unos 38 minutos. Es la más corta registrada, y también una muestra brutal del imperialismo.",
+      "metaDescripcion": "La guerra anglo-zanzibariana de 1896 duró unos 38 minutos: el ultimátum británico, el bombardeo del palacio y su costo humano.",
+      "categoria": "Historia mal contada",
+      "duracion": "3:58",
+      "palabraClave": "zanzíbar",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/la-guerra-que-duro-38-minutos.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/la-guerra-que-duro-38-minutos.webp",
+      "altImagen": "Ilustración del episodio La guerra que duró 38 minutos",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "Un ultimátum venció a las nueve, los cañones empezaron a las nueve y dos, y a las nueve cuarenta todo había terminado.",
+      "veredicto": "Un ultimátum venció a las nueve, los cañones empezaron a las nueve y dos, y a las nueve cuarenta todo había terminado.",
+      "fuentes": [
+        {
+          "title": "Guerra anglo-zanzibariana",
+          "url": "https://es.wikipedia.org/wiki/Guerra_anglo-zanzibariana",
+          "note": "Cronología del ultimátum, el bombardeo del palacio, la duración y las bajas de ambos lados."
+        },
+        {
+          "title": "38 minutos de balas y cañonazos sobre Zanzíbar - Infobae",
+          "url": "https://www.infobae.com/historias/2025/08/27/38-minutos-de-balas-y-canonazos-sobre-zanzibar-el-fugaz-desarrollo-de-la-guerra-que-duro-menos-que-un-partido-de-futbol/",
+          "note": "Relato periodístico del conflicto, su contexto imperial y su condición de guerra más corta registrada."
+        }
+      ],
+      "contenido": "# La guerra que duró 38 minutos\n\n## Un sultán sin permiso británico\n\nEl 27 de agosto de 1896 murió Hamad, sultán de Zanzíbar, una isla frente a la costa de África oriental que era protectorado británico. Su primo Khalid ocupó el palacio y se proclamó sultán sin la aprobación de Gran Bretaña, que en la práctica decidía quién podía ocupar el trono. Aquello fue interpretado en Londres como un desafío directo. Khalid reunió defensores en el palacio y se negó a retirarse, mientras en el puerto se posicionaban barcos de guerra británicos con una potencia de fuego incomparablemente superior a la de las defensas zanzibaríes. Zanzíbar era además un punto comercial estratégico en el océano Índico, lo que explica el interés británico por controlar quién ocupaba su trono y por no tolerar ninguna señal de independencia.\n\n## El ultimátum de las nueve\n\nLos británicos enviaron un ultimátum: Khalid debía bajar su bandera y abandonar el palacio antes de las nueve de la mañana. No lo hizo. A las 9:02, los barcos abrieron fuego contra el palacio y las posiciones defensivas. El bombardeo incendió el edificio, derribó la bandera de Khalid y destrozó la resistencia en cuestión de minutos. Hacia las 9:40, el fuego cesó. Dependiendo de la fuente, la duración total se calcula entre 37 y 45 minutos, siendo 38 la cifra más repetida. Por eso se la considera la guerra más corta registrada en la historia. La rapidez del bombardeo se explica por la enorme diferencia tecnológica: la artillería naval moderna contra defensas pensadas para otro tipo de combate y sin posibilidad real de respuesta.\n\n## Treinta y ocho minutos de cañones\n\nEl costo humano muestra la desproporción del enfrentamiento: murieron alrededor de 500 defensores de Zanzíbar, mientras que del lado británico solo resultó herido un marinero. Khalid escapó y buscó refugio en el consulado alemán, y los británicos instalaron en el trono a un sultán de su aprobación. Zanzíbar continuó bajo control británico durante décadas. Lo ocurrido es un ejemplo claro de la llamada diplomacia de cañoneras, en la que una potencia imperial imponía decisiones políticas mediante la amenaza o el uso directo de su fuerza naval. El nuevo sultán instalado por los británicos gobernó bajo su tutela, confirmando que el objetivo de la operación no era solo castigar a Khalid, sino asegurar el control del protectorado.\n\n## Un récord que no es para celebrar\n\nContar esta guerra solo como un récord curioso sería quedarse a mitad de la historia. Sí, duró unos 38 minutos, menos que un partido de futbol, y ese dato es asombroso. Pero también fue una operación imperial contra un adversario muy inferior, con cientos de muertos en menos de una hora. Ambas cosas son ciertas al mismo tiempo. Recordar el récord sin recordar a las víctimas convierte un episodio de violencia colonial en un simple chiste de trivia, y Zanzíbar merece que su historia se cuente completa, con el asombro y con el peso que tiene. Por eso, el récord de los 38 minutos debe contarse junto con su contexto: fue breve porque era profundamente desigual, y esa desigualdad es la verdadera historia detrás del dato curioso.\n\n## Preguntas frecuentes\n\n### ¿Cuánto duró exactamente la guerra?\n\nEl bombardeo fue de las 9:02 a las 9:40 del 27 de agosto de 1896, unos 38 minutos. Según la fuente, la duración se calcula entre 37 y 45 minutos.\n\n### ¿Por qué estalló el conflicto?\n\nKhalid se proclamó sultán de Zanzíbar sin aprobación británica y rechazó el ultimátum de abandonar el palacio, así que los barcos británicos bombardearon sus posiciones.\n\n### ¿Qué es Historia mal contada?\n\nEs la categoría de DeCuriosos donde revisamos episodios reales que suelen contarse de forma simplificada o exagerada, separando los hechos comprobados de las leyendas, con humor y sin inventar datos.\n"
+    },
+    {
+      "id": 44,
+      "slug": "en-honduras-llueven-peces",
+      "titulo": "En Honduras llueven peces",
+      "seoTitle": "En Honduras llueven peces | DeCuriosos",
+      "metaTitle": "En Honduras llueven peces | DeCuriosos",
+      "descripcion": "En Yoro, Honduras, entre mayo y junio aparecen peces pequeños vivos tras las tormentas. La tradición habla de un milagro y la ciencia todavía busca explicación.",
+      "metaDescripcion": "La lluvia de peces de Yoro, Honduras: la tradición del padre Subirana, las hipótesis científicas y lo que aún no se ha comprobado.",
+      "categoria": "Historia mal contada",
+      "duracion": "3:54",
+      "palabraClave": "lluvia de peces",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/en-honduras-llueven-peces.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/en-honduras-llueven-peces.webp",
+      "altImagen": "Ilustración del episodio En Honduras llueven peces",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "Cada año, tras una tormenta en Yoro, aparecen peces vivos en el suelo. Nadie sabe bien por qué.",
+      "veredicto": "Cada año, tras una tormenta en Yoro, aparecen peces vivos en el suelo. Nadie sabe bien por qué.",
+      "fuentes": [
+        {
+          "title": "Lluvia de peces en Yoro",
+          "url": "https://es.wikipedia.org/wiki/Lluvia_de_peces_en_Yoro",
+          "note": "Descripción del fenómeno de Yoro, su temporada, la tradición del padre Subirana y las hipótesis propuestas."
+        },
+        {
+          "title": "La lluvia de peces en Yoro - Honduras Neotropical",
+          "url": "https://www.hondurasneotropical.com/post/la-lluvia-de-peces-en-yoro-cual-milagro-celestial",
+          "note": "Análisis local del fenómeno, la tradición religiosa y las posibles explicaciones naturales."
+        }
+      ],
+      "contenido": "# En Honduras llueven peces\n\n## Peces en el suelo de Yoro\n\nEn Yoro, Honduras, casi cada año entre mayo y junio ocurre un fenómeno que parece inventado. Tras una tormenta intensa, cuando el agua empieza a bajar, aparecen peces pequeños y vivos sobre el suelo y entre el lodo. Los habitantes salen a recogerlos y muchos los preparan como alimento. La costumbre está tan arraigada que la localidad celebra un festival dedicado a la lluvia de peces. Lo notable es que el momento exacto de la caída no ha quedado registrado de forma concluyente: los peces se encuentran después de la tormenta, ya en tierra, todavía moviéndose. El fenómeno se repite con suficiente regularidad como para formar parte del calendario local, y esa repetición es lo que lo distingue de otros relatos aislados de animales caídos del cielo.\n\n## La oración del padre Subirana\n\nLa tradición local atribuye el fenómeno al padre José Manuel Subirana, un misionero del siglo diecinueve que, al ver la pobreza de la zona, habría orado durante días y noches pidiendo ayuda para alimentar a la gente. Según el relato, la respuesta llegó en forma de peces que caían del cielo. Para muchas personas de Yoro, esta historia forma parte de su fe y de su identidad, y merece contarse con respeto. Al mismo tiempo, desde el punto de vista científico, se trata de una tradición religiosa, no de una explicación comprobada del mecanismo del fenómeno. La figura de Subirana sigue presente en la memoria de Yoro, donde su oración se recuerda como el origen de una bendición anual que llega justo en la temporada de lluvias.\n\n## Hipótesis sin prueba definitiva\n\nLas hipótesis científicas más repetidas son dos. La primera es la tromba de agua, un remolino capaz de succionar peces y depositarlos lejos, pero Yoro se encuentra tierra adentro, lejos del mar, lo que complica esa explicación y exige un viaje largo con los peces llegando vivos. La segunda propone corrientes o depósitos subterráneos: las lluvias intensas harían subir el agua y arrastrarían peces hasta la superficie, lo que encajaría con que aparezcan vivos tras la tormenta. Ninguna de las dos está comprobada de manera definitiva, así que lo honesto es decir que el fenómeno sigue sin explicación cerrada. Los investigadores también señalan que los peces encontrados son pequeños y de agua dulce, un dato que alimenta el debate sobre si provienen de corrientes cercanas o de depósitos subterráneos.\n\n## Lluvias de animales en el mundo\n\nYoro no es un caso aislado en el mundo. Las lluvias de animales, sobre todo peces y ranas, están documentadas en distintos países, a veces con testigos y registros. En algunos casos, los vientos de tormenta parecen la explicación más plausible. En otros, como Yoro, el misterio persiste. Esa mezcla de tradición, observación repetida y falta de prueba final es lo que hace tan atractiva esta historia. Mientras la ciencia no la resuelva, cada temporada de lluvias renueva la misma pregunta: ¿de dónde salieron esos peces que amanecieron en el suelo? Sea cual sea la respuesta final, Yoro ya ganó un lugar en el mapa de los fenómenos extraños del mundo, y su gente sigue recibiendo cada temporada con cubetas y con fiesta.\n\n## Preguntas frecuentes\n\n### ¿De verdad llueven peces en Yoro?\n\nCasi cada año, entre mayo y junio, tras una tormenta aparecen peces pequeños vivos en el suelo y la gente los recoge. El momento exacto de una caída desde el cielo no está comprobado.\n\n### ¿Cuál es la explicación científica?\n\nNo hay una comprobada. Se han propuesto trombas de agua y corrientes subterráneas que arrastrarían los peces a la superficie, pero ninguna hipótesis está demostrada de forma definitiva.\n\n### ¿Qué es Historia mal contada?\n\nEs la categoría de DeCuriosos donde revisamos episodios reales que suelen contarse de forma simplificada o exagerada, separando los hechos comprobados de las leyendas, con humor y sin inventar datos.\n"
+    },
+    {
+      "id": 43,
+      "slug": "el-caballo-que-casi-fue-consul",
+      "titulo": "El caballo que casi fue cónsul",
+      "seoTitle": "El caballo que casi fue cónsul | DeCuriosos",
+      "metaTitle": "El caballo que casi fue cónsul | DeCuriosos",
+      "descripcion": "Incitatus, el caballo favorito de Calígula, tenía cuadra de mármol y pesebre de marfil. La historia dice que casi fue cónsul, pero en realidad nunca ocupó ese cargo.",
+      "metaDescripcion": "Incitatus, el caballo de Calígula, su vida de lujo y el rumor de que casi fue cónsul de Roma, explicado con sus matices.",
+      "categoria": "Historia mal contada",
+      "duracion": "4:07",
+      "palabraClave": "calígula",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/el-caballo-que-casi-fue-consul.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/el-caballo-que-casi-fue-consul.webp",
+      "altImagen": "Ilustración del episodio El caballo que casi fue cónsul",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "Incitatus vivía como emperador y, según el rumor, Calígula quiso darle el cargo más alto de Roma.",
+      "veredicto": "Incitatus vivía como emperador y, según el rumor, Calígula quiso darle el cargo más alto de Roma.",
+      "fuentes": [
+        {
+          "title": "Incitato",
+          "url": "https://es.wikipedia.org/wiki/Incitato",
+          "note": "Resumen sobre Incitatus, sus lujos y lo que dicen Suetonio y Dion Casio sobre el consulado."
+        },
+        {
+          "title": "Calígula y el caballo cónsul - Hispania Nova",
+          "url": "https://hispanianova.com/caligula-caballo-consul/",
+          "note": "Análisis del rumor del consulado y de la posible provocación de Calígula al Senado."
+        }
+      ],
+      "contenido": "# El caballo que casi fue cónsul\n\n## Un caballo con vida de emperador\n\nIncitatus, también llamado Incitato en español, fue un caballo de carreras y el favorito del emperador romano Calígula. Las fuentes antiguas describen una vida de lujos difíciles de imaginar para un animal: cuadra de mármol, pesebre de marfil, mantas de púrpura y un collar adornado con piedras preciosas. La púrpura era un color asociado al poder, así que vestir así a un caballo ya era una declaración escandalosa. También se cuenta que Calígula lo trataba como invitado en comidas. Aunque algunos detalles puedan estar exagerados, la imagen general es clara: Incitatus vivía mejor que buena parte de la población de Roma. En una sociedad donde el lujo marcaba el rango, cada objeto que rodeaba a Incitatus enviaba un mensaje sobre el poder absoluto de su dueño y sobre su desprecio por las convenciones romanas.\n\n## El rumor del consulado\n\nEl rumor más famoso asegura que Calígula quiso nombrar cónsul a su caballo. Suetonio, que escribió unos ochenta años después de los hechos, afirmó que el emperador pensaba destinarle el consulado. Dion Casio habló de una promesa que nunca llegó a cumplirse. El consulado era uno de los cargos más importantes de la tradición romana, así que la idea resultaba escandalosa. Sin embargo, hay que decirlo sin rodeos: Incitatus nunca fue cónsul y tampoco fue senador. No ocupó ningún cargo, no votó y no gobernó. El casi de esta historia es completamente indispensable. La distancia temporal de las fuentes es importante: Suetonio escribió unos ochenta años después, recogiendo tradiciones que ya circulaban sobre un emperador al que la posteridad había condenado.\n\n## ¿Broma, provocación o locura?\n\n¿Por qué habría dicho Calígula algo semejante? Una hipótesis frecuente es que se trató de una broma cruel o de una provocación dirigida al Senado. El mensaje habría sido humillante: los senadores eran tan serviles o inútiles que hasta un caballo podía desempeñar su función. También es posible que los autores antiguos, hostiles a Calígula y escribiendo después de su muerte, exageraran el episodio para retratarlo como un tirano caprichoso y absurdo. Ambas posibilidades pueden convivir: un emperador provocador y unos cronistas encantados de contar lo peor de él. Esa lectura convierte la anécdota en algo más interesante que una simple locura: sería una burla política calculada contra una élite que Calígula consideraba servil y prescindible.\n\n## Lo que Incitatus nunca fue\n\nLa historia de Incitatus sobrevive porque es perfecta para repetirse: breve, visual y ridícula. Pero al contarla bien hay que separar tres niveles. Primero, el caballo existió y fue el favorito de Calígula. Segundo, recibió lujos extraordinarios según las fuentes antiguas. Tercero, el consulado fue un rumor o una promesa no cumplida, no un hecho. Decir que un caballo gobernó Roma es falso, aunque suene a titular irresistible. Incitatus no necesitó el cargo para pasar a la historia: le bastó con vivir como emperador sin tener que gobernar el imperio. Por eso, cada vez que se repite que un caballo fue cónsul de Roma, conviene corregir con cariño: fue un rumor poderoso, no un nombramiento, y el matiz cambia toda la historia.\n\n## Preguntas frecuentes\n\n### ¿Incitatus fue cónsul de Roma?\n\nNo. Nunca fue cónsul ni senador. Suetonio contó que Calígula pensaba destinarle el consulado y Dion Casio habló de una promesa no cumplida.\n\n### ¿De verdad vivía con tanto lujo?\n\nLas fuentes antiguas describen cuadra de mármol, pesebre de marfil, mantas de púrpura y collar de piedras preciosas, aunque algunos detalles pudieron exagerarse con el tiempo.\n\n### ¿Qué es Historia mal contada?\n\nEs la categoría de DeCuriosos donde revisamos episodios reales que suelen contarse de forma simplificada o exagerada, separando los hechos comprobados de las leyendas, con humor y sin inventar datos.\n"
+    },
+    {
+      "id": 42,
+      "slug": "la-guerra-que-empezo-por-una-oreja",
+      "titulo": "La guerra que empezó por una oreja",
+      "seoTitle": "La guerra que empezó por una oreja | DeCuriosos",
+      "metaTitle": "La guerra que empezó por una oreja | DeCuriosos",
+      "descripcion": "En 1731 un guardacostas español le cortó una oreja al capitán Robert Jenkins. Años después, ese hecho se volvió símbolo político y ayudó a empujar a Gran Bretaña y España a la guerra del Asiento.",
+      "metaDescripcion": "La oreja de Robert Jenkins, el Parlamento británico y la guerra del Asiento entre España y Gran Bretaña, contada con humor y con sus matices.",
+      "categoria": "Historia mal contada",
+      "duracion": "4:11",
+      "palabraClave": "guerra del asiento",
+      "fechaPublicacion": "2026-12-27",
+      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/la-guerra-que-empezo-por-una-oreja.mp3",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/la-guerra-que-empezo-por-una-oreja.webp",
+      "altImagen": "Ilustración del episodio La guerra que empezó por una oreja",
+      "anchoImagen": 1200,
+      "altoImagen": 750,
+      "tldr": "Una oreja cortada en 1731 terminó ayudando a declarar una guerra ocho años después.",
+      "veredicto": "Una oreja cortada en 1731 terminó ayudando a declarar una guerra ocho años después.",
+      "fuentes": [
+        {
+          "title": "Guerra del Asiento",
+          "url": "https://es.wikipedia.org/wiki/Guerra_del_Asiento",
+          "note": "Resumen del conflicto entre España y Gran Bretaña, sus causas comerciales y sus principales campañas."
+        },
+        {
+          "title": "Guerra del Asiento - World History Encyclopedia",
+          "url": "https://www.worldhistory.org/trans/es/1-25508/guerra-del-asiento/",
+          "note": "Explicación del contexto del asiento, el contrabando y el papel de Robert Jenkins."
+        }
+      ],
+      "contenido": "# La guerra que empezó por una oreja\n\n## Un abordaje que salió muy mal\n\nEn 1731, cerca de La Habana y de las costas de Florida, un guardacostas español al mando de Juan de León Fandiño abordó el Rebecca, un barco británico capitaneado por Robert Jenkins. Los españoles sospechaban que transportaba contrabando, algo muy frecuente en un Caribe donde el comercio estaba controlado por permisos, monopolios y rutas oficiales. Durante aquel abordaje, a Jenkins le cortaron una oreja. El episodio fue violento y humillante, pero en ese momento no provocó una guerra inmediata. Pasaron varios años antes de que su nombre volviera a aparecer en el centro de la política británica, convertido ya en algo más que un capitán afectado. El Caribe de la época era una zona de tensión constante, donde los guardacostas españoles patrullaban en busca de contrabandistas y los comerciantes británicos buscaban cualquier resquicio para vender sus mercancías en las colonias.\n\n## La oreja llega al Parlamento\n\nEn 1738, Jenkins compareció ante el Parlamento británico y relató lo ocurrido. La versión más famosa asegura que mostró su oreja conservada en un frasco, aunque ese detalle es probablemente legendario. Aun así, la imagen funcionó de maravilla como propaganda. La oposición la utilizó para atacar al gobierno de Robert Walpole, al que acusaba de actuar con debilidad frente a España. Jenkins dejó de ser solamente una víctima de un abordaje y se convirtió en símbolo de una supuesta humillación nacional. En política, un símbolo sencillo puede pesar más que un expediente lleno de documentos comerciales. La escena, real o adornada, resumía en una sola imagen años de quejas británicas contra España, y por eso resultó tan útil para quienes querían presionar al gobierno y empujar al país hacia la guerra.\n\n## La guerra no era solo por una oreja\n\nLa guerra del Asiento, que enfrentó a España y Gran Bretaña entre 1739 y 1748, no se explica únicamente por una oreja. Detrás había intereses económicos mucho más grandes: el comercio con América, el monopolio español, el contrabando británico y el asiento, el permiso para vender esclavos en las colonias españolas, que también se aprovechaba para introducir otras mercancías. Cada potencia quería proteger sus ganancias y limitar las del rival. La oreja de Jenkins dio a la oposición un relato emotivo y fácil de repetir, pero las tensiones que empujaron hacia la guerra ya existían desde mucho antes. Comprender ese trasfondo económico ayuda a ver que el conflicto no fue un arrebato repentino, sino el resultado de décadas de competencia imperial por las riquezas y las rutas comerciales de América.\n\n## Cañones en el Caribe\n\nEl conflicto se desarrolló principalmente en el Caribe, con ataques contra puertos y rutas comerciales. Uno de sus episodios más conocidos fue el intento británico de conquistar Cartagena de Indias en 1741, una operación enorme que terminó en fracaso frente a las defensas españolas y las enfermedades que diezmaron a los atacantes. La guerra concluyó en 1748 sin resolver de raíz todas las disputas comerciales. Por eso, llamarla simplemente la guerra de la oreja es divertido, pero incompleto: la oreja fue el símbolo visible de una rivalidad imperial hecha de dinero, poder y barcos. Al final, el nombre popular del episodio dice más de la memoria colectiva que de sus causas: un frasco con una oreja se recuerda mejor que un tratado comercial lleno de cláusulas.\n\n## Preguntas frecuentes\n\n### ¿La guerra empezó realmente por una oreja?\n\nNo solamente. La oreja de Robert Jenkins se convirtió en símbolo político, pero las causas de fondo fueron el comercio, el contrabando, el monopolio español en América y la rivalidad entre España y Gran Bretaña.\n\n### ¿Jenkins mostró su oreja en un frasco ante el Parlamento?\n\nCompareció en 1738 y contó lo ocurrido, pero el detalle del frasco es probablemente legendario. Aun así, se volvió la imagen más famosa y repetida de toda la historia.\n\n### ¿Qué es Historia mal contada?\n\nEs la categoría de DeCuriosos donde revisamos episodios reales que suelen contarse de forma simplificada o exagerada, separando los hechos comprobados de las leyendas, con humor y sin inventar datos.\n"
+    },
     {
       "id": 41,
       "slug": "las-abejas-reconocen-rostros-humanos",
