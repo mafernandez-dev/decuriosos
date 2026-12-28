@@ -1223,7 +1223,7 @@
       imagen: categoria.imagen,
       altImagen: categoria.alt,
       tipoOg: "website",
-      keywords: categoria.nombre + ", podcast de humor, humor absurdo",
+      keywords: categoria.nombre + ", episodios de humor, humor absurdo",
       jsonLd: [
         {
           "@context": "https://schema.org",
@@ -1337,7 +1337,7 @@
       imagen: img.src,
       altImagen: img.alt,
       tipoOg: "article",
-      keywords: [ep.palabraClave, ep.categoria, "podcast de humor", "humor absurdo"].filter(Boolean).join(", "),
+      keywords: [ep.palabraClave, ep.categoria, "episodios de humor", "humor absurdo"].filter(Boolean).join(", "),
       jsonLd: jsonLd
     });
 
