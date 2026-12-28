@@ -1,7 +1,14 @@
 /* ============================================================
    DATOS EDITABLES DE DEcuriosos — respaldo local de episodios
    ------------------------------------------------------------
-   Respaldo local para la vista previa; la fuente futura será Supabase.
+   La fuente de verdad es Supabase (panel admin). En cada
+   build, scripts/prerender.mjs REGENERA este archivo desde
+   Supabase, así que lo editado en el admin se refleja en la
+   SPA tras el redespliegue. Esta copia del repo es el
+   respaldo si Supabase no responde en el build, y guarda la
+   config, las categorías y los episodios programados a futuro
+   (que aún no son visibles en Supabase). No edites a mano los
+   episodios ya publicados: se sobrescriben en el build.
    1) Copia un objeto completo dentro de "episodios".
    2) Cambia slug, título, descripción, categoría, duración,
       palabra clave, fecha, audio y contenido.
@@ -1587,7 +1594,7 @@ window.PODCAST_DATA = {
         },
         {
           "note": "A los 6-9 meses los bebés ya comprenden palabras de comida y partes del cuerpo, mucho antes de poder decirlas.",
-          "title": "Tu bebé no habla, pero entiende más de lo que crees — madri+d",
+          "title": "Tu bebé no habla, pero entiende más de lo que crees — madrid",
           "url": "https://www.madrimasd.org/en/tu-bebe-no-habla-pero-entiende-mas-que-crees?lan=en"
         }
       ],
