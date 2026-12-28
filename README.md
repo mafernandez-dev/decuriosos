@@ -77,10 +77,13 @@ Para dejar episodios guardados y que salgan solos, uno por semana:
    que la página estática y el sitemap incluyan el episodio nuevo.
 
 El bloque «Sigue tu curiosidad», bajo los episodios de la portada,
-anuncia el próximo programado (título, categoría, fecha y cuenta
-regresiva) sin enlazarlo ni reproducirlo antes de su día, junto a
-todos los favoritos del dispositivo (lista con scroll interno,
-contador y botón «Ver todos») y un «Sorpréndeme» con Chispa.
+anuncia el próximo programado como destacado visual (imagen, título,
+categoría, fecha y cuenta regresiva grande) sin enlazarlo ni
+reproducirlo antes de su día, junto a todos los favoritos del
+dispositivo (lista tranquila con scroll interno, contador y botón
+«Ver todos») y un bloque juguetón «Deja que Chispa elija» con
+«Sorpréndeme». Cada pieza tiene un estilo distinto para que no
+compitan entre sí.
 
 Hero: con `destacadoFijo: true` en la config del respaldo, el
 especial fijado (`episodioDestacado`) no rota. Con `false`, si el

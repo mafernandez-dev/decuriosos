@@ -1489,117 +1489,135 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 }
 
 /* ---------- Sigue tu curiosidad (2026-12-28) ---------- */
+/* Tres papeles, tres estilos: próximo destacado visual, favoritos
+   como lista tranquila y Chispa en bloque juguetón horizontal. */
 .sigue-curiosidad { margin-top: 3.5rem; }
 .curiosidad-intro { margin: .35rem 0 0; color: var(--dim); font-weight: 700; }
-.curiosidad-rejilla {
-  display: grid; gap: 1rem; align-items: stretch;
-  margin-top: 1.25rem;
-}
-.curiosidad-tarjeta {
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--surface); box-shadow: var(--shadow);
-  padding: 1.35rem;
-  transition: transform .25s ease, border-color .25s ease;
-}
-@media (hover: hover) {
-  .curiosidad-tarjeta:hover { transform: translateY(-3px); border-color: var(--accent); }
-}
-.curiosidad-tarjeta h3 { margin: .55rem 0 0; font-size: 1.35rem; line-height: 1.28; }
+.curiosidad-rejilla { display: grid; gap: 1rem; align-items: stretch; margin-top: 1.25rem; }
+.curiosidad-tarjeta { position: relative; overflow: hidden; border-radius: calc(var(--radius) + 6px); }
+.curiosidad-tarjeta h3 { margin: .65rem 0 0; font-size: 1.45rem; line-height: 1.22; }
 .curiosidad-etiqueta {
-  display: inline-flex; align-items: center; gap: .45rem;
-  margin: 0; padding: .35rem .75rem; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: .45rem; align-self: flex-start;
+  margin: 0; padding: .38rem .8rem; border-radius: 999px;
   background: var(--surface-2); color: var(--accent);
-  font-size: .82rem; font-weight: 900; letter-spacing: .02em;
-  text-transform: uppercase;
-}
-.curiosidad-cabecera {
-  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
-}
-.curiosidad-contador {
-  flex: none; padding: .3rem .7rem; border-radius: 999px;
-  border: 1px solid var(--border); color: var(--dim);
-  font-size: .8rem; font-weight: 900; font-variant-numeric: tabular-nums;
+  font-size: .8rem; font-weight: 900; letter-spacing: .03em; text-transform: uppercase;
 }
 .curiosidad-texto { margin: .6rem 0 0; color: var(--dim); line-height: 1.6; font-weight: 600; }
-.curiosidad-programado { padding-right: 7.5rem; min-height: 12rem; }
-.curiosidad-cuenta {
-  align-self: flex-start;
-  margin: auto 0 0; padding: .45rem .9rem;
-  border-radius: 999px; background: var(--accent); color: var(--on-accent);
-  font-family: var(--font-display); font-weight: 800;
+
+/* Próximo: imagen protagonista, velo cálido y cuenta grande. */
+.curiosidad-programado { min-height: 22rem; display: flex; color: #fff7ea; box-shadow: 0 18px 38px rgba(62,47,37,.20); }
+.curiosidad-programado-imagen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.curiosidad-programado-velo {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(43,28,17,.06) 22%, rgba(43,28,17,.58) 58%, rgba(43,28,17,.92) 100%);
 }
-.curiosidad-programado .curiosidad-texto { margin-bottom: 1rem; }
-.curiosidad-chispa {
-  position: absolute; right: .75rem; bottom: .5rem;
-  width: 6rem; height: 6rem; object-fit: contain; pointer-events: none;
+.curiosidad-programado-contenido {
+  position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end;
+  width: 100%; padding: 1.5rem;
 }
-.curiosidad-sorpresa { text-align: center; align-items: center; }
-.curiosidad-sorpresa .curiosidad-chispa-grande {
-  position: static; width: 7.5rem; height: 7.5rem; margin: 0 auto .5rem; display: block;
+.curiosidad-etiqueta-destacada { background: var(--mustard); color: #3e2f25; transform: rotate(-1.5deg); }
+.curiosidad-programado h3 { max-width: 13em; font-size: clamp(1.8rem, 5vw, 2.7rem); text-wrap: balance; }
+.curiosidad-programado-meta { margin: .55rem 0 0; color: #f6e9d7; font-weight: 800; }
+.curiosidad-cuenta-grande {
+  display: flex; align-items: baseline; gap: .65rem; margin: 1rem 0 0;
+  padding-top: 1rem; border-top: 1px solid rgba(255,247,234,.38);
 }
-.curiosidad-boton {
-  display: inline-flex; align-items: center; gap: .55rem;
-  min-height: 3.25rem; margin-top: auto; padding: .75rem 1.6rem;
-  font-size: 1.05rem; font-weight: 900;
+.curiosidad-cuenta-grande strong {
+  font-family: var(--font-display); font-size: clamp(3rem, 9vw, 4.8rem);
+  line-height: .9; color: var(--mustard); font-variant-numeric: tabular-nums;
 }
-.curiosidad-sorpresa .curiosidad-texto { margin-bottom: 1.1rem; }
-/* Todos los favoritos, con scroll dentro de la tarjeta: se ven tres
-   completos y el cuarto asoma para invitar a deslizar. */
+.curiosidad-cuenta-grande span { max-width: 8em; font-weight: 900; line-height: 1.25; }
+.curiosidad-programado-vacio { background: var(--surface); color: var(--text); min-height: 16rem; padding-right: 7rem; }
+.curiosidad-programado-vacio .curiosidad-texto { max-width: 28em; }
+.curiosidad-chispa { position: absolute; right: .75rem; bottom: .5rem; width: 6rem; height: 6rem; object-fit: contain; pointer-events: none; }
+
+/* Favoritos: sin caja pesada, una lista calma con separadores. */
+.curiosidad-favoritos {
+  display: flex; flex-direction: column; padding: 1.35rem;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+}
+.curiosidad-cabecera { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.curiosidad-contador {
+  flex: none; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--border);
+  color: var(--dim); font-size: .8rem; font-weight: 900; font-variant-numeric: tabular-nums;
+}
 .curiosidad-favoritos-lista {
-  list-style: none; margin: 1rem -.35rem 0; padding: 0 .35rem .25rem;
-  display: grid; gap: .65rem; align-content: start;
-  max-height: 16.25rem; overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-width: thin; scrollbar-color: var(--accent) transparent;
+  list-style: none; margin: .85rem -.35rem 0; padding: 0 .35rem .25rem;
+  display: grid; align-content: start; max-height: 18.5rem; overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--accent) transparent;
   -webkit-overflow-scrolling: touch;
 }
+.curiosidad-favoritos-lista li + li { border-top: 1px solid color-mix(in srgb, var(--border) 72%, transparent); }
 .curiosidad-favoritos-lista::-webkit-scrollbar { width: 6px; }
-.curiosidad-favoritos-lista::-webkit-scrollbar-thumb {
-  background: var(--accent); border-radius: 999px;
-}
-.curiosidad-favoritos-lista:focus-visible {
-  outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 18px;
-}
+.curiosidad-favoritos-lista::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+.curiosidad-favoritos-lista:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 18px; }
 .curiosidad-favoritos-lista a {
-  display: flex; align-items: center; gap: .85rem;
-  min-height: 4rem; padding: .5rem; border-radius: 18px;
-  color: inherit; text-decoration: none;
+  display: flex; align-items: center; gap: .85rem; min-height: 4.35rem;
+  padding: .55rem .35rem; border-radius: 16px; color: inherit; text-decoration: none;
 }
 .curiosidad-favoritos-lista a:hover { background: var(--surface-2); }
-.curiosidad-favoritos-lista a:focus-visible,
-.curiosidad-ver-todos:focus-visible {
-  outline: 3px solid var(--accent); outline-offset: 2px;
-}
+.curiosidad-favoritos-lista a:focus-visible, .curiosidad-ver-todos:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .curiosidad-favoritos-lista strong { display: block; line-height: 1.3; }
 .curiosidad-favoritos-lista small { display: block; margin-top: .2rem; color: var(--dim); font-weight: 700; }
-.curiosidad-miniatura {
-  width: 4.5rem; aspect-ratio: 16 / 10; object-fit: cover;
-  border-radius: 12px; flex: none;
-}
+.curiosidad-miniatura { width: 4.5rem; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; flex: none; }
 .curiosidad-favoritos-pie {
   display: flex; align-items: center; justify-content: space-between; gap: .75rem;
-  margin-top: .85rem; padding-top: .85rem;
-  border-top: 1px solid var(--border);
+  margin-top: auto; padding-top: .9rem;
 }
 .curiosidad-pista { color: var(--dim); font-size: .85rem; font-weight: 800; }
 .curiosidad-ver-todos {
-  flex: none; min-height: 2.75rem; padding: .55rem 1.05rem;
-  border: 1px solid var(--accent); border-radius: 999px;
-  background: transparent; color: var(--accent);
-  font: inherit; font-weight: 900; cursor: pointer;
+  flex: none; min-height: 2.75rem; padding: .55rem 1.05rem; border: 1px solid var(--accent);
+  border-radius: 999px; background: transparent; color: var(--accent); font: inherit; font-weight: 900; cursor: pointer;
 }
 .curiosidad-ver-todos:hover { background: var(--surface-2); }
+
+/* Chispa elija: banda juguetona, color distinto y botón claro. */
+.curiosidad-sorpresa {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .5rem 1rem;
+  padding: 1.4rem; color: #3e2f25;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255,247,234,.75) 0 4.5rem, transparent 4.6rem),
+    linear-gradient(135deg, var(--mustard), #f2cf7d 58%, #e9a15f);
+  box-shadow: 0 16px 34px rgba(122,74,40,.18);
+}
+.curiosidad-confeti {
+  position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image:
+    radial-gradient(circle, #9c4a24 0 3px, transparent 4px),
+    radial-gradient(circle, #4f6d49 0 3px, transparent 4px),
+    radial-gradient(circle, #fff7ea 0 4px, transparent 5px);
+  background-size: 7.5rem 5.5rem, 9rem 6.5rem, 11rem 7.5rem;
+  background-position: .8rem .6rem, 3.4rem 2.2rem, 6rem .4rem;
+}
+.curiosidad-sorpresa .curiosidad-chispa-grande {
+  position: relative; z-index: 1; width: 7.5rem; height: 7.5rem; object-fit: contain;
+  transform: rotate(-4deg);
+}
+.curiosidad-sorpresa-texto { position: relative; z-index: 1; }
+.curiosidad-etiqueta-juguetona { background: #fff7ea; color: #9c4a24; transform: rotate(-1.5deg); }
+.curiosidad-sorpresa h3 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+.curiosidad-sorpresa .curiosidad-texto { color: #5c4030; max-width: 34em; }
+.curiosidad-boton {
+  position: relative; z-index: 1; grid-column: 1 / -1; justify-self: start;
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 3.4rem;
+  padding: .8rem 1.7rem; font-size: 1.08rem; font-weight: 900;
+}
+@media (min-width: 640px) {
+  .curiosidad-sorpresa { grid-template-columns: auto 1fr auto; gap: 1.25rem; }
+  .curiosidad-boton { grid-column: auto; justify-self: end; }
+}
 @media (min-width: 768px) {
-  .curiosidad-rejilla { grid-template-columns: 1fr 1fr; }
+  .curiosidad-rejilla { grid-template-columns: 1.35fr 1fr; gap: 1.25rem; }
   .curiosidad-sorpresa { grid-column: 1 / -1; }
+  .curiosidad-programado { min-height: 25rem; }
 }
 @media (min-width: 1024px) {
-  .curiosidad-rejilla { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-  .curiosidad-sorpresa { grid-column: auto; }
+  .curiosidad-rejilla { grid-template-columns: 1.45fr 1fr; gap: 1.5rem; }
+  .curiosidad-programado { min-height: 27rem; }
+  .curiosidad-sorpresa { padding: 1.6rem 2rem; }
+  .curiosidad-sorpresa .curiosidad-chispa-grande { width: 8.5rem; height: 8.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .curiosidad-chispa-grande { animation: none; }
-  .curiosidad-tarjeta { transition: none; }
-  .curiosidad-tarjeta:hover { transform: none; }
 }

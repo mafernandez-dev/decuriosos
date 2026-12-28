@@ -121,7 +121,7 @@ ok(jsTxt.includes('if (enlace.getAttribute("data-route") === "/") estado.busqued
    la lista reproducible, favoritos recientes y Sorpréndeme con Chispa. */
 ok(jsTxt.includes('id="bloque-curiosidad"') && jsTxt.includes('Sigue tu curiosidad'),
   'portada lleva el bloque Sigue tu curiosidad bajo los episodios');
-ok(jsTxt.includes('EPISODIOS_PROGRAMADOS') && jsTxt.includes('cuentaRegresiva(fechaProximo)'),
+ok(jsTxt.includes('EPISODIOS_PROGRAMADOS') && jsTxt.includes('datosCuentaRegresiva(fechaProximo)'),
   'bloque anuncia el próximo programado con cuenta regresiva');
 ok(jsTxt.includes('function favoritosGuardados()') && jsTxt.includes('Object.keys(FAVORITOS).reverse()') &&
    !jsTxt.includes('favoritosRecientes'),
@@ -135,7 +135,13 @@ ok(jsTxt.includes('curiosidad-contador') && jsTxt.includes('curiosidad-ver-todos
 ok(jsTxt.includes('curiosidad-sorpresa') && jsTxt.includes('/img/chispa/celebrando.svg'),
   'bloque trae Sorpréndeme grande con Chispa');
 ok(cssTxt.includes('.curiosidad-rejilla') && cssTxt.includes('@media (min-width: 1024px)'),
-  'bloque responsive: una columna en móvil, tres en escritorio');
+  'bloque responsive: una columna en móvil, destacado y favoritos en escritorio');
+ok(jsTxt.includes('curiosidad-programado-imagen') && jsTxt.includes('curiosidad-cuenta-grande') &&
+   cssTxt.includes('.curiosidad-programado-imagen'),
+  'próximo episodio como destacado con imagen y cuenta regresiva grande');
+ok(jsTxt.includes('curiosidad-confeti') && jsTxt.includes('curiosidad-sorpresa-texto') &&
+   cssTxt.includes('.curiosidad-sorpresa'),
+  'Deja que Chispa elija como bloque juguetón distinto');
 
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
