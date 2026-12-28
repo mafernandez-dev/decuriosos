@@ -79,16 +79,43 @@ ok(futuros.every(slug => !sitemap.includes('/articulos/' + slug + '/')),
    SPA debe saber renderizar el contenido HTML de Supabase. */
 ok(leer('scripts/prerender.mjs').includes('generarRespaldo'), 'prerender regenera episodios-respaldo.js desde Supabase');
 ok(leer('script.js').includes('parsearHtml(ep.contenido)'), 'SPA renderiza contenido HTML de Supabase (esHtml)');
+/* Carga diferida: el índice que descarga la portada es ligero (sin
+   texto completo ni fuentes) y cada episodio trae su contenido en
+   datos/episodios/<slug>.js, que solo se pide al abrirlo. */
+ok(leer('script.js').includes('function cargarContenido(ep)') &&
+   leer('script.js').includes('"/datos/episodios/"'),
+  'SPA carga el contenido por episodio solo al abrirlo');
+ok(leer('scripts/prerender.mjs').includes('escribirContenidos'),
+  'prerender genera el contenido por episodio desde Supabase');
+ok(!/<script[^>]+datos\/episodios\//.test(leer('index.html')),
+  'portada no descarga contenido de episodios');
 try {
   const ini = respaldoTxt.indexOf('{');
   const datosRespaldo = JSON.parse(respaldoTxt.slice(ini, respaldoTxt.lastIndexOf('}') + 1));
   const eps = datosRespaldo.episodios || [];
   ok(eps.length >= articulos.length, 'respaldo cubre los artículos publicados (' + eps.length + ' episodios)');
-  ok(eps.every(ep => ep.slug && ep.titulo && typeof ep.contenido === 'string'), 'respaldo: cada episodio trae slug, título y contenido');
-  ok(eps.every(ep => Array.isArray(ep.fuentes)), 'respaldo: cada episodio trae fuentes como lista');
+  ok(eps.every(ep => ep.slug && ep.titulo), 'respaldo: cada episodio trae slug y título');
+  ok(eps.every(ep => !('contenido' in ep) && !('fuentes' in ep)),
+    'índice ligero: sin contenido ni fuentes en episodios-respaldo.js');
+  ok(Buffer.byteLength(respaldoTxt) < 150000,
+    'índice ligero pesa menos de 150 KB (' + Math.round(Buffer.byteLength(respaldoTxt) / 1024) + ' KB)');
   const slugsRespaldo = new Set(eps.map(ep => ep.slug));
   const slugsSitemap = [...sitemap.matchAll(/\/articulos\/([a-z0-9-]+)\//g)].map(m => m[1]);
   ok(slugsSitemap.every(slug => slugsRespaldo.has(slug)), 'todo artículo del sitemap está en el respaldo de la SPA');
+  const detalleDe = slug => {
+    const txt = leer(path.join('datos', 'episodios', slug + '.js'));
+    const marca = txt.indexOf('] =');
+    return JSON.parse(txt.slice(txt.indexOf('{', marca), txt.lastIndexOf('}') + 1));
+  };
+  ok(slugsSitemap.every(slug => {
+    const d = detalleDe(slug);
+    return typeof d.contenido === 'string' && d.contenido.length > 0 && Array.isArray(d.fuentes);
+  }), 'cada artículo del sitemap trae contenido y fuentes en su archivo');
+  if (articulos.length) {
+    ok(leer(path.join('articulos', articulos[0], 'index.html'))
+      .includes('/datos/episodios/' + articulos[0] + '.js'),
+      'artículo prerenderizado incluye solo su propio contenido');
+  }
 } catch (e) {
   ok(false, 'episodios-respaldo.js parsea como datos (' + e.message + ')');
 }

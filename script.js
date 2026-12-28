@@ -11,8 +11,11 @@
      JSON-LD WebSite / ItemList / BlogPosting / FAQPage.
    - Mantenimiento con noindex,nofollow y bypass ?qa=1.
    - Página 404 con enlaces útiles.
-   Los episodios se editan en el panel admin (Supabase);
-   episodios-respaldo.js se regenera desde Supabase en el build.
+   Los episodios se editan en el panel admin (Supabase).
+   episodios-respaldo.js es solo el índice ligero (config,
+   categorías y metadatos) y se regenera desde Supabase en el
+   build; el contenido y las fuentes de cada episodio viven en
+   datos/episodios/<slug>.js y se cargan solo al abrirlo.
    ============================================================ */
 (function () {
   "use strict";
@@ -81,6 +84,51 @@
     var fb = String(b.publicaEl || b.fechaPublicacion || "");
     return fa < fb ? -1 : fa > fb ? 1 : 0;
   });
+
+  /* Carga diferida del contenido: el índice ligero no trae el texto
+     completo ni las fuentes (eso era ~75% del peso y crecía con cada
+     episodio). Cada artículo prerenderizado incluye su archivo de
+     contenido antes de script.js; al navegar desde la portada se
+     precarga al pasar el cursor/foco sobre la tarjeta y, si aun así
+     no llegó, se pide al abrir el episodio. */
+  var CONTENIDOS_CARGANDO = {};
+  function aplicarContenido(ep) {
+    var detalle = (window.PODCAST_CONTENIDOS || {})[ep.slug];
+    if (!detalle) return false;
+    ep.contenido = typeof detalle.contenido === "string" ? detalle.contenido : "";
+    ep.fuentes = Array.isArray(detalle.fuentes) ? detalle.fuentes : [];
+    ep._contenidoCargado = true;
+    return true;
+  }
+  EPISODIOS.forEach(aplicarContenido);
+  function cargarContenido(ep) {
+    if (!ep) return Promise.resolve(false);
+    if (ep._contenidoCargado || typeof ep.contenido === "string") return Promise.resolve(true);
+    if (aplicarContenido(ep)) return Promise.resolve(true);
+    if (CONTENIDOS_CARGANDO[ep.slug]) return CONTENIDOS_CARGANDO[ep.slug];
+    CONTENIDOS_CARGANDO[ep.slug] = new Promise(function (resolve) {
+      var script = document.createElement("script");
+      script.src = (window.location.protocol === "file:" ? "datos/episodios/" : "/datos/episodios/") +
+        encodeURIComponent(ep.slug) + ".js";
+      script.async = true;
+      script.onload = function () { resolve(aplicarContenido(ep)); };
+      script.onerror = function () {
+        delete CONTENIDOS_CARGANDO[ep.slug];
+        script.remove();
+        resolve(false);
+      };
+      document.head.appendChild(script);
+    });
+    return CONTENIDOS_CARGANDO[ep.slug];
+  }
+  function precargarContenido(evento) {
+    var enlace = evento.target && evento.target.closest
+      ? evento.target.closest('a[data-route^="/articulos/"]') : null;
+    if (!enlace) return;
+    var slug = enlace.getAttribute("data-route").replace(/^\/articulos\//, "").replace(/\/$/, "");
+    var ep = EPISODIOS.find(function (e) { return e.slug === slug; });
+    if (ep) cargarContenido(ep);
+  }
 
   var app = document.getElementById("app");
   var miniRoot = document.getElementById("mini-reproductor");
@@ -1482,6 +1530,36 @@
   function renderArticulo(slug) {
     var ep = episodioPorSlug(slug);
     if (!ep) { render404(); return; }
+    if (ep._contenidoCargado || typeof ep.contenido === "string" || aplicarContenido(ep)) {
+      renderArticuloListo(ep);
+      return;
+    }
+    estado.tipo = "articulo";
+    estado.categoriaSlug = categoriaPorNombre(ep.categoria).slug;
+    document.body.classList.add("sin-nav-inferior");
+    app.innerHTML =
+      '<header class="barra-articulo"><div class="contenedor barra-articulo-interior">' +
+        '<a class="volver" href="' + hrefRuta("/") + '" data-route="/" aria-label="Volver a todos los episodios">' + icono("volver") + "<span>Episodios</span></a>" +
+        '<p class="barra-articulo-categoria">' + escapar(ep.categoria) + "</p>" +
+        '<span class="espaciador-barra" aria-hidden="true"></span>' +
+      "</div></header>" +
+      '<main id="contenido" class="pagina contenedor articulo-ancho" tabindex="-1">' +
+        '<article class="articulo"><h1 tabindex="-1" data-foco>' + escapar(ep.titulo) + "</h1>" +
+        '<p role="status">Cargando el episodio…</p>' + reproductorHtml(ep) +
+        "</article>" + pie() +
+      "</main>";
+    cargarContenido(ep).then(function (ok) {
+      if (estado.ruta !== rutaArticulo(slug)) return;
+      if (ok) { renderArticuloListo(ep); return; }
+      var estadoEl = app.querySelector('[role="status"]');
+      if (estadoEl) {
+        estadoEl.innerHTML = 'No pudimos cargar el texto. <button type="button" data-action="reintentar-contenido" data-slug="' +
+          escapar(ep.slug) + '">Reintentar</button>';
+      }
+    });
+  }
+
+  function renderArticuloListo(ep) {
     estado.tipo = "articulo";
     estado.categoriaSlug = categoriaPorNombre(ep.categoria).slug;
     var categoria = categoriaPorNombre(ep.categoria);
@@ -2541,6 +2619,9 @@
   }
 
   /* ------------------------------ Eventos globales ------------------------------ */
+  document.addEventListener("pointerover", precargarContenido);
+  document.addEventListener("focusin", precargarContenido);
+
   document.addEventListener("pointerdown", function (evento) {
     if (!estado.buscadorAbierto || !window.matchMedia("(max-width: 1023px)").matches) return;
     if (evento.target.closest("#panel-buscador") || evento.target.closest('[data-action="buscar"]')) return;
@@ -2605,7 +2686,8 @@
     var accion = evento.target.closest("[data-action]");
     if (accion) {
       var nombre = accion.getAttribute("data-action");
-      if (nombre === "categorias") abrirHoja();
+      if (nombre === "reintentar-contenido") renderArticulo(accion.getAttribute("data-slug"));
+      else if (nombre === "categorias") abrirHoja();
       else if (nombre === "cerrar-hoja") cerrarHoja();
       else if (nombre === "buscar") enfocarBuscador(accion);
       else if (nombre === "cerrar-busqueda") cerrarBuscador();

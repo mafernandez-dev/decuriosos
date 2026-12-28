@@ -25,13 +25,15 @@ No hay dependencias: solo Node 22.
    en código público.
 2. Al desplegar, `scripts/prerender.mjs` lee los artículos publicados de
    Supabase y genera las páginas estáticas, el sitemap, robots.txt y
-   también regenera `episodios-respaldo.js` desde Supabase. La SPA lee
-   ese archivo, así que lo editado en el admin (fuentes, contenido,
-   títulos) se refleja en pantalla tras el redespliegue, igual que en
-   el HTML prerenderizado. La copia del repo de `episodios-respaldo.js`
-   guarda config, categorías y episodios programados a futuro, y es el
-   respaldo si Supabase no responde durante el build; los episodios ya
-   publicados no se editan ahí a mano.
+   también regenera el índice ligero `episodios-respaldo.js` (config,
+   categorías y metadatos) y un archivo de contenido por episodio en
+   `datos/episodios/<slug>.js`, que la SPA carga solo al abrirlo: la
+   portada ya no descarga el texto de todo el catálogo. Así lo editado
+   en el admin (fuentes, contenido, títulos) se refleja en pantalla
+   tras el redespliegue, igual que en el HTML prerenderizado. La copia
+   del repo guarda config, categorías y el anuncio de programados a
+   futuro, y es el respaldo si Supabase no responde durante el build;
+   los episodios ya publicados no se editan ahí a mano.
 3. La versión del service worker se genera sola en el build como hash del
    contenido cacheado; no hay que subirla a mano.
 
@@ -40,8 +42,11 @@ No hay dependencias: solo Node 22.
 - `index.html`, `legal.html`, `404.html` — páginas base.
 - `script.js` — router SPA, render, reproductor, buscador.
 - `config.js` — centro de control editable (marca, textos, comportamiento).
-- `episodios-respaldo.js` — datos de la SPA; se regenera desde Supabase
-  en cada build (la copia del repo es respaldo + programados a futuro).
+- `episodios-respaldo.js` — índice ligero de la SPA (metadatos); se
+  regenera desde Supabase en cada build (la copia del repo es respaldo
+  + anuncio de programados a futuro).
+- `datos/episodios/<slug>.js` — contenido y fuentes de cada episodio,
+  generados en el build; se cargan solo al abrir el episodio.
 - `consent.js` — banner de cookies; Analytics solo carga con consentimiento.
 - `sw.js` — service worker (HTML network-first, estáticos stale-while-revalidate).
 - `admin.html` + `admin*.js/css` — panel de administración (login Supabase,
@@ -66,8 +71,10 @@ Para dejar episodios guardados y que salgan solos, uno por semana:
    `published_at` en la fecha futura elegida (p. ej. un lunes).
    La RLS pública solo deja leer `published_at <= now()`, así que
    nadie lo ve antes de tiempo.
-3. Agrega el mismo episodio a `episodios-respaldo.js` con
+3. Agrega el anuncio del episodio a `episodios-respaldo.js` (solo
+   metadatos: título, categoría, fecha, imagen) con
    `fechaPublicacion` (o `publicaEl`) en esa misma fecha futura.
+   El texto no va en el repo: llega de Supabase el día de salida.
    La SPA lo oculta de tarjetas, buscador, favoritos, cola,
    Sorpréndeme, conteos y ruta directa hasta ese día
    (America/Mexico_City); al llegar aparece con etiqueta «Nuevo».
