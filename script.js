@@ -1093,6 +1093,11 @@
      más reciente tiene menos de 7 días y es más nuevo que el
      configurado, el hero rota solo a ese con etiqueta semanal. */
   function destacadoActual() {
+    var prog = CONFIG.destacadoProgramado;
+    if (prog && prog.slug && prog.desde && HOY_MX >= prog.desde) {
+      var epProg = episodioPorSlug(prog.slug);
+      if (epProg) return { ep: epProg, etiqueta: prog.etiqueta || "Episodio destacado" };
+    }
     var fijo = CONFIG.episodioDestacado ? episodioPorSlug(CONFIG.episodioDestacado) : null;
     if (CONFIG.destacadoFijo || !EPISODIOS.length) {
       return { ep: fijo, etiqueta: CONFIG.etiquetaDestacado || "Episodio destacado" };
