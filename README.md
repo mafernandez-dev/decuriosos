@@ -24,8 +24,14 @@ No hay dependencias: solo Node 22.
    Vercel como variable de entorno `VERCEL_DEPLOY_HOOK`; el hook nunca va
    en código público.
 2. Al desplegar, `scripts/prerender.mjs` lee los artículos publicados de
-   Supabase (con `episodios-respaldo.js` como respaldo) y genera las páginas
-   estáticas, el sitemap y robots.txt.
+   Supabase y genera las páginas estáticas, el sitemap, robots.txt y
+   también regenera `episodios-respaldo.js` desde Supabase. La SPA lee
+   ese archivo, así que lo editado en el admin (fuentes, contenido,
+   títulos) se refleja en pantalla tras el redespliegue, igual que en
+   el HTML prerenderizado. La copia del repo de `episodios-respaldo.js`
+   guarda config, categorías y episodios programados a futuro, y es el
+   respaldo si Supabase no responde durante el build; los episodios ya
+   publicados no se editan ahí a mano.
 3. La versión del service worker se genera sola en el build como hash del
    contenido cacheado; no hay que subirla a mano.
 
@@ -34,7 +40,8 @@ No hay dependencias: solo Node 22.
 - `index.html`, `legal.html`, `404.html` — páginas base.
 - `script.js` — router SPA, render, reproductor, buscador.
 - `config.js` — centro de control editable (marca, textos, comportamiento).
-- `episodios-respaldo.js` — datos de respaldo si Supabase no responde.
+- `episodios-respaldo.js` — datos de la SPA; se regenera desde Supabase
+  en cada build (la copia del repo es respaldo + programados a futuro).
 - `consent.js` — banner de cookies; Analytics solo carga con consentimiento.
 - `sw.js` — service worker (HTML network-first, estáticos stale-while-revalidate).
 - `admin.html` + `admin*.js/css` — panel de administración (login Supabase,

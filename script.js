@@ -11,7 +11,8 @@
      JSON-LD WebSite / ItemList / BlogPosting / FAQPage.
    - Mantenimiento con noindex,nofollow y bypass ?qa=1.
    - Página 404 con enlaces útiles.
-   Los episodios se editan en episodios-respaldo.js, no aquí.
+   Los episodios se editan en el panel admin (Supabase);
+   episodios-respaldo.js se regenera desde Supabase en el build.
    ============================================================ */
 (function () {
   "use strict";
@@ -742,6 +743,70 @@
     };
   }
 
+
+  /* Contenido que viene de Supabase: el cuerpo ya es HTML (lo
+     genera el admin). Se limpia igual que en el prerender:
+     fuera scripts/iframes y manejadores inline, H1 baja a H2,
+     encabezados con id para el índice y FAQ desplegable. */
+  function textoSinHtml(html) {
+    return String(html || "")
+      .replace(/<\/(p|h2|h3|blockquote|li)>/gi, "\n\n")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"')
+      .replace(/&#0?39;/g, "'").replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+      .replace(/[ \t]+/g, " ")
+      .split(/\n\s*\n/).map(function (b) { return b.trim(); })
+      .filter(Boolean).join("\n\n");
+  }
+
+  function parsearHtml(contenido) {
+    var html = String(contenido || "")
+      .replace(/<(script|iframe|object|embed|form)[\s\S]*?<\/\1>/gi, "")
+      .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, "")
+      .replace(/(href\s*=\s*")javascript:[^"]*"/gi, '$1#"')
+      .replace(/<h1(\s[^>]*)?>/gi, "<h2$1>").replace(/<\/h1>/gi, "</h2>");
+    var preguntas = [];
+    var encabezados = [];
+    var idsUsados = {};
+    function idUnico(texto) {
+      var base = slugify(textoSinHtml(texto));
+      var id = base;
+      var n = 2;
+      while (idsUsados[id]) { id = base + "-" + n; n += 1; }
+      idsUsados[id] = true;
+      return id;
+    }
+    html = html.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi, function (todo, nivel, attrs, inner) {
+      var existente = /\bid="([^"]+)"/i.exec(attrs || "");
+      var id = existente ? existente[1] : idUnico(inner);
+      if (existente) idsUsados[id] = true;
+      encabezados.push({ nivel: Number(nivel), texto: textoSinHtml(inner), id: id });
+      return existente ? todo : "<h" + nivel + attrs + ' id="' + id + '" tabindex="-1">' + inner + "</h" + nivel + ">";
+    });
+    var corte = html.search(/<h2[^>]*>[^<]*preguntas frecuentes/i);
+    if (corte >= 0) {
+      var finH2 = html.indexOf("</h2>", corte) + 5;
+      var cola = html.slice(finH2);
+      var primera = true;
+      cola = cola.replace(/<h3([^>]*)>([\s\S]*?)<\/h3>\s*(<p[^>]*>[\s\S]*?<\/p>)/gi, function (todo, attrs, inner, parrafo) {
+        preguntas.push({ pregunta: textoSinHtml(inner), respuesta: textoSinHtml(parrafo) });
+        var abierto = primera ? " open" : "";
+        primera = false;
+        return '<details class="faq-item"' + abierto + '><summary><h3' + attrs + ">" + inner + '</h3><span class="faq-flecha" aria-hidden="true">⌄</span></summary><div class="faq-respuesta">' + parrafo + "</div></details>";
+      });
+      html = html.slice(0, finH2) + cola;
+    }
+    return {
+      h1: "",
+      html: html,
+      encabezados: encabezados,
+      preguntas: preguntas.filter(function (p) { return p.pregunta && p.respuesta; }).slice(0, 10),
+      textoPlano: textoSinHtml(contenido)
+    };
+  }
+
   /* ------------------------------ Imágenes ------------------------------ */
   var PLACEHOLDER = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="1056" viewBox="0 0 1408 1056"><rect width="1408" height="1056" fill="#f6e8d2"/><circle cx="704" cy="470" r="150" fill="#e3b34c"/><rect x="430" y="650" width="548" height="70" rx="35" fill="#c96f4a"/></svg>'
@@ -1307,7 +1372,7 @@
     estado.categoriaSlug = categoriaPorNombre(ep.categoria).slug;
     var categoria = categoriaPorNombre(ep.categoria);
     var img = imagenEpisodio(ep);
-    var parseado = parsearArticulo(ep.contenido);
+    var parseado = ep.esHtml ? parsearHtml(ep.contenido) : parsearArticulo(ep.contenido);
     var indice = EPISODIOS.indexOf(ep);
     var anterior = EPISODIOS[indice - 1] || null;
     var siguiente = EPISODIOS[indice + 1] || null;

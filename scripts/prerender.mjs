@@ -6,12 +6,14 @@
      /categorias/<slug>/index.html
      /sitemap.xml · /robots.txt
    Fuente de datos:
-     1) Artículos publicados en Supabase de las 3 categorías nuevas
-        (misterios-domesticos, animales-con-problemas-humanos,
-        que-pasaria-si).
-     2) Si aún no hay ninguno publicado ahí, los 7 episodios de
-        episodios-respaldo.js, para que el build ya genere las
-        páginas y nunca las viejas de /escenarios/.
+     1) Artículos publicados en Supabase (la fuente de verdad;
+        se editan en el panel admin).
+     2) Si Supabase no responde en el build, episodios-respaldo.js.
+   Cuando Supabase responde, este build también REGENERA
+   episodios-respaldo.js desde Supabase: la SPA lee ese archivo,
+   así que sin regenerarlo lo editado en el admin (fuentes,
+   contenido, títulos) no se reflejaba en pantalla aunque el
+   HTML prerenderizado ya trajera el cambio.
    Cada página carga /styles.css, /episodios-respaldo.js y
    /script.js: el HTML prerenderizado sirve para Google y para
    quien entra sin JavaScript, y script.js lo vuelve interactivo
@@ -170,6 +172,7 @@ async function episodiosDesdeSupabase() {
 
 let episodios = await episodiosDesdeSupabase();
 let fuente = 'Supabase';
+const episodiosSupabase = episodios;
 if (!episodios.length) {
   fuente = 'episodios-respaldo.js';
   episodios = ((respaldo && respaldo.episodios) || []).map(ep => ({
@@ -699,6 +702,107 @@ function paginaAcerca() {
   </div>${piePagina}`;
 }
 
+
+/* ---------------- Respaldo generado desde Supabase ----------------
+   La SPA (script.js) renderiza desde episodios-respaldo.js, no
+   desde Supabase. Para que no diverja de lo editado en el admin,
+   cada build con Supabase disponible reescribe ese archivo:
+   - Episodios publicados: mandan los datos de Supabase (título,
+     descripción, contenido HTML, fuentes, audio, imagen, SEO).
+     Del respaldo del repo solo se conservan los campos que
+     Supabase no tiene (id, duración exacta, alt, palabra clave,
+     tldr/veredicto según el patrón de cada época).
+   - Episodios programados a futuro que solo están en el respaldo
+     se conservan tal cual: la SPA los oculta hasta su día y
+     aparecen solos; al llegar la fecha, Supabase ya los trae.
+   - Un episodio pasado que ya no está publicado en Supabase
+     desaparece también de la SPA (despublicar en el admin manda).
+   Si Supabase no respondió, no se toca el archivo del repo. */
+const fechaMx = iso => {
+  const f = new Date(iso);
+  if (isNaN(f)) return String(iso || '').slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(f);
+};
+
+function episodioParaRespaldo(ep) {
+  const local = respaldo && (respaldo.episodios || []).find(e => e.slug === ep.slug);
+  const hook = ep.tldr || '';
+  const excerpt = ep.descripcion || '';
+  /* Título visible: en los primeros episodios el título de
+     Supabase es la versión larga SEO y el respaldo guarda el
+     corto de tarjeta/H1. Si el de Supabase empieza por el corto,
+     se conserva el corto; un título nuevo del admin se refleja. */
+  const tituloCorto = local ? local.titulo.replace(/[?!.]+$/, '') : '';
+  const titulo = local && ep.titulo !== local.titulo && tituloCorto && ep.titulo.startsWith(tituloCorto)
+    ? local.titulo : ep.titulo;
+  /* metaTitle: en algunos paquetes seo_title_es guarda el
+     seoTitle y el metaTitle vive solo en el respaldo. Solo manda
+     Supabase si su valor es nuevo respecto a ese seoTitle. */
+  const metaTitle = ep.metaTitle && (!local || ep.metaTitle !== local.seoTitle)
+    ? ep.metaTitle : ((local && local.metaTitle) || ep.metaTitle || '');
+  /* tldr/veredicto: hook y excerpt se reparten distinto según la
+     época (ver historial). Se actualiza el campo que en el
+     respaldo equivalía a hook/excerpt y se conserva el custom. */
+  const tldr = !local ? (hook || excerpt)
+    : local.tldr === local.descripcion ? (excerpt || local.tldr)
+    : (hook || local.tldr);
+  const veredicto = !local ? hook
+    : hook && (local.veredicto === local.tldr || hook !== local.tldr) ? hook
+    : local.veredicto;
+  return {
+    id: (local && local.id) || 0,
+    slug: ep.slug,
+    titulo,
+    seoTitle: ep.metaTitle || (local && local.seoTitle) || titulo,
+    metaTitle,
+    descripcion: excerpt,
+    metaDescripcion: ep.metaDescripcion || (local && local.metaDescripcion) || excerpt,
+    categoria: ep.categoria,
+    duracion: ep.duracion || (local && local.duracion) || '',
+    palabraClave: (local && local.palabraClave) || ep.palabraClave || '',
+    fechaPublicacion: fechaMx(ep.fechaPublicacion),
+    fechaModificacion: ep.fechaModificacion || fechaMx(ep.fechaPublicacion),
+    audio: ep.audio || (local && local.audio) || '',
+    imagen: ep.imagen || (local && local.imagen) || '',
+    altImagen: ep.altImagen || (local && local.altImagen) || titulo,
+    anchoImagen: ep.anchoImagen || 1200,
+    altoImagen: ep.altoImagen || 750,
+    tldr,
+    veredicto,
+    fuentes: ep.fuentes || [],
+    esHtml: true,
+    contenido: ep.contenido || ''
+  };
+}
+
+function generarRespaldo() {
+  const publicados = episodiosSupabase.map(episodioParaRespaldo);
+  const slugsPublicados = new Set(publicados.map(e => e.slug));
+  const programados = ((respaldo && respaldo.episodios) || []).filter(ep => {
+    const fecha = String(ep.publicaEl || ep.fechaPublicacion || '').slice(0, 10);
+    return ep.slug && !slugsPublicados.has(ep.slug) && fecha && fecha > HOY_MX;
+  });
+  const datos = {
+    config: (respaldo && respaldo.config) || {},
+    categorias: (respaldo && respaldo.categorias) || [],
+    episodios: [...programados, ...publicados].sort(compararEpisodios)
+  };
+  return '/* ============================================================\n'
+    + '   DATOS DE DEcuriosos — generado en el build desde Supabase\n'
+    + '   ------------------------------------------------------------\n'
+    + '   NO EDITAR A MANO en producción: scripts/prerender.mjs\n'
+    + '   regenera este archivo en cada despliegue desde los\n'
+    + '   artículos publicados en Supabase (panel admin), para que\n'
+    + '   la SPA muestre lo mismo que el HTML prerenderizado.\n'
+    + '   La copia del repo guarda config, categorías y episodios\n'
+    + '   programados a futuro, y es el respaldo si Supabase no\n'
+    + '   responde durante el build.\n'
+    + '   ============================================================ */\n'
+    + 'window.PODCAST_DATA = ' + JSON.stringify(datos, null, 2) + ';\n';
+}
+
 /* ---------------- Escritura de páginas ---------------- */
 function limpiarGeneradas(carpeta, slugsVigentes) {
   const base = path.join(root, carpeta);
@@ -746,6 +850,13 @@ if (fs.existsSync(adminPath)) {
   }
 }
 escribir('articulo.html', '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Redirigiendo… — ' + MARCA + '</title><noscript><meta http-equiv="refresh" content="0;url=/"></noscript><script>var m=location.search.match(/[?&]slug=([\\w-]+)/);location.replace(m?("/articulos/"+m[1]+"/"):"/");</script></head><body><p>Este episodio se mudó a <a href="/">DeCuriosos</a>.</p></body></html>');
+
+/* Respaldo de la SPA regenerado desde Supabase (antes del hash
+   del service worker, para que el cambio de contenido también
+   cambie la versión y los visitantes recurrentes actualicen). */
+if (fuente === 'Supabase' && episodiosSupabase.length) {
+  escribir('episodios-respaldo.js', generarRespaldo());
+}
 
 /* Versión automática del service worker: hash del contenido de los
    archivos que cachea. Si cambia cualquiera, cambia VERSION y los
