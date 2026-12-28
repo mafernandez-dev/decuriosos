@@ -76,6 +76,11 @@ Para dejar episodios guardados y que salgan solos, uno por semana:
    México) dispara un redespliegue vía deploy hook de Vercel para
    que la página estática y el sitemap incluyan el episodio nuevo.
 
+El bloque «Sigue tu curiosidad», bajo los episodios de la portada,
+anuncia el próximo programado (título, categoría, fecha y cuenta
+regresiva) sin enlazarlo ni reproducirlo antes de su día, junto a
+los favoritos recientes del dispositivo y un «Sorpréndeme» con Chispa.
+
 Hero: con `destacadoFijo: true` en la config del respaldo, el
 especial fijado (`episodioDestacado`) no rota. Con `false`, si el
 episodio más reciente tiene menos de 7 días, el hero rota solo a
