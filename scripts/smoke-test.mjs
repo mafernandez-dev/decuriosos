@@ -117,6 +117,19 @@ ok(jsTxt.includes('function programarCierreBuscador()') &&
 ok(jsTxt.includes('if (enlace.getAttribute("data-route") === "/") estado.busqueda = "";'),
   'ir a Todos/Inicio limpia la búsqueda guardada y muestra todos');
 
+/* Bloque «Sigue tu curiosidad»: programado anunciado sin filtrarse a
+   la lista reproducible, favoritos recientes y Sorpréndeme con Chispa. */
+ok(jsTxt.includes('id="bloque-curiosidad"') && jsTxt.includes('Sigue tu curiosidad'),
+  'portada lleva el bloque Sigue tu curiosidad bajo los episodios');
+ok(jsTxt.includes('EPISODIOS_PROGRAMADOS') && jsTxt.includes('cuentaRegresiva(fechaProximo)'),
+  'bloque anuncia el próximo programado con cuenta regresiva');
+ok(jsTxt.includes('function favoritosRecientes()') && jsTxt.includes('Object.keys(FAVORITOS).reverse()'),
+  'bloque muestra los favoritos recientes del dispositivo');
+ok(jsTxt.includes('curiosidad-sorpresa') && jsTxt.includes('/img/chispa/celebrando.svg'),
+  'bloque trae Sorpréndeme grande con Chispa');
+ok(cssTxt.includes('.curiosidad-rejilla') && cssTxt.includes('@media (min-width: 1024px)'),
+  'bloque responsive: una columna en móvil, tres en escritorio');
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);

@@ -70,6 +70,17 @@
      al publicar otros, la etiqueta pasa sola a los nuevos. */
   var SLUGS_NUEVOS = {};
   EPISODIOS.slice(0, 3).forEach(function (ep) { SLUGS_NUEVOS[ep.slug] = true; });
+  /* Para el bloque «Sigue tu curiosidad» solo se anuncia el próximo
+     episodio programado (título, categoría y fecha). Sigue fuera de
+     EPISODIOS, así que no se puede abrir, buscar ni reproducir antes
+     de su día y tampoco entra al sitemap ni al JSON-LD. */
+  var EPISODIOS_PROGRAMADOS = (Array.isArray(DATA.episodios) ? DATA.episodios : []).filter(function (ep) {
+    return ep && ep.slug && ep.titulo && !yaPublicado(ep);
+  }).sort(function (a, b) {
+    var fa = String(a.publicaEl || a.fechaPublicacion || "");
+    var fb = String(b.publicaEl || b.fechaPublicacion || "");
+    return fa < fb ? -1 : fa > fb ? 1 : 0;
+  });
 
   var app = document.getElementById("app");
   var miniRoot = document.getElementById("mini-reproductor");
@@ -303,8 +314,10 @@
       boton.innerHTML = icono(activo ? "corazon-lleno" : "corazon", boton.dataset.iconoClase || "icono");
       if (ep) boton.setAttribute("aria-label", (activo ? "Quitar de favoritos: " : "Agregar a favoritos: ") + ep.titulo);
     });
-    /* Si el filtro de favoritos está activo, la lista se refresca sola. */
+    /* Si el filtro de favoritos está activo, la lista se refresca sola;
+       en la portada, el bloque de curiosidad refleja el cambio al momento. */
     if (estado.soloFavoritos && document.getElementById("lista-episodios")) actualizarLista();
+    else actualizarBloqueCuriosidad();
   }
   function marcarEscuchado(slug) {
     if (!slug || ESCUCHADOS[slug]) return;
@@ -1220,6 +1233,77 @@
     });
   }
 
+  /* Bloque «Sigue tu curiosidad»: vitrina bajo los episodios con el
+     próximo programado, los favoritos recientes de este dispositivo y
+     un Sorpréndeme grande con Chispa. Solo en la portada sin búsqueda
+     ni filtro de favoritos, para no duplicar lo que ya se está viendo. */
+  function fechaLarga(fecha) {
+    var d = new Date(fecha + "T12:00:00Z");
+    if (isNaN(d)) return fecha;
+    return new Intl.DateTimeFormat("es-MX", {
+      timeZone: "UTC", weekday: "long", day: "numeric", month: "long"
+    }).format(d);
+  }
+  function cuentaRegresiva(fecha) {
+    var dias = Math.round((Date.parse(fecha + "T12:00:00Z") - Date.parse(HOY_MX + "T12:00:00Z")) / 86400000);
+    if (dias <= 0) return "Llega hoy";
+    if (dias === 1) return "Llega mañana";
+    return "Faltan " + dias + " días";
+  }
+  function favoritosRecientes() {
+    return Object.keys(FAVORITOS).reverse().map(episodioPorSlug).filter(Boolean).slice(0, 3);
+  }
+  function bloqueCuriosidadHtml() {
+    if (estado.tipo !== "inicio" || estado.soloFavoritos || estado.busqueda.trim()) return "";
+    var proximo = EPISODIOS_PROGRAMADOS[0];
+    var fechaProximo = proximo ? String(proximo.publicaEl || proximo.fechaPublicacion || "").slice(0, 10) : "";
+    var tarjetaProgramado = proximo
+      ? '<article class="curiosidad-tarjeta curiosidad-programado">' +
+          '<p class="curiosidad-etiqueta">' + icono("reloj", "icono-pequeno") + "Próximo episodio</p>" +
+          '<h3>' + escapar(proximo.titulo) + "</h3>" +
+          '<p class="curiosidad-texto">' + escapar(proximo.categoria || "") + " · " + escapar(fechaLarga(fechaProximo)) + "</p>" +
+          '<p class="curiosidad-cuenta" aria-label="Cuenta regresiva: ' + escapar(cuentaRegresiva(fechaProximo)) + '">' + escapar(cuentaRegresiva(fechaProximo)) + "</p>" +
+          '<img class="curiosidad-chispa" src="/img/chispa/pensativa.svg" alt="" aria-hidden="true" width="96" height="96" loading="lazy">' +
+        "</article>"
+      : '<article class="curiosidad-tarjeta curiosidad-programado">' +
+          '<p class="curiosidad-etiqueta">' + icono("reloj", "icono-pequeno") + "Próximo episodio</p>" +
+          "<h3>Chispa está preparando algo</h3>" +
+          '<p class="curiosidad-texto">Todavía no hay fecha. La curiosidad, mientras tanto, no se detiene.</p>' +
+          '<img class="curiosidad-chispa" src="/img/chispa/pensativa.svg" alt="" aria-hidden="true" width="96" height="96" loading="lazy">' +
+        "</article>";
+    var favoritos = favoritosRecientes();
+    var tarjetaFavoritos = '<article class="curiosidad-tarjeta curiosidad-favoritos">' +
+      '<p class="curiosidad-etiqueta">' + icono("corazon-lleno", "icono-pequeno") + "Tus favoritos recientes</p>" +
+      (favoritos.length
+        ? '<ul class="curiosidad-favoritos-lista">' + favoritos.map(function (ep) {
+            var img = imagenEpisodio(ep);
+            return '<li><a href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '">' +
+              imgHtml({ src: img.src, alt: "", ancho: img.ancho, alto: img.alto, clase: "curiosidad-miniatura" }) +
+              '<span><strong>' + escapar(ep.titulo) + "</strong>" +
+              "<small>" + escapar(ep.categoria || "") + (ep.duracion ? " · " + escapar(ep.duracion) : "") + "</small></span>" +
+            "</a></li>";
+          }).join("") + "</ul>"
+        : '<h3>Guarda los que te hagan reír</h3>' +
+          '<p class="curiosidad-texto">Toca el corazón de un episodio y aparecerá aquí, listo para volver a escucharlo.</p>') +
+      "</article>";
+    var tarjetaSorpresa = '<article class="curiosidad-tarjeta curiosidad-sorpresa">' +
+      '<img class="curiosidad-chispa curiosidad-chispa-grande chispa-flota" src="/img/chispa/celebrando.svg" alt="" aria-hidden="true" width="120" height="120" loading="lazy">' +
+      '<p class="curiosidad-etiqueta">' + icono("dado", "icono-pequeno") + "¿Sin decidirte?</p>" +
+      "<h3>Deja que Chispa elija</h3>" +
+      '<p class="curiosidad-texto">Un episodio al azar, sin pensar demasiado. Así nacen las mejores curiosidades.</p>' +
+      '<button class="boton-principal curiosidad-boton" type="button" data-action="sorprendeme">' + icono("dado", "icono-pequeno") + "Sorpréndeme</button>" +
+      "</article>";
+    return '<section class="sigue-curiosidad" aria-labelledby="titulo-sigue-curiosidad">' +
+      '<div class="encabezado-lista"><h2 id="titulo-sigue-curiosidad">Sigue tu curiosidad</h2></div>' +
+      '<p class="curiosidad-intro">Lo que viene, lo que guardaste y una sorpresa para cerrar con café.</p>' +
+      '<div class="curiosidad-rejilla">' + tarjetaProgramado + tarjetaFavoritos + tarjetaSorpresa + "</div>" +
+    "</section>";
+  }
+  function actualizarBloqueCuriosidad() {
+    var contenedor = document.getElementById("bloque-curiosidad");
+    if (contenedor) contenedor.innerHTML = bloqueCuriosidadHtml();
+  }
+
   function renderInicio() {
     estado.tipo = "inicio";
     estado.categoriaSlug = "";
@@ -1258,6 +1342,7 @@
         "</section>" +
         herramientas("") +
         '<div id="lista-episodios">' + listaEpisodios(visibles, estado.soloFavoritos ? "Tus favoritos" : "Episodios", "") + "</div>" +
+        '<div id="bloque-curiosidad">' + bloqueCuriosidadHtml() + "</div>" +
         pie() +
       "</main>" +
       '<div class="pila-inferior">' + navInferior("inicio") + "</div>";
@@ -2306,6 +2391,7 @@
       contenedor.innerHTML = listaEpisodios(filtrar(EPISODIOS),
         estado.soloFavoritos ? "Tus favoritos" : "Episodios", "");
     }
+    actualizarBloqueCuriosidad();
     activarCarruseles();
     activarPills();
     observarRevelado();
