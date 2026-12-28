@@ -94,6 +94,7 @@
     dormirMin: 0,
     dormirTimer: null,
     hojaAbierta: false,
+    buscadorAbierto: !!params.get("buscar"),
     ultimoFoco: null,
     reproductor: {
       slug: "",
@@ -877,16 +878,7 @@
         '<img class="marca-icono" src="' + "/img/logos/chispa.svg" + '" alt="" width="72" height="72">' +
         '<span class="marca-texto"><strong>DeCuriosos</strong><span>Donde la curiosidad no tiene límites</span></span>' +
       "</a>" +
-      '<nav class="nav-tableta" aria-label="Navegación principal">' +
-        '<a class="nav-boton" href="' + hrefRuta("/") + '" data-route="/"' + (activa === "inicio" ? ' aria-current="page"' : "") + ">" + icono("inicio") + "Inicio</a>" +
-        '<button class="nav-boton" type="button" data-action="categorias" aria-haspopup="dialog" aria-expanded="' + estado.hojaAbierta + '"' + (activa === "categorias" ? ' aria-pressed="true"' : "") + ">" + icono("categorias") + "Categorías</button>" +
-        '<button class="nav-boton" type="button" data-action="buscar" aria-pressed="' + (activa === "buscar") + '">' + icono("buscar") + "Buscar</button>" +
-        botonTema() +
-      "</nav>" +
-      '<div class="acciones-telefono">' +
-        botonTema() +
-        '<button class="boton-icono" type="button" data-action="buscar" aria-label="Buscar episodios">' + icono("buscar") + "</button>" +
-      "</div>" +
+      '<div class="acciones-telefono">' + botonTema() + "</div>" +
     "</div></header>";
   }
 
@@ -894,7 +886,7 @@
     return '<nav class="nav-inferior" aria-label="Navegación principal"><ul>' +
       '<li><a class="tab-boton" href="' + hrefRuta("/") + '" data-route="/"' + (activa === "inicio" ? ' aria-current="page"' : "") + ' aria-label="Inicio"><span class="tab-icono">' + icono("inicio") + '</span><span class="tab-etiqueta">Inicio</span></a></li>' +
       '<li><button class="tab-boton" type="button" data-action="categorias" aria-haspopup="dialog" aria-expanded="' + estado.hojaAbierta + '" aria-pressed="' + (activa === "categorias") + '" aria-label="Categorías"><span class="tab-icono">' + icono("categorias") + '</span><span class="tab-etiqueta">Categorías</span></button></li>' +
-      '<li><button class="tab-boton" type="button" data-action="buscar" aria-pressed="' + (activa === "buscar") + '" aria-label="Buscar"><span class="tab-icono">' + icono("buscar") + '</span><span class="tab-etiqueta">Buscar</span></button></li>' +
+      '<li><button class="tab-boton" type="button" data-action="buscar" aria-expanded="' + estado.buscadorAbierto + '" aria-controls="panel-buscador" aria-label="Buscar"><span class="tab-icono">' + icono("buscar") + '</span><span class="tab-etiqueta">Buscar</span></button></li>' +
     "</ul></nav>";
   }
 
@@ -933,13 +925,14 @@
       '<li><button class="chip" type="button" data-action="favoritos" aria-pressed="' + estado.soloFavoritos + '"' +
         (estado.soloFavoritos ? ' aria-current="page"' : "") + ">" +
         icono(estado.soloFavoritos ? "corazon-lleno" : "corazon", "icono-pequeno") + "Favoritos</button></li>";
-    return '<div class="herramientas">' +
-      '<label class="buscador">' + icono("buscar") +
-        '<span class="sr-only">Buscar episodios</span>' +
+    return '<div class="herramientas' + (estado.buscadorAbierto ? " buscador-abierto" : "") + '">' +
+      '<div class="buscador" id="panel-buscador" role="search">' + icono("buscar") +
+        '<label class="sr-only" for="buscador-episodios">Buscar episodios</label>' +
         '<input id="buscador-episodios" type="search" value="' + escapar(estado.busqueda) + '" placeholder="Busca: gatos, lunes, calcetines…" aria-label="Buscar episodios" autocomplete="off">' +
         (estado.busqueda ? '<button class="limpiar-busqueda" type="button" data-action="limpiar-busqueda" aria-label="Limpiar búsqueda">' + icono("x") + "</button>" : "") +
-      "</label>" +
-      '<nav aria-label="Categorías del podcast"><ul class="chips">' + chips + "</ul></nav>" +
+        '<button class="cerrar-busqueda" type="button" data-action="cerrar-busqueda" aria-label="Cerrar buscador">' + icono("x") + "</button>" +
+      "</div>" +
+      '<nav class="chips-nav" aria-label="Categorías del podcast"><ul class="chips">' + chips + "</ul></nav>" +
       '<div class="acciones-lista">' +
         '<button class="boton-accion" type="button" data-action="escuchar-todo">' + icono("lista", "icono-pequeno") + "Escuchar todo</button>" +
         '<button class="boton-accion" type="button" data-action="sorprendeme">' + icono("dado", "icono-pequeno") + "Sorpréndeme</button>" +
@@ -2024,7 +2017,12 @@
         '<div class="hoja-interior"><div class="asa" aria-hidden="true"></div>' +
           '<div class="hoja-encabezado"><h2>Categorías</h2>' +
           '<button class="boton-cerrar" type="button" data-action="cerrar-hoja" aria-label="Cerrar categorías">' + icono("x") + "</button></div>" +
-          '<ul class="lista-categorias">' + filas + "</ul>" +
+          '<ul class="lista-categorias">' + filas +
+          '<li><button class="fila-categoria fila-favoritos" type="button" data-action="favoritos-hoja" aria-pressed="' + estado.soloFavoritos + '">' +
+            '<span class="fila-icono">' + icono(estado.soloFavoritos ? "corazon-lleno" : "corazon") + "</span>" +
+            '<span class="fila-texto"><strong>Favoritos</strong><span>Solo los episodios que marcaste</span></span>' +
+            (estado.soloFavoritos ? '<span class="marca-activa">' + icono("check") + "</span>" : "") +
+          "</button></li></ul>" +
         "</div></div>";
     fondo.addEventListener("click", function (e) {
       if (e.target === fondo) cerrarHoja();
@@ -2334,27 +2332,53 @@
       }
     });
     input.addEventListener("focus", function () {
-      document.querySelectorAll('[data-action="buscar"]').forEach(function (b) {
-        b.setAttribute("aria-pressed", "true");
-      });
-    });
-    input.addEventListener("blur", function () {
-      document.querySelectorAll('[data-action="buscar"]').forEach(function (b) {
-        b.setAttribute("aria-pressed", "false");
-      });
+      if (!estado.buscadorAbierto) abrirBuscador(false);
     });
   }
 
-  function enfocarBuscador() {
+  function sincronizarBuscador() {
+    var herramientasEl = document.querySelector(".herramientas");
+    if (herramientasEl) herramientasEl.classList.toggle("buscador-abierto", estado.buscadorAbierto);
+    document.querySelectorAll('[data-action="buscar"]').forEach(function (b) {
+      b.setAttribute("aria-expanded", String(estado.buscadorAbierto));
+    });
+  }
+
+  function abrirBuscador(enfocar) {
+    estado.buscadorAbierto = true;
+    sincronizarBuscador();
+    var input = document.getElementById("buscador-episodios");
+    if (!input) return;
+    input.scrollIntoView({ behavior: movimientoReducido ? "auto" : "smooth", block: "center" });
+    if (enfocar !== false) {
+      window.setTimeout(function () { input.focus({ preventScroll: true }); }, movimientoReducido ? 0 : 180);
+    }
+  }
+
+  function cerrarBuscador(boton) {
+    estado.buscadorAbierto = false;
+    sincronizarBuscador();
+    var destino = boton || document.querySelector('.nav-inferior [data-action="buscar"]');
+    if (destino) destino.focus({ preventScroll: true });
+  }
+
+  function enfocarBuscador(boton) {
     vibrar();
     var input = document.getElementById("buscador-episodios");
     if (!input) {
+      estado.buscadorAbierto = true;
       navegar("/");
-      window.setTimeout(enfocarBuscador, 80);
+      window.setTimeout(function () { abrirBuscador(true); }, 80);
       return;
     }
-    input.scrollIntoView({ behavior: movimientoReducido ? "auto" : "smooth", block: "center" });
-    window.setTimeout(function () { input.focus({ preventScroll: true }); }, movimientoReducido ? 0 : 180);
+    /* En móvil/tablet el buscador vive oculto tras el botón Buscar de
+       la barra inferior: tocarlo de nuevo lo cierra. En escritorio el
+       campo siempre está visible y el botón solo lo enfoca. */
+    if (estado.buscadorAbierto && window.matchMedia("(max-width: 1023px)").matches) {
+      cerrarBuscador(boton);
+      return;
+    }
+    abrirBuscador(true);
   }
 
   /* ------------------------------ Eventos globales ------------------------------ */
@@ -2418,7 +2442,18 @@
       var nombre = accion.getAttribute("data-action");
       if (nombre === "categorias") abrirHoja();
       else if (nombre === "cerrar-hoja") cerrarHoja();
-      else if (nombre === "buscar") enfocarBuscador();
+      else if (nombre === "buscar") enfocarBuscador(accion);
+      else if (nombre === "cerrar-busqueda") cerrarBuscador();
+      else if (nombre === "favoritos-hoja") {
+        vibrar();
+        cerrarHojaSinFoco();
+        if (estado.tipo !== "inicio" && estado.tipo !== "categoria") navegar("/");
+        estado.soloFavoritos = true;
+        anunciar("Mostrando tus favoritos");
+        actualizarLista();
+        var tituloFav = document.querySelector("#lista-episodios h2");
+        if (tituloFav) tituloFav.scrollIntoView({ behavior: movimientoReducido ? "auto" : "smooth", block: "start" });
+      }
       else if (nombre === "limpiar-busqueda") {
         estado.busqueda = "";
         var input = document.getElementById("buscador-episodios");
@@ -2523,6 +2558,8 @@
 
   document.addEventListener("keydown", function (evento) {
     if (evento.key === "Escape" && estado.hojaAbierta) cerrarHoja();
+    else if (evento.key === "Escape" && estado.buscadorAbierto &&
+             window.matchMedia("(max-width: 1023px)").matches) cerrarBuscador();
   });
 
   /* Gesto de regreso desde el borde izquierdo en el artículo. */
