@@ -9,13 +9,16 @@
      1) Artículos publicados en Supabase (la fuente de verdad;
         se editan en el panel admin).
      2) Si Supabase no responde en el build, episodios-respaldo.js.
-   Cuando Supabase responde, este build también REGENERA
-   episodios-respaldo.js desde Supabase: la SPA lee ese archivo,
-   así que sin regenerarlo lo editado en el admin (fuentes,
-   contenido, títulos) no se reflejaba en pantalla aunque el
-   HTML prerenderizado ya trajera el cambio.
+   Cuando Supabase responde, este build también REGENERA el
+   índice ligero episodios-respaldo.js (config, categorías y
+   metadatos) y un archivo de contenido por episodio en
+   datos/episodios/<slug>.js, que la SPA carga solo al abrirlo:
+   sin regenerarlos, lo editado en el admin (fuentes, contenido,
+   títulos) no se reflejaba en pantalla aunque el HTML
+   prerenderizado ya trajera el cambio.
    Cada página carga /styles.css, /episodios-respaldo.js y
-   /script.js: el HTML prerenderizado sirve para Google y para
+   /script.js (y cada artículo, además, su contenido): el HTML
+   prerenderizado sirve para Google y para
    quien entra sin JavaScript, y script.js lo vuelve interactivo
    (buscador, mini-reproductor) al cargar.
    ============================================================ */
@@ -79,7 +82,23 @@ function leerRespaldo() {
     const inicio = texto.indexOf('{');
     const fin = texto.lastIndexOf('}');
     if (inicio < 0 || fin <= inicio) return null;
-    return JSON.parse(texto.slice(inicio, fin + 1));
+    const datos = JSON.parse(texto.slice(inicio, fin + 1));
+    /* El índice es ligero: el contenido y las fuentes viven en
+       datos/episodios/<slug>.js. Si Supabase no responde, el
+       prerender los rehidrata desde ahí para generar el HTML. */
+    for (const ep of datos.episodios || []) {
+      if (typeof ep.contenido === 'string') continue;
+      try {
+        const detalleTxt = fs.readFileSync(
+          path.join(root, 'datos', 'episodios', ep.slug + '.js'), 'utf8');
+        const marca = detalleTxt.indexOf('] =');
+        const ini = detalleTxt.indexOf('{', marca);
+        const detalle = JSON.parse(detalleTxt.slice(ini, detalleTxt.lastIndexOf('}') + 1));
+        ep.contenido = typeof detalle.contenido === 'string' ? detalle.contenido : '';
+        ep.fuentes = Array.isArray(detalle.fuentes) ? detalle.fuentes : [];
+      } catch { ep.contenido = ''; ep.fuentes = []; }
+    }
+    return datos;
   } catch (e) {
     console.warn('No se pudo leer episodios-respaldo.js:', e.message);
     return null;
@@ -366,7 +385,7 @@ function tarjeta(ep) {
     + '</span></a></article>';
 }
 
-function cabeza({ titulo, descripcion, canonical, tipo, imagen, jsonld, base = '../../' }) {
+function cabeza({ titulo, descripcion, canonical, tipo, imagen, jsonld, contenidoSlug = '', base = '../../' }) {
   const t = recortar(titulo, 60);
   const d = recortar(descripcion, 155);
   return `<!doctype html>
@@ -412,7 +431,8 @@ ${MARCADOR}
   <noscript><link rel="stylesheet" href="/styles.css"></noscript>
   <link rel="preload" as="script" href="/episodios-respaldo.js" fetchpriority="high">
   <link rel="preload" as="script" href="/script.js">
-  <script src="/episodios-respaldo.js" defer></script>
+  <script src="/episodios-respaldo.js" defer></script>${contenidoSlug ? `
+  <script src="/datos/episodios/${contenidoSlug}.js" defer></script>` : ''}
   <script src="/script.js" defer></script>
   <!-- Google Analytics 4 (solo sitio público; no se carga en el admin).
        gtag.js va async para no bloquear el render; el page_view inicial y
@@ -566,7 +586,7 @@ function paginaArticulo(ep, indice) {
   return cabeza({
     titulo: ep.metaTitle || (ep.titulo + ' | ' + MARCA),
     descripcion: ep.metaDescripcion || ep.descripcion,
-    canonical, tipo: 'article', imagen: imagenPublica,
+    canonical, tipo: 'article', imagen: imagenPublica, contenidoSlug: ep.slug,
     jsonld: { '@context': 'https://schema.org', '@graph': grafo }
   }) + `
 <body>
@@ -777,6 +797,11 @@ function episodioParaRespaldo(ep) {
   };
 }
 
+const sinContenido = ep => {
+  const { contenido, fuentes, ...ligero } = ep;
+  return ligero;
+};
+
 function generarRespaldo() {
   const publicados = episodiosSupabase.map(episodioParaRespaldo);
   const slugsPublicados = new Set(publicados.map(e => e.slug));
@@ -787,10 +812,10 @@ function generarRespaldo() {
   const datos = {
     config: (respaldo && respaldo.config) || {},
     categorias: (respaldo && respaldo.categorias) || [],
-    episodios: [...programados, ...publicados].sort(compararEpisodios)
+    episodios: [...programados, ...publicados].map(sinContenido).sort(compararEpisodios)
   };
   return '/* ============================================================\n'
-    + '   DATOS DE DEcuriosos — generado en el build desde Supabase\n'
+    + '   ÍNDICE LIGERO DE DEcuriosos — generado en el build desde Supabase\n'
     + '   ------------------------------------------------------------\n'
     + '   NO EDITAR A MANO en producción: scripts/prerender.mjs\n'
     + '   regenera este archivo en cada despliegue desde los\n'
@@ -801,6 +826,33 @@ function generarRespaldo() {
     + '   responde durante el build.\n'
     + '   ============================================================ */\n'
     + 'window.PODCAST_DATA = ' + JSON.stringify(datos, null, 2) + ';\n';
+}
+
+/* Contenido por episodio: un archivo chico por slug, generado
+   desde Supabase en cada build. Solo publicados: un programado a
+   futuro no deja su texto en un archivo adivinable antes de su día.
+   Se limpian los archivos de episodios despublicados. */
+const MARCADOR_CONTENIDO = '/* Contenido generado por scripts/prerender.mjs */';
+function escribirContenidos() {
+  const publicados = episodiosSupabase.map(episodioParaRespaldo);
+  const vigentes = new Set(publicados.map(ep => ep.slug + '.js'));
+  const carpeta = path.join(root, 'datos', 'episodios');
+  fs.mkdirSync(carpeta, { recursive: true });
+  for (const nombre of fs.readdirSync(carpeta)) {
+    if (!nombre.endsWith('.js') || vigentes.has(nombre)) continue;
+    const ruta = path.join(carpeta, nombre);
+    try {
+      if (fs.readFileSync(ruta, 'utf8').startsWith(MARCADOR_CONTENIDO)) fs.rmSync(ruta);
+    } catch { /* si no se puede leer, no se toca */ }
+  }
+  for (const ep of publicados) {
+    const detalle = { contenido: ep.contenido || '', fuentes: ep.fuentes || [] };
+    fs.writeFileSync(path.join(carpeta, ep.slug + '.js'),
+      MARCADOR_CONTENIDO + '\n'
+      + 'window.PODCAST_CONTENIDOS = window.PODCAST_CONTENIDOS || {};\n'
+      + 'window.PODCAST_CONTENIDOS[' + JSON.stringify(ep.slug) + '] = '
+      + JSON.stringify(detalle, null, 2) + ';\n');
+  }
 }
 
 /* ---------------- Escritura de páginas ---------------- */
@@ -856,6 +908,7 @@ escribir('articulo.html', '<!DOCTYPE html><html lang="es"><head><meta charset="u
    cambie la versión y los visitantes recurrentes actualicen). */
 if (fuente === 'Supabase' && episodiosSupabase.length) {
   escribir('episodios-respaldo.js', generarRespaldo());
+  escribirContenidos();
 }
 
 /* Versión automática del service worker: hash del contenido de los
@@ -867,6 +920,17 @@ const hash = crypto.createHash('sha256');
 for (const archivo of ARCHIVOS_CACHEADOS) {
   const ruta = path.join(root, archivo);
   if (fs.existsSync(ruta)) hash.update(archivo).update(fs.readFileSync(ruta));
+}
+/* El contenido vive fuera del índice: un cambio solo de texto en el
+   admin también debe cambiar la versión del service worker. */
+const carpetaContenidos = path.join(root, 'datos', 'episodios');
+if (fs.existsSync(carpetaContenidos)) {
+  for (const nombre of fs.readdirSync(carpetaContenidos).sort()) {
+    if (nombre.endsWith('.js')) {
+      hash.update('datos/episodios/' + nombre)
+        .update(fs.readFileSync(path.join(carpetaContenidos, nombre)));
+    }
+  }
 }
 const versionSw = 'decuriosos-' + hash.digest('hex').slice(0, 10);
 const rutaSw = path.join(root, 'sw.js');
