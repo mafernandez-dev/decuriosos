@@ -929,8 +929,9 @@
       '<div class="buscador" id="panel-buscador" role="search">' + icono("buscar") +
         '<label class="sr-only" for="buscador-episodios">Buscar episodios</label>' +
         '<input id="buscador-episodios" type="search" value="' + escapar(estado.busqueda) + '" placeholder="Busca: gatos, lunes, calcetines…" aria-label="Buscar episodios" autocomplete="off">' +
-        (estado.busqueda ? '<button class="limpiar-busqueda" type="button" data-action="limpiar-busqueda" aria-label="Limpiar búsqueda">' + icono("x") + "</button>" : "") +
-        '<button class="cerrar-busqueda" type="button" data-action="cerrar-busqueda" aria-label="Cerrar buscador">' + icono("x") + "</button>" +
+        /* Una sola X: con texto limpia la búsqueda; sin texto cierra
+           el buscador. La X nativa del input se oculta en CSS. */
+        '<button class="cerrar-busqueda" type="button" data-action="' + (estado.busqueda ? "limpiar-busqueda" : "cerrar-busqueda") + '" aria-label="' + (estado.busqueda ? "Limpiar búsqueda" : "Cerrar buscador") + '">' + icono("x") + "</button>" +
       "</div>" +
       '<nav class="chips-nav" aria-label="Categorías del podcast"><ul class="chips">' + chips + "</ul></nav>" +
       '<div class="acciones-lista">' +
@@ -2312,28 +2313,60 @@
     actualizarBotonesPlay();
   }
 
+  /* La única X cambia de función según haya texto o no. */
+  function actualizarBotonBusqueda() {
+    var boton = document.querySelector('.buscador [data-action="limpiar-busqueda"], .buscador [data-action="cerrar-busqueda"]');
+    if (!boton) return;
+    var limpiar = !!estado.busqueda;
+    boton.setAttribute("data-action", limpiar ? "limpiar-busqueda" : "cerrar-busqueda");
+    boton.setAttribute("aria-label", limpiar ? "Limpiar búsqueda" : "Cerrar buscador");
+  }
+
+  /* Cierre automático en móvil/tablet: si se deja de usar el buscador
+     se cierra solo, pero la búsqueda y el filtro se conservan; al
+     reabrir con Buscar el texto sigue ahí. */
+  var temporizadorCierreBuscador = null;
+  function cancelarCierreBuscador() {
+    if (temporizadorCierreBuscador) window.clearTimeout(temporizadorCierreBuscador);
+    temporizadorCierreBuscador = null;
+  }
+  function programarCierreBuscador() {
+    cancelarCierreBuscador();
+    if (!estado.buscadorAbierto || !window.matchMedia("(max-width: 1023px)").matches) return;
+    temporizadorCierreBuscador = window.setTimeout(function () {
+      cerrarBuscador(null, false);
+    }, 8000);
+  }
+
   function enlazarBuscador() {
     var input = document.getElementById("buscador-episodios");
     if (!input) return;
     input.addEventListener("input", function () {
       estado.busqueda = input.value;
       actualizarLista();
-      var limpiar = document.querySelector('[data-action="limpiar-busqueda"]');
-      if (estado.busqueda && !limpiar) {
-        var boton = document.createElement("button");
-        boton.className = "limpiar-busqueda";
-        boton.type = "button";
-        boton.setAttribute("data-action", "limpiar-busqueda");
-        boton.setAttribute("aria-label", "Limpiar búsqueda");
-        boton.innerHTML = icono("x");
-        input.parentNode.appendChild(boton);
-      } else if (!estado.busqueda && limpiar) {
-        limpiar.remove();
-      }
+      actualizarBotonBusqueda();
+      programarCierreBuscador();
     });
     input.addEventListener("focus", function () {
       if (!estado.buscadorAbierto) abrirBuscador(false);
+      programarCierreBuscador();
     });
+    input.addEventListener("keydown", function (evento) {
+      if (evento.key === "Enter") {
+        evento.preventDefault();
+        cerrarBuscador(null, false);
+      }
+    });
+    var panel = document.getElementById("panel-buscador");
+    if (panel) {
+      panel.addEventListener("pointerdown", programarCierreBuscador);
+      panel.addEventListener("focusout", function (evento) {
+        if (panel.contains(evento.relatedTarget)) return;
+        window.setTimeout(function () {
+          if (!panel.contains(document.activeElement)) cerrarBuscador(null, false);
+        }, 200);
+      });
+    }
   }
 
   function sincronizarBuscador() {
@@ -2347,6 +2380,7 @@
   function abrirBuscador(enfocar) {
     estado.buscadorAbierto = true;
     sincronizarBuscador();
+    programarCierreBuscador();
     var input = document.getElementById("buscador-episodios");
     if (!input) return;
     input.scrollIntoView({ behavior: movimientoReducido ? "auto" : "smooth", block: "center" });
@@ -2355,9 +2389,13 @@
     }
   }
 
-  function cerrarBuscador(boton) {
+  function cerrarBuscador(boton, devolverFoco) {
     estado.buscadorAbierto = false;
+    cancelarCierreBuscador();
     sincronizarBuscador();
+    var input = document.getElementById("buscador-episodios");
+    if (input && document.activeElement === input) input.blur();
+    if (devolverFoco === false) return;
     var destino = boton || document.querySelector('.nav-inferior [data-action="buscar"]');
     if (destino) destino.focus({ preventScroll: true });
   }
@@ -2382,6 +2420,12 @@
   }
 
   /* ------------------------------ Eventos globales ------------------------------ */
+  document.addEventListener("pointerdown", function (evento) {
+    if (!estado.buscadorAbierto || !window.matchMedia("(max-width: 1023px)").matches) return;
+    if (evento.target.closest("#panel-buscador") || evento.target.closest('[data-action="buscar"]')) return;
+    cerrarBuscador(null, false);
+  });
+
   document.addEventListener("click", function (evento) {
     var ancla = evento.target.closest("[data-anchor]");
     if (ancla) {
@@ -2458,7 +2502,8 @@
         estado.busqueda = "";
         var input = document.getElementById("buscador-episodios");
         if (input) { input.value = ""; input.focus(); }
-        accion.remove();
+        actualizarBotonBusqueda();
+        programarCierreBuscador();
         actualizarLista();
       } else if (nombre === "ver-todos") {
         estado.busqueda = "";

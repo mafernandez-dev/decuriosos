@@ -108,6 +108,12 @@ ok(cssTxt.includes('@media (min-width: 768px) and (max-width: 1023px)') &&
 ok(jsTxt.includes('aria-controls="panel-buscador"') && jsTxt.includes('id="panel-buscador"'),
   'botón Buscar controla el panel del buscador (aria)');
 ok(jsTxt.includes('data-action="favoritos-hoja"'), 'Favoritos accesible desde la hoja de categorías');
+ok(cssTxt.includes('.buscador input::-webkit-search-cancel-button') &&
+   !jsTxt.includes('class="limpiar-busqueda"'),
+  'buscador con una sola X (sin la nativa ni botón duplicado)');
+ok(jsTxt.includes('function programarCierreBuscador()') &&
+   jsTxt.includes('cerrarBuscador(null, false)'),
+  'buscador se cierra solo al dejar de usarlo, conservando la búsqueda');
 
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');

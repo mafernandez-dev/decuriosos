@@ -286,12 +286,18 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   color: var(--text); font-size: 1rem; font-weight: 700;
 }
 .buscador input::placeholder { color: var(--dim); }
-.limpiar-busqueda, .cerrar-busqueda {
+/* Sin la X nativa del navegador: queda solo la nuestra. */
+.buscador input::-webkit-search-cancel-button,
+.buscador input::-webkit-search-decoration {
+  -webkit-appearance: none; appearance: none; display: none;
+}
+.cerrar-busqueda {
   display: grid; place-items: center; flex: none;
   width: 2.25rem; height: 2.25rem;
   border: 0; border-radius: 999px; background: transparent; color: var(--dim);
 }
 .cerrar-busqueda { display: none; }
+.cerrar-busqueda[data-action="limpiar-busqueda"] { display: grid; }
 @media (max-width: 1023px) {
   .herramientas .buscador, .herramientas .chips-nav { display: none; }
   .herramientas.buscador-abierto .buscador { display: flex; animation: fade-up .25s ease both; }
