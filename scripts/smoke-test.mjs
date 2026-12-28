@@ -114,6 +114,8 @@ ok(cssTxt.includes('.buscador input::-webkit-search-cancel-button') &&
 ok(jsTxt.includes('function programarCierreBuscador()') &&
    jsTxt.includes('cerrarBuscador(null, false)'),
   'buscador se cierra solo al dejar de usarlo, conservando la búsqueda');
+ok(jsTxt.includes('if (enlace.getAttribute("data-route") === "/") estado.busqueda = "";'),
+  'ir a Todos/Inicio limpia la búsqueda guardada y muestra todos');
 
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');

@@ -2585,6 +2585,11 @@
     if (enlace) {
       evento.preventDefault();
       cerrarHojaSinFoco();
+      /* Ir a Todos/Inicio significa ver la temporada completa: la
+         búsqueda guardada (que el cierre automático conserva) se
+         limpia aquí, o la lista seguiría filtrada sin verse el porqué
+         en móvil/tablet, donde el buscador vive oculto. */
+      if (enlace.getAttribute("data-route") === "/") estado.busqueda = "";
       navegar(enlace.getAttribute("data-route"));
     }
   });
