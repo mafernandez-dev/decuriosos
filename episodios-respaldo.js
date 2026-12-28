@@ -37,7 +37,12 @@ window.PODCAST_DATA = {
     "altoImagenPrincipal": 750,
     "episodioDestacado": "el-reno-que-pidio-vacaciones-en-plena-nochebuena",
     "etiquetaDestacado": "Especial navideño · Episodio destacado",
-    "destacadoFijo": true
+    "destacadoFijo": true,
+    "destacadoProgramado": {
+      "slug": "que-pasaria-si-apareciera-la-uva-numero-13",
+      "etiqueta": "Especial de Año Nuevo · Episodio destacado",
+      "desde": "2026-12-30"
+    }
   },
   "categorias": [
     {
@@ -92,6 +97,40 @@ window.PODCAST_DATA = {
     }
   ],
   "episodios": [
+    {
+          "id": 52,
+          "slug": "que-pasaria-si-apareciera-la-uva-numero-13",
+          "titulo": "¿Qué pasaría si apareciera la uva número 13?",
+          "seoTitle": "¿Qué pasaría si apareciera la uva número 13? | DeCuriosos",
+          "metaTitle": "¿Qué pasaría si apareciera la uva número 13? | DeCuriosos",
+          "descripcion": "En plena Nochevieja aparece una uva número 13: un deseo extra sin campanada, sin dueño y con un serio problema administrativo.",
+          "metaDescripcion": "Especial de Año Nuevo: doce campanadas, doce uvas y una uva número 13 que nadie contó. ¿De quién es el deseo extra y cuándo se come?",
+          "categoria": "¿Qué pasaría si?",
+          "duracion": "3:37",
+          "palabraClave": "uva 13",
+          "fechaPublicacion": "2026-12-30",
+          "publicaEl": "2026-12-30",
+          "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/que-pasaria-si-apareciera-la-uva-numero-13.mp3",
+          "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/que-pasaria-si-apareciera-la-uva-numero-13.webp",
+          "altImagen": "Ilustración del episodio ¿Qué pasaría si apareciera la uva número 13?",
+          "anchoImagen": 1200,
+          "altoImagen": 750,
+          "tldr": "Doce campanadas, doce uvas, doce deseos… y de pronto una uva número 13 en el plato. Nadie la compró, nadie la contó y, lo peor, trae un deseo que nadie pidió.",
+          "veredicto": "Doce campanadas, doce uvas, doce deseos… y de pronto una uva número 13 en el plato. Nadie la compró, nadie la contó y, lo peor, trae un deseo que nadie pidió.",
+          "fuentes": [
+                {
+                      "title": "Doce uvas",
+                      "url": "https://es.wikipedia.org/wiki/Doce_uvas",
+                      "note": "Origen e historia de la tradición española de las doce uvas de la suerte, documentada desde finales del siglo XIX y extendida a Hispanoamérica."
+                },
+                {
+                      "title": "¿Por qué se comen 12 uvas en Nochevieja? El origen de la tradición española",
+                      "url": "https://lavozdeibiza.com/actualidad/por-que-se-comen-12-uvas-en-nochevieja-el-origen-de-la-tradicion-espanola/",
+                      "note": "Antecedentes de la costumbre: referencias periodísticas del siglo XIX y la teoría de la cosecha de 1909."
+                }
+          ],
+          "contenido": "# ¿Qué pasaría si apareciera la uva número 13?\n\nLa tradición es clara: doce campanadas, doce uvas y doce deseos, uno por cada mes del año que empieza. Es una costumbre de origen español, documentada desde finales del siglo XIX y extendida por toda Hispanoamérica, incluido México. El ritual ya es difícil: masticar, desear y abrazar, todo al mismo tiempo y sin atragantarse.\n\nAhora imagina que, diez segundos antes de medianoche, miras tu plato y hay trece uvas. Nadie la compró, nadie la contó y nadie en la familia acepta haberla puesto ahí. La uva extra brilla con una confianza sospechosa, como si supiera algo que las demás no.\n\n## ¿De quién es el deseo trece?\n\nSi hay una uva trece, hay un deseo trece, y nadie sabe de quién es. ¿Un mes extra que nadie pidió? ¿El deseo de tu vecino que se escapó de su plato? ¿O tu propósito de hacer ejercicio del año pasado, regresando como correo no entregado para ver si ahora sí?\n\n## El dilema de la campanada que no existe\n\nEl problema técnico es serio: las campanadas son doce. No existe la campanada trece. ¿La uva extra se come entre la once y la doce, como relleno, o después de medianoche, ya en enero? Nadie quiere empezar el año con un problema administrativo.\n\nLa familia se divide: el bando científico dice que te la comas y ya, el supersticioso que no la toques, y la abuela resuelve como resuelven las abuelas: pide un deseo más, total, pedir no cuesta. Lo que cuesta es cumplirlo en febrero.\n\n## Un deseo sin prisa\n\nQuizá la uva trece no es un error, sino una oportunidad: un deseo sin campanada, sin prisa y sin público, para pensar en silencio. Si te aparece, cómetela despacio y pide algo sencillo que sí puedas cumplir. Como contar bien las uvas el próximo año.\n\n## Preguntas frecuentes\n\n### ¿Qué pasa si me como la uva número 13?\n\nOficialmente, nada. Extraoficialmente, obtienes un deseo extra sin campanada asignada, lo cual es un privilegio y un problema administrativo al mismo tiempo.\n\n### ¿La uva 13 es de mala suerte?\n\nSolo si trae de regreso tu propósito de hacer ejercicio del año pasado. En ese caso no es mala suerte: es un recordatorio.\n\n### ¿Cuándo se come la uva extra?\n\nLa ciencia doméstica recomienda después de la doceava campanada, despacio y sin público. Es el único deseo del año que no tienes que pedir con la boca llena.\n"
+    },
     {
       "id": 51,
       "slug": "habia-mamuts-cuando-ya-existian-las-piramides",
