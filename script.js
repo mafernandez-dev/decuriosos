@@ -947,10 +947,6 @@
         '<button class="cerrar-busqueda" type="button" data-action="' + (estado.busqueda ? "limpiar-busqueda" : "cerrar-busqueda") + '" aria-label="' + (estado.busqueda ? "Limpiar búsqueda" : "Cerrar buscador") + '">' + icono("x") + "</button>" +
       "</div>" +
       '<nav class="chips-nav" aria-label="Categorías del podcast"><ul class="chips">' + chips + "</ul></nav>" +
-      '<div class="acciones-lista">' +
-        '<button class="boton-accion" type="button" data-action="escuchar-todo">' + icono("lista", "icono-pequeno") + "Escuchar todo</button>" +
-        '<button class="boton-accion" type="button" data-action="sorprendeme">' + icono("dado", "icono-pequeno") + "Sorpréndeme</button>" +
-      "</div>" +
     "</div>";
   }
 
@@ -1149,7 +1145,10 @@
           "</div>"
         : "");
     return '<div class="encabezado-lista"><h2>' + escapar(titulo) + '</h2>' +
-      '<p class="conteo">' + episodios.length + (episodios.length === 1 ? " episodio" : " episodios") + "</p></div>" +
+      '<div class="encabezado-acciones">' +
+        '<p class="conteo">' + episodios.length + (episodios.length === 1 ? " episodio" : " episodios") + "</p>" +
+        '<button class="boton-accion boton-escuchar-todo" type="button" data-action="escuchar-todo">' + icono("lista", "icono-pequeno") + "Escuchar todo</button>" +
+      "</div></div>" +
       (tagline ? '<p class="tagline-categoria">' + escapar(tagline) + "</p>" : "") +
       '<section aria-label="Episodios">' +
         '<div class="solo-movil">' + carruselHtml(tarjetasHtml, "Episodios") + "</div>" +

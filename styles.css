@@ -303,7 +303,6 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
   .herramientas.buscador-abierto .buscador { display: flex; animation: fade-up .25s ease both; }
   .cerrar-busqueda { display: grid; }
   .herramientas { margin-top: 1.25rem; }
-  .herramientas:not(.buscador-abierto) .acciones-lista { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .herramientas.buscador-abierto .buscador { animation: none; }
@@ -345,11 +344,22 @@ body.con-reproductor .pagina { padding-bottom: 11.5rem; }
 
 /* --------------------------- Tarjetas Airbnb --------------------------- */
 .encabezado-lista {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .5rem 1rem;
   margin-top: 1rem;
 }
 .encabezado-lista h2 { margin: 0; font-size: clamp(1.35rem, 5vw, 1.7rem); }
+.encabezado-acciones {
+  display: flex; align-items: center; gap: .75rem; margin-left: auto;
+}
 .conteo { margin: 0; color: var(--dim); font-size: .9rem; font-weight: 800; white-space: nowrap; }
+/* Escuchar todo vive junto al título de la lista, compacto:
+   arriba ya no compite con Sorpréndeme, que quedó en el bloque
+   de Chispa. */
+.encabezado-acciones .boton-escuchar-todo {
+  min-height: 2.75rem; padding: .5rem .95rem;
+  font-size: .88rem; box-shadow: none; white-space: nowrap;
+}
 .tagline-categoria { margin: .35rem 0 0; color: var(--dim); font-weight: 700; }
 .parrilla {
   display: grid; gap: 1.25rem;

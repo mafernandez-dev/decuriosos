@@ -142,6 +142,10 @@ ok(jsTxt.includes('curiosidad-programado-imagen') && jsTxt.includes('curiosidad-
 ok(jsTxt.includes('curiosidad-confeti') && jsTxt.includes('curiosidad-sorpresa-texto') &&
    cssTxt.includes('.curiosidad-sorpresa'),
   'Deja que Chispa elija como bloque juguetón distinto');
+ok((jsTxt.match(/data-action="sorprendeme"/g) || []).length === 2 &&
+   jsTxt.includes('boton-escuchar-todo') && jsTxt.includes('encabezado-acciones') &&
+   cssTxt.includes('.encabezado-acciones .boton-escuchar-todo'),
+  'sin Sorpréndeme duplicado arriba; Escuchar todo compacto junto al título');
 
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
