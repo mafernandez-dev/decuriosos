@@ -1250,8 +1250,11 @@
     if (dias === 1) return "Llega mañana";
     return "Faltan " + dias + " días";
   }
-  function favoritosRecientes() {
-    return Object.keys(FAVORITOS).reverse().map(episodioPorSlug).filter(Boolean).slice(0, 3);
+  /* Todos los favoritos guardados, del más reciente al más antiguo.
+     La tarjeta los muestra en una lista con scroll interno, así que
+     ya no se corta en tres: si Miguel guarda cinco, ve los cinco. */
+  function favoritosGuardados() {
+    return Object.keys(FAVORITOS).reverse().map(episodioPorSlug).filter(Boolean);
   }
   function bloqueCuriosidadHtml() {
     if (estado.tipo !== "inicio" || estado.soloFavoritos || estado.busqueda.trim()) return "";
@@ -1271,18 +1274,29 @@
           '<p class="curiosidad-texto">Todavía no hay fecha. La curiosidad, mientras tanto, no se detiene.</p>' +
           '<img class="curiosidad-chispa" src="/img/chispa/pensativa.svg" alt="" aria-hidden="true" width="96" height="96" loading="lazy">' +
         "</article>";
-    var favoritos = favoritosRecientes();
+    var favoritos = favoritosGuardados();
     var tarjetaFavoritos = '<article class="curiosidad-tarjeta curiosidad-favoritos">' +
-      '<p class="curiosidad-etiqueta">' + icono("corazon-lleno", "icono-pequeno") + "Tus favoritos recientes</p>" +
+      '<div class="curiosidad-cabecera">' +
+        '<p class="curiosidad-etiqueta">' + icono("corazon-lleno", "icono-pequeno") + "Tus favoritos</p>" +
+        (favoritos.length
+          ? '<span class="curiosidad-contador">' + favoritos.length + (favoritos.length === 1 ? " guardado" : " guardados") + "</span>"
+          : "") +
+      "</div>" +
       (favoritos.length
-        ? '<ul class="curiosidad-favoritos-lista">' + favoritos.map(function (ep) {
+        ? '<ul class="curiosidad-favoritos-lista" tabindex="0" aria-label="Tus ' + favoritos.length + ' favoritos. Desliza dentro de la tarjeta para verlos todos.">' + favoritos.map(function (ep) {
             var img = imagenEpisodio(ep);
             return '<li><a href="' + hrefRuta(rutaArticulo(ep.slug)) + '" data-route="' + rutaArticulo(ep.slug) + '">' +
               imgHtml({ src: img.src, alt: "", ancho: img.ancho, alto: img.alto, clase: "curiosidad-miniatura" }) +
               '<span><strong>' + escapar(ep.titulo) + "</strong>" +
               "<small>" + escapar(ep.categoria || "") + (ep.duracion ? " · " + escapar(ep.duracion) : "") + "</small></span>" +
             "</a></li>";
-          }).join("") + "</ul>"
+          }).join("") + "</ul>" +
+          '<div class="curiosidad-favoritos-pie">' +
+            (favoritos.length > 3
+              ? '<span class="curiosidad-pista">Desliza para ver los ' + favoritos.length + "</span>"
+              : "<span></span>") +
+            '<button class="curiosidad-ver-todos" type="button" data-action="favoritos-hoja">Ver todos</button>' +
+          "</div>"
         : '<h3>Guarda los que te hagan reír</h3>' +
           '<p class="curiosidad-texto">Toca el corazón de un episodio y aparecerá aquí, listo para volver a escucharlo.</p>') +
       "</article>";

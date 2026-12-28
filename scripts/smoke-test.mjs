@@ -123,8 +123,15 @@ ok(jsTxt.includes('id="bloque-curiosidad"') && jsTxt.includes('Sigue tu curiosid
   'portada lleva el bloque Sigue tu curiosidad bajo los episodios');
 ok(jsTxt.includes('EPISODIOS_PROGRAMADOS') && jsTxt.includes('cuentaRegresiva(fechaProximo)'),
   'bloque anuncia el próximo programado con cuenta regresiva');
-ok(jsTxt.includes('function favoritosRecientes()') && jsTxt.includes('Object.keys(FAVORITOS).reverse()'),
-  'bloque muestra los favoritos recientes del dispositivo');
+ok(jsTxt.includes('function favoritosGuardados()') && jsTxt.includes('Object.keys(FAVORITOS).reverse()') &&
+   !jsTxt.includes('favoritosRecientes'),
+  'bloque muestra todos los favoritos guardados, sin cortar en tres');
+ok(cssTxt.includes('.curiosidad-favoritos-lista') && cssTxt.includes('overflow-y: auto') &&
+   cssTxt.includes('overscroll-behavior: contain'),
+  'favoritos con scroll interno dentro de la tarjeta');
+ok(jsTxt.includes('curiosidad-contador') && jsTxt.includes('curiosidad-ver-todos') &&
+   jsTxt.includes('Desliza para ver los'),
+  'favoritos con contador, pista de scroll y botón Ver todos');
 ok(jsTxt.includes('curiosidad-sorpresa') && jsTxt.includes('/img/chispa/celebrando.svg'),
   'bloque trae Sorpréndeme grande con Chispa');
 ok(cssTxt.includes('.curiosidad-rejilla') && cssTxt.includes('@media (min-width: 1024px)'),
