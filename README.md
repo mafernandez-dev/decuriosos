@@ -79,7 +79,8 @@ Para dejar episodios guardados y que salgan solos, uno por semana:
 El bloque «Sigue tu curiosidad», bajo los episodios de la portada,
 anuncia el próximo programado (título, categoría, fecha y cuenta
 regresiva) sin enlazarlo ni reproducirlo antes de su día, junto a
-los favoritos recientes del dispositivo y un «Sorpréndeme» con Chispa.
+todos los favoritos del dispositivo (lista con scroll interno,
+contador y botón «Ver todos») y un «Sorpréndeme» con Chispa.
 
 Hero: con `destacadoFijo: true` en la config del respaldo, el
 especial fijado (`episodioDestacado`) no rota. Con `false`, si el
