@@ -83,7 +83,9 @@ reproducirlo antes de su día, junto a todos los favoritos del
 dispositivo (lista tranquila con scroll interno, contador y botón
 «Ver todos») y un bloque juguetón «Deja que Chispa elija» con
 «Sorpréndeme». Cada pieza tiene un estilo distinto para que no
-compitan entre sí.
+compitan entre sí. Por eso arriba ya no hay otro «Sorpréndeme»:
+«Escuchar todo» vive como botón compacto junto al título de la
+lista de episodios.
 
 Hero: con `destacadoFijo: true` en la config del respaldo, el
 especial fijado (`episodioDestacado`) no rota. Con `false`, si el
