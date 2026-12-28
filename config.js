@@ -371,7 +371,8 @@ support: {
 community: {
   formAnchor: '#buzon'
 },
-deploy: { hook: 'https://api.vercel.com/v1/integrations/deploy/prj_NeYuTugJZcX7L4MLMwn37MWtGPcI/FGLoVZfDAF' },
+/* El deploy hook ya no vive aquí: lo guarda Vercel como variable de entorno
+   y lo usa api/redeploy.js tras verificar la sesión de administrador. */
   /* Clave publicable: puede estar en el navegador. Nunca poner aquí sb_secret_. */
   supabase: {
     enabled: true,

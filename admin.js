@@ -597,6 +597,18 @@ function updateFromForm() {
   };
 }
 
+async function triggerRedeploy() {
+  try {
+    var sessionResult = await client.auth.getSession();
+    var session = sessionResult.data && sessionResult.data.session;
+    if (!session || !session.access_token) return;
+    await fetch('/api/redeploy', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + session.access_token }
+    });
+  } catch (e) { /* El guardado ya quedó en Supabase; el redespliegue semanal lo recoge. */ }
+}
+
 async function saveArticle(event, forceStatus) {
   if (event) event.preventDefault();
   status(saveStatus, 'Guardando…');
@@ -609,7 +621,7 @@ async function saveArticle(event, forceStatus) {
     if (result.error) throw result.error;
     currentArticle = result.data;
     showToast(forceStatus === 'published' ? '🚀 Artículo publicado' : '💾 Artículo guardado');
-    if (CFG.deploy && CFG.deploy.hook) { fetch(CFG.deploy.hook, { method: 'POST' }).catch(function () {}); }
+    triggerRedeploy();
     await loadArticles();
     selectArticle(currentArticle);
   } catch (error) {

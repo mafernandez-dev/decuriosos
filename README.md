@@ -18,7 +18,11 @@ No hay dependencias: solo Node 22.
 
 ## Cómo se publica un episodio
 
-1. Se crea/edita en el panel admin (`/admin.html`), que guarda en Supabase.
+1. Se crea/edita en el panel admin (`/admin.html`), que guarda en Supabase y
+   pide el redespliegue a `api/redeploy.js`. Esa función verifica la sesión
+   de administrador (`is_site_admin()`) y usa el deploy hook guardado en
+   Vercel como variable de entorno `VERCEL_DEPLOY_HOOK`; el hook nunca va
+   en código público.
 2. Al desplegar, `scripts/prerender.mjs` lee los artículos publicados de
    Supabase (con `episodios-respaldo.js` como respaldo) y genera las páginas
    estáticas, el sitemap y robots.txt.

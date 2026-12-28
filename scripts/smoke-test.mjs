@@ -14,7 +14,7 @@ const ok = (cond, mensaje) => {
 const leer = rel => fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8') : '';
 
 /* Sintaxis de los JS que se sirven */
-for (const archivo of ['script.js', 'config.js', 'consent.js', 'sw.js', 'admin.js', 'episodios-respaldo.js']) {
+for (const archivo of ['script.js', 'config.js', 'consent.js', 'sw.js', 'admin.js', 'episodios-respaldo.js', 'api/redeploy.js']) {
   try {
     execFileSync(process.execPath, ['--check', path.join(root, archivo)], { stdio: 'pipe' });
     ok(true, archivo + ' parsea');
@@ -39,6 +39,13 @@ if (articulos.length) {
   ok(pagina.includes('rel="canonical"'), 'el artículo generado lleva canonical');
   ok(!pagina.includes('role="region"'), 'sin role=region que rompa listas');
 }
+
+/* Deploy hook: nunca en código público; solo variable de entorno */
+ok(!leer('config.js').includes('api.vercel.com/v1/integrations/deploy'), 'config.js sin deploy hook');
+ok(!leer('admin.js').includes('api.vercel.com/v1/integrations/deploy'), 'admin.js sin deploy hook');
+ok(leer('admin.js').includes("fetch('/api/redeploy'"), 'admin pide redespliegue a la función protegida');
+ok(leer('api/redeploy.js').includes('process.env.VERCEL_DEPLOY_HOOK'), 'función usa VERCEL_DEPLOY_HOOK');
+ok(leer('api/redeploy.js').includes('is_site_admin'), 'función verifica administrador en Supabase');
 
 /* Service worker: versión generada por hash en el build */
 ok(/var VERSION = 'decuriosos-[a-z0-9]+';/.test(leer('sw.js')), 'sw.js declara VERSION');
