@@ -1250,6 +1250,15 @@
     if (dias === 1) return "Llega mañana";
     return "Faltan " + dias + " días";
   }
+  /* Cuenta regresiva grande del destacado: número y unidad por
+     separado para poder darle jerarquía visual sin perder el texto
+     completo accesible de cuentaRegresiva(). */
+  function datosCuentaRegresiva(fecha) {
+    var dias = Math.round((Date.parse(fecha + "T12:00:00Z") - Date.parse(HOY_MX + "T12:00:00Z")) / 86400000);
+    if (dias <= 0) return { numero: "¡Hoy!", unidad: "ya llegó" };
+    if (dias === 1) return { numero: "1", unidad: "día para escucharlo" };
+    return { numero: String(dias), unidad: "días para escucharlo" };
+  }
   /* Todos los favoritos guardados, del más reciente al más antiguo.
      La tarjeta los muestra en una lista con scroll interno, así que
      ya no se corta en tres: si Miguel guarda cinco, ve los cinco. */
@@ -1260,18 +1269,28 @@
     if (estado.tipo !== "inicio" || estado.soloFavoritos || estado.busqueda.trim()) return "";
     var proximo = EPISODIOS_PROGRAMADOS[0];
     var fechaProximo = proximo ? String(proximo.publicaEl || proximo.fechaPublicacion || "").slice(0, 10) : "";
+    var imgProximo = proximo ? imagenEpisodio(proximo) : null;
+    var cuentaProximo = proximo ? datosCuentaRegresiva(fechaProximo) : null;
     var tarjetaProgramado = proximo
       ? '<article class="curiosidad-tarjeta curiosidad-programado">' +
-          '<p class="curiosidad-etiqueta">' + icono("reloj", "icono-pequeno") + "Próximo episodio</p>" +
-          '<h3>' + escapar(proximo.titulo) + "</h3>" +
-          '<p class="curiosidad-texto">' + escapar(proximo.categoria || "") + " · " + escapar(fechaLarga(fechaProximo)) + "</p>" +
-          '<p class="curiosidad-cuenta" aria-label="Cuenta regresiva: ' + escapar(cuentaRegresiva(fechaProximo)) + '">' + escapar(cuentaRegresiva(fechaProximo)) + "</p>" +
-          '<img class="curiosidad-chispa" src="/img/chispa/pensativa.svg" alt="" aria-hidden="true" width="96" height="96" loading="lazy">' +
+          imgHtml({ src: imgProximo.src, alt: imgProximo.alt, ancho: imgProximo.ancho, alto: imgProximo.alto, clase: "curiosidad-programado-imagen" }) +
+          '<div class="curiosidad-programado-velo" aria-hidden="true"></div>' +
+          '<div class="curiosidad-programado-contenido">' +
+            '<p class="curiosidad-etiqueta curiosidad-etiqueta-destacada">' + icono("reloj", "icono-pequeno") + "Próximo episodio</p>" +
+            '<h3>' + escapar(proximo.titulo) + "</h3>" +
+            '<p class="curiosidad-programado-meta">' + escapar(proximo.categoria || "") + " · " + escapar(fechaLarga(fechaProximo)) + "</p>" +
+            '<p class="curiosidad-cuenta-grande" aria-label="Cuenta regresiva: ' + escapar(cuentaRegresiva(fechaProximo)) + '">' +
+              '<strong aria-hidden="true">' + escapar(cuentaProximo.numero) + "</strong>" +
+              '<span aria-hidden="true">' + escapar(cuentaProximo.unidad) + "</span>" +
+            "</p>" +
+          "</div>" +
         "</article>"
-      : '<article class="curiosidad-tarjeta curiosidad-programado">' +
-          '<p class="curiosidad-etiqueta">' + icono("reloj", "icono-pequeno") + "Próximo episodio</p>" +
-          "<h3>Chispa está preparando algo</h3>" +
-          '<p class="curiosidad-texto">Todavía no hay fecha. La curiosidad, mientras tanto, no se detiene.</p>' +
+      : '<article class="curiosidad-tarjeta curiosidad-programado curiosidad-programado-vacio">' +
+          '<div class="curiosidad-programado-contenido">' +
+            '<p class="curiosidad-etiqueta curiosidad-etiqueta-destacada">' + icono("reloj", "icono-pequeno") + "Próximo episodio</p>" +
+            "<h3>Chispa está preparando algo</h3>" +
+            '<p class="curiosidad-texto">Todavía no hay fecha. La curiosidad, mientras tanto, no se detiene.</p>' +
+          "</div>" +
           '<img class="curiosidad-chispa" src="/img/chispa/pensativa.svg" alt="" aria-hidden="true" width="96" height="96" loading="lazy">' +
         "</article>";
     var favoritos = favoritosGuardados();
@@ -1301,10 +1320,13 @@
           '<p class="curiosidad-texto">Toca el corazón de un episodio y aparecerá aquí, listo para volver a escucharlo.</p>') +
       "</article>";
     var tarjetaSorpresa = '<article class="curiosidad-tarjeta curiosidad-sorpresa">' +
+      '<span class="curiosidad-confeti" aria-hidden="true"></span>' +
       '<img class="curiosidad-chispa curiosidad-chispa-grande chispa-flota" src="/img/chispa/celebrando.svg" alt="" aria-hidden="true" width="120" height="120" loading="lazy">' +
-      '<p class="curiosidad-etiqueta">' + icono("dado", "icono-pequeno") + "¿Sin decidirte?</p>" +
-      "<h3>Deja que Chispa elija</h3>" +
-      '<p class="curiosidad-texto">Un episodio al azar, sin pensar demasiado. Así nacen las mejores curiosidades.</p>' +
+      '<div class="curiosidad-sorpresa-texto">' +
+        '<p class="curiosidad-etiqueta curiosidad-etiqueta-juguetona">' + icono("dado", "icono-pequeno") + "¿Sin decidirte?</p>" +
+        "<h3>Deja que Chispa elija</h3>" +
+        '<p class="curiosidad-texto">Un episodio al azar, sin pensar demasiado. Así nacen las mejores curiosidades.</p>' +
+      "</div>" +
       '<button class="boton-principal curiosidad-boton" type="button" data-action="sorprendeme">' + icono("dado", "icono-pequeno") + "Sorpréndeme</button>" +
       "</article>";
     return '<section class="sigue-curiosidad" aria-labelledby="titulo-sigue-curiosidad">' +
