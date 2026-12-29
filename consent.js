@@ -92,7 +92,7 @@
     banner.setAttribute("role", "region");
     banner.setAttribute("aria-label", "Aviso de cookies");
     banner.innerHTML =
-      '<div class="dc-cookies-cabecera"><img src="/img/logos/logo-gato-jefe.png" alt="" width="72" height="72">' +
+      '<div class="dc-cookies-cabecera"><img src="/img/logos/chispa.svg" alt="" width="72" height="72">' +
       "<h2>Cookies, sin drama</h2></div>" +
       "<p>Usamos cookies de medición (Google Analytics) para saber qué episodios gustan más. " +
       'Sin publicidad. Puedes leer el detalle en <a href="/legal#cookies">nuestra política de cookies</a>.</p>' +
