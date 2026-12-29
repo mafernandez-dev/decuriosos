@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { FEED_PODCAST, episodiosDelFeed } from './feed-podcast.mjs';
 
 const root = process.cwd();
 let fallos = 0;
@@ -288,6 +289,72 @@ ok(vercelTxt.includes('Permissions-Policy') &&
    vercelTxt.includes('microphone=()') &&
    vercelTxt.includes('geolocation=()'),
   'Permissions-Policy apaga cámara, micrófono y geolocalización');
+
+/* RSS podcast escalonado: XML, conteo según liberación,
+   sin programados, enclosures y portada cuadrada de marca. */
+try {
+  const feed = leer('podcast.xml');
+  const ini4 = respaldoTxt.indexOf('{');
+  const datos4 = JSON.parse(respaldoTxt.slice(ini4, respaldoTxt.lastIndexOf('}') + 1));
+  const publicados4 = (datos4.episodios || []).filter(yaPublicado);
+  const programados4 = (datos4.episodios || []).filter(ep => !yaPublicado(ep));
+  const items = [...feed.matchAll(/<item>[\s\S]*?<\/item>/g)].map(m => m[0]);
+  ok(feed.startsWith('<?xml') && feed.includes('<rss version="2.0"') &&
+     feed.includes('xmlns:itunes=') && feed.includes('</channel>') && feed.trimEnd().endsWith('</rss>'),
+    'podcast.xml es RSS 2.0 con namespace iTunes');
+  ok(feed.includes('<title>DeCuriosos</title>') && feed.includes('<language>es-MX</language>') &&
+     feed.includes('<itunes:email>hola@decuriosos.com</itunes:email>') &&
+     feed.includes('/img/portada-podcast.jpg'),
+    'feed con título, idioma, email de contacto y portada de marca');
+  const hoyMx4 = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date());
+  const esperados4 = episodiosDelFeed(publicados4, hoyMx4);
+  ok(items.length === esperados4.length,
+    'feed escalonado = liberados a hoy (' + items.length + ' items, ' + esperados4.length + ' esperados)');
+  ok(esperados4.every(ep => feed.includes('/articulos/' + ep.slug + '/')),
+    'feed trae exactamente los episodios liberados');
+  /* Fechas simuladas de la liberación escalonada */
+  const catalogo4 = datos4.episodios || [];
+  const antes = episodiosDelFeed(catalogo4, '2026-12-29');
+  const lanzamiento = episodiosDelFeed(catalogo4, FEED_PODCAST.lanzamiento);
+  const semana1 = episodiosDelFeed(catalogo4, '2027-01-11');
+  const semana2 = episodiosDelFeed(catalogo4, '2027-01-18');
+  ok(antes.length === 0, 'feed vacío antes del lanzamiento (' + FEED_PODCAST.lanzamiento + ')');
+  ok(lanzamiento.length === 12 &&
+     FEED_PODCAST.iniciales.every(slug => lanzamiento.some(ep => ep.slug === slug)),
+    'día del lanzamiento: los 12 iniciales de redes');
+  ok(semana1.length === 15 && semana2.length === 18,
+    'después del lanzamiento: +3 por semana (' + semana1.length + ', ' + semana2.length + ')');
+  const categoriasSemana1 = new Set(semana1.slice(0, 3).map(ep => ep.categoria));
+  ok(categoriasSemana1.size === 3, 'la tanda semanal mezcla categorías');
+  ok(!semana2.some(ep => FEED_PODCAST.reservadosDiciembre.includes(ep.slug)),
+    'reno navideño guardado fuera del feed hasta diciembre');
+  const conNuevo = episodiosDelFeed(
+    [{ slug: 'episodio-nuevo-simulado', titulo: 'Nuevo', categoria: 'Ciencia sin bata',
+       fechaPublicacion: '2027-01-06', audio: 'https://ejemplo.com/nuevo.mp3' }, ...catalogo4],
+    '2027-01-06');
+  ok(conNuevo.some(ep => ep.slug === 'episodio-nuevo-simulado'),
+    'episodio nuevo tras el lanzamiento entra el mismo día');
+  ok(programados4.every(ep => !feed.includes(ep.slug)),
+    'feed sin episodios programados (' + programados4.map(ep => ep.slug).join(', ') + ')');
+  ok(items.every(item => /<enclosure url="https:[^"]+\.mp3" length="[1-9]\d*" type="audio\/mpeg"\/>/.test(item)),
+    'cada item trae enclosure MP3 con tamaño y tipo');
+  ok(items.every(item => item.includes('<guid isPermaLink="true">https://www.decuriosos.com/articulos/') &&
+     /<pubDate>[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4}/.test(item) &&
+     item.includes('<itunes:duration>') && item.includes('<itunes:image href="https:')),
+    'cada item trae GUID estable, fecha, duración e imagen');
+  ok(leer('index.html').includes('rel="alternate" type="application/rss+xml"') &&
+     leer('index.html').includes('https://www.decuriosos.com/podcast.xml'),
+    'portada enlaza el RSS en el head');
+  const portada = fs.existsSync(path.join(root, 'img', 'portada-podcast.jpg'))
+    ? fs.readFileSync(path.join(root, 'img', 'portada-podcast.jpg')) : Buffer.alloc(0);
+  ok(portada.length > 10000 && portada[0] === 0xff && portada[1] === 0xd8,
+    'portada podcast JPG materializada en el build (' + Math.round(portada.length / 1024) + ' KB)');
+} catch (e) {
+  ok(false, 'verificación RSS podcast (' + e.message + ')');
+}
+
 
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
