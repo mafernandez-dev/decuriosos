@@ -122,46 +122,49 @@ try {
 
 /* Barra inferior en móvil/tablet: buscador y chips fuera de la portada,
    acceso por Buscar/Categorías; escritorio intacto. */
-const cssTxt = leer('styles.css');
-const jsTxt = leer('script.js');
-ok(cssTxt.includes('@media (max-width: 1023px)') &&
-   cssTxt.includes('.herramientas .buscador, .herramientas .chips-nav { display: none; }'),
+/* Sin espacios: el build minifica script/styles y los patrones
+   deben valer igual antes y después de minificar. */
+const sinEspacios = s => s.replace(/\s+/g, '');
+const cssTxt = sinEspacios(leer('styles.css'));
+const jsTxt = sinEspacios(leer('script.js'));
+ok(cssTxt.includes('@media(max-width:1023px)') &&
+   cssTxt.includes('.herramientas.buscador,.herramientas.chips-nav{display:none}'),
   'móvil/tablet: buscador y chips ocultos en la lista');
-ok(cssTxt.includes('.herramientas.buscador-abierto .buscador { display: flex;'),
+ok(cssTxt.includes('.herramientas.buscador-abierto.buscador{display:flex;'),
   'móvil/tablet: Buscar despliega el buscador');
-ok(cssTxt.includes('@media (min-width: 768px) and (max-width: 1023px)') &&
-   cssTxt.includes('.nav-inferior {') && cssTxt.includes('@media (min-width: 1024px) { .nav-inferior { display: none; } }'),
+ok(cssTxt.includes('@media(min-width:768px)and(max-width:1023px)') &&
+   cssTxt.includes('.nav-inferior{') && cssTxt.includes('@media(min-width:1024px){.nav-inferior{display:none}}'),
   'barra inferior en móvil/tablet, oculta en escritorio');
 ok(jsTxt.includes('aria-controls="panel-buscador"') && jsTxt.includes('id="panel-buscador"'),
   'botón Buscar controla el panel del buscador (aria)');
 ok(jsTxt.includes('data-action="favoritos-hoja"'), 'Favoritos accesible desde la hoja de categorías');
-ok(cssTxt.includes('.buscador input::-webkit-search-cancel-button') &&
+ok(cssTxt.includes('.buscadorinput::-webkit-search-cancel-button') &&
    !jsTxt.includes('class="limpiar-busqueda"'),
   'buscador con una sola X (sin la nativa ni botón duplicado)');
-ok(jsTxt.includes('function programarCierreBuscador()') &&
-   jsTxt.includes('cerrarBuscador(null, false)'),
+ok(jsTxt.includes('functionprogramarCierreBuscador()') &&
+   jsTxt.includes('cerrarBuscador(null,!1)'),
   'buscador se cierra solo al dejar de usarlo, conservando la búsqueda');
-ok(jsTxt.includes('if (enlace.getAttribute("data-route") === "/") estado.busqueda = "";'),
+ok(jsTxt.includes('enlace.getAttribute("data-route")==="/"&&(estado.busqueda="")'),
   'ir a Todos/Inicio limpia la búsqueda guardada y muestra todos');
 
 /* Bloque «Sigue tu curiosidad»: programado anunciado sin filtrarse a
    la lista reproducible, favoritos recientes y Sorpréndeme con Chispa. */
-ok(jsTxt.includes('id="bloque-curiosidad"') && jsTxt.includes('Sigue tu curiosidad'),
+ok(jsTxt.includes('id="bloque-curiosidad"') && jsTxt.includes('Siguetucuriosidad'),
   'portada lleva el bloque Sigue tu curiosidad bajo los episodios');
 ok(jsTxt.includes('EPISODIOS_PROGRAMADOS') && jsTxt.includes('datosCuentaRegresiva(fechaProximo)'),
   'bloque anuncia el próximo programado con cuenta regresiva');
-ok(jsTxt.includes('function favoritosGuardados()') && jsTxt.includes('Object.keys(FAVORITOS).reverse()') &&
+ok(jsTxt.includes('functionfavoritosGuardados()') && jsTxt.includes('Object.keys(FAVORITOS).reverse()') &&
    !jsTxt.includes('favoritosRecientes'),
   'bloque muestra todos los favoritos guardados, sin cortar en tres');
-ok(cssTxt.includes('.curiosidad-favoritos-lista') && cssTxt.includes('overflow-y: auto') &&
-   cssTxt.includes('overscroll-behavior: contain'),
+ok(cssTxt.includes('.curiosidad-favoritos-lista') && cssTxt.includes('overflow-y:auto') &&
+   cssTxt.includes('overscroll-behavior:contain'),
   'favoritos con scroll interno dentro de la tarjeta');
 ok(jsTxt.includes('curiosidad-contador') && jsTxt.includes('curiosidad-ver-todos') &&
-   jsTxt.includes('Desliza para ver los'),
+   jsTxt.includes('Deslizaparaverlos'),
   'favoritos con contador, pista de scroll y botón Ver todos');
 ok(jsTxt.includes('curiosidad-sorpresa') && jsTxt.includes('/img/chispa/celebrando.svg'),
   'bloque trae Sorpréndeme grande con Chispa');
-ok(cssTxt.includes('.curiosidad-rejilla') && cssTxt.includes('@media (min-width: 1024px)'),
+ok(cssTxt.includes('.curiosidad-rejilla') && cssTxt.includes('@media(min-width:1024px)'),
   'bloque responsive: una columna en móvil, destacado y favoritos en escritorio');
 ok(jsTxt.includes('curiosidad-programado-imagen') && jsTxt.includes('curiosidad-cuenta-grande') &&
    cssTxt.includes('.curiosidad-programado-imagen'),
@@ -171,7 +174,7 @@ ok(jsTxt.includes('curiosidad-confeti') && jsTxt.includes('curiosidad-sorpresa-t
   'Deja que Chispa elija como bloque juguetón distinto');
 ok((jsTxt.match(/data-action="sorprendeme"/g) || []).length === 2 &&
    jsTxt.includes('boton-escuchar-todo') && jsTxt.includes('encabezado-acciones') &&
-   cssTxt.includes('.encabezado-acciones .boton-escuchar-todo'),
+   cssTxt.includes('.encabezado-acciones.boton-escuchar-todo'),
   'sin Sorpréndeme duplicado arriba; Escuchar todo compacto junto al título');
 
 /* Portada estática y Acerca de automático: el HTML inicial enlaza
@@ -184,7 +187,7 @@ ok(['misterios-domesticos','animales-con-problemas-humanos','que-pasaria-si','ci
   'portada estática enlaza las 5 categorías');
 ok(leer('scripts/prerender.mjs').includes('actualizarPortadaEstatica'),
   'prerender regenera los enlaces estáticos de la portada en cada build');
-ok(jsTxt.includes('var destacado = EPISODIOS[0]') &&
+ok(jsTxt.includes('vardestacado=EPISODIOS[0]') &&
    leer('scripts/prerender.mjs').includes('const destacado = episodios[0];'),
   'Acerca de anuncia el episodio más reciente, no el destacado fijo');
 try {
@@ -210,9 +213,9 @@ try {
 /* Hero: rotación semanal automática cada lunes entre los 12
    recientes; episodio nuevo de la semana manda; sin destacado
    fijo ni programado que se quede para siempre. */
-ok(jsTxt.includes('function lunesDeLaSemana(fecha)') &&
-   jsTxt.includes('EPISODIOS.slice(0, 12)') &&
-   jsTxt.includes('Nuevo esta semana'),
+ok(jsTxt.includes('functionlunesDeLaSemana(fecha)') &&
+   jsTxt.includes('EPISODIOS.slice(0,12)') &&
+   jsTxt.includes('Nuevoestasemana'),
   'hero rota cada lunes entre los 12 recientes y el nuevo de la semana manda');
 ok(!respaldoTxt.includes('"destacadoFijo": true') &&
    !respaldoTxt.includes('destacadoProgramado'),
