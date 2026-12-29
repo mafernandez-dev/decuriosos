@@ -677,8 +677,9 @@ function paginaAcerca() {
     { nombre: 'Inicio', href: '/' },
     { nombre: 'Acerca de', href: '/acerca-de/' }
   ];
-  const destacadoSlug = respaldo && respaldo.config && respaldo.config.episodioDestacado;
-  const destacado = episodios.find(ep => ep.slug === destacadoSlug);
+  /* Acerca de anuncia siempre el publicado más reciente (episodios
+     ya viene filtrado y ordenado), no el destacado fijo del hero. */
+  const destacado = episodios[0];
   return cabeza({
     titulo: 'Acerca de DeCuriosos | Humor absurdo y curiosidad',
     descripcion: 'DeCuriosos es una página web con episodios cortitos de humor absurdo para leer y escuchar: misterios domésticos, animales con problemas humanos y ¿qué pasaría si?',
@@ -712,8 +713,8 @@ function paginaAcerca() {
           <ul>${categorias.map(c => '<li><a href="/categorias/' + c.slug + '/">' + esc(c.nombre) + '</a>: ' + esc(c.descripcion) + '.</li>').join('')}</ul>
           <h2>Cómo se hace cada episodio</h2>
           <p>Cada episodio nace de una pregunta ridícula llevada muy en serio. Primero se escribe el guion en español mexicano hablado, con frases cortas y remates de comedia; después se graba con una sola voz, enérgica y fácil de escuchar, con su saludo y despedida de la casa y unos segundos de silencio al final para que el siguiente episodio no entre de golpe. La portada se ilustra a la medida y el texto completo queda en la página para quien prefiera leerlo.</p>
-          <h2>El destacado de la semana</h2>
-          <p>En la portada siempre hay un episodio destacado: el de temporada, el más nuevo o el que más nos hizo reír.${destacado ? ' Esta semana es <a href="/articulos/' + destacado.slug + '/">' + esc(destacado.titulo) + '</a>.' : ' Vuelve cada semana para descubrir el siguiente.'}</p>
+          <h2>El episodio más reciente</h2>
+          <p>El catálogo crece episodio a episodio.${destacado ? ' El más reciente es <a href="/articulos/' + destacado.slug + '/">' + esc(destacado.titulo) + '</a>.' : ' Vuelve pronto para descubrir el siguiente.'}</p>
           <p>Donde la curiosidad no tiene límites.</p>
         </div>
       </article>
@@ -854,6 +855,32 @@ function escribirContenidos() {
       + JSON.stringify(detalle, null, 2) + ';\n');
   }
 }
+
+
+/* Portada estática (index.html): el HTML inicial que lee Google
+   enlaza los episodios recientes y todas las categorías, no solo
+   los originales. Se regenera entre marcadores en cada build; la
+   SPA reemplaza este contenido al renderizar, igual que antes. */
+function actualizarPortadaEstatica() {
+  const ruta = path.join(root, 'index.html');
+  let htmlPortada;
+  try { htmlPortada = fs.readFileSync(ruta, 'utf8'); } catch { return; }
+  const recientes = episodios.slice(0, 12);
+  const bloque = '      <!-- enlaces-estaticos:inicio (regenerado en cada build por scripts/prerender.mjs) -->\n'
+    + '      <section aria-labelledby="episodios-iniciales">\n'
+    + '        <h2 id="episodios-iniciales">Episodios recientes</h2>\n        <ul>\n'
+    + recientes.map(ep => '          <li><a href="articulos/' + ep.slug + '/">' + esc(ep.titulo) + '</a></li>').join('\n') + '\n'
+    + '        </ul>\n      </section>\n'
+    + '      <nav aria-labelledby="categorias-iniciales">\n'
+    + '        <h2 id="categorias-iniciales">Categorías</h2>\n        <ul>\n'
+    + categorias.map(c => '          <li><a href="categorias/' + c.slug + '/">' + esc(c.nombre) + '</a></li>').join('\n') + '\n'
+    + '        </ul>\n      </nav>\n'
+    + '      <!-- enlaces-estaticos:fin -->';
+  const nuevo = htmlPortada.replace(
+    /      <!-- enlaces-estaticos:inicio[\s\S]*?<!-- enlaces-estaticos:fin -->/, bloque);
+  if (nuevo !== htmlPortada) fs.writeFileSync(ruta, nuevo);
+}
+actualizarPortadaEstatica();
 
 /* ---------------- Escritura de páginas ---------------- */
 function limpiarGeneradas(carpeta, slugsVigentes) {

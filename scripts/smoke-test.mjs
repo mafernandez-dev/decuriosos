@@ -174,6 +174,39 @@ ok((jsTxt.match(/data-action="sorprendeme"/g) || []).length === 2 &&
    cssTxt.includes('.encabezado-acciones .boton-escuchar-todo'),
   'sin Sorpréndeme duplicado arriba; Escuchar todo compacto junto al título');
 
+/* Portada estática y Acerca de automático: el HTML inicial enlaza
+   recientes y las 5 categorías; Acerca de anuncia el más reciente. */
+const portadaTxt = leer('index.html');
+ok((portadaTxt.match(/href="articulos\//g) || []).length >= 12,
+  'portada estática enlaza al menos 12 episodios recientes');
+ok(['misterios-domesticos','animales-con-problemas-humanos','que-pasaria-si','ciencia-sin-bata','historia-mal-contada']
+  .every(slug => portadaTxt.includes('href="categorias/' + slug + '/"')),
+  'portada estática enlaza las 5 categorías');
+ok(leer('scripts/prerender.mjs').includes('actualizarPortadaEstatica'),
+  'prerender regenera los enlaces estáticos de la portada en cada build');
+ok(jsTxt.includes('var destacado = EPISODIOS[0]') &&
+   leer('scripts/prerender.mjs').includes('const destacado = episodios[0];'),
+  'Acerca de anuncia el episodio más reciente, no el destacado fijo');
+try {
+  const ini2 = respaldoTxt.indexOf('{');
+  const datos2 = JSON.parse(respaldoTxt.slice(ini2, respaldoTxt.lastIndexOf('}') + 1));
+  const publicados = (datos2.episodios || []).filter(yaPublicado).sort((a, b) => {
+    const fa = String(a.fechaPublicacion || ''), fb = String(b.fechaPublicacion || '');
+    if (fa !== fb) return fa < fb ? 1 : -1;
+    const ia = Number(a.id) || 0, ib = Number(b.id) || 0;
+    if (ia !== ib) return ib - ia;
+    return String(a.slug).localeCompare(String(b.slug));
+  });
+  ok(publicados.length && leer(path.join('acerca-de', 'index.html'))
+    .includes('/articulos/' + publicados[0].slug + '/'),
+    'Acerca de prerenderizado enlaza el episodio más reciente (' + (publicados[0] || {}).slug + ')');
+  ok(publicados.slice(0, 12).every(ep => portadaTxt.includes('href="articulos/' + ep.slug + '/"')),
+    'portada estática enlaza los 12 episodios más recientes');
+} catch (e) {
+  ok(false, 'verificación de recientes (' + e.message + ')');
+}
+
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);
