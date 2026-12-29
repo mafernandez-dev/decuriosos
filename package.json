@@ -2,6 +2,14 @@
   "name": "decuriosos",
   "private": true,
   "type": "module",
-  "engines": { "node": "22.x" },
-  "scripts": { "build": "node scripts/prerender.mjs", "test": "node scripts/smoke-test.mjs" }
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "node scripts/prerender.mjs",
+    "test": "node scripts/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

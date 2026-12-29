@@ -84,8 +84,12 @@ function articleTitle(article) {
   return (article.content_es && article.content_es.title) || article.slug;
 }
 
-var NEW_CATEGORY_SLUGS = ['misterios-domesticos', 'animales-con-problemas-humanos', 'que-pasaria-si'];
-function isNewArticle(article) { return NEW_CATEGORY_SLUGS.indexOf(article && article.category) !== -1; }
+/* Las categorías vigentes salen de Supabase (tabla categories); no hay lista
+   fija: una categoría nueva creada en el admin entra sola a listas, filtros,
+   dashboard y conteos. `categories` se declara más abajo con el respaldo. */
+function isNewArticle(article) {
+  return !!article && categories.some(function (c) { return c.slug === article.category; });
+}
 function newArticles() { return allArticles.filter(isNewArticle); }
 function archiveArticles() { return allArticles.filter(function (a) { return !isNewArticle(a); }); }
 
@@ -143,9 +147,9 @@ async function loadDashboard() {
 function renderCategoryBars() {
   var container = $('category-bars');
   if (!container) return;
-  var total = newArticles().length || 1;
+  var total = categories.reduce(function (sum, c) { return sum + categoryUsage(c.slug); }, 0) || 1;
   container.innerHTML = '';
-  categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).forEach(function (c) {
+  categories.forEach(function (c) {
     var count = categoryUsage(c.slug);
     var pct = Math.round((count / total) * 100);
     var row = document.createElement('div');
@@ -154,7 +158,7 @@ function renderCategoryBars() {
       '<div class="admin-cat-bar-label">' +
         '<span class="admin-cat-dot" style="background:' + c.color + '"></span>' +
         '<span>' + c.label_es + '</span>' +
-        '<span class="admin-cat-bar-count">' + count + '</span>' +
+        '<span class="admin-cat-bar-count">' + categoryUsageLabel(c.slug) + '</span>' +
       '</div>' +
       '<div class="admin-cat-bar-track">' +
         '<div class="admin-cat-bar-fill" style="width:' + pct + '%;background:' + c.color + '"></div>' +
@@ -220,7 +224,9 @@ async function loadArticles() {
 var DEFAULT_CATEGORIES = [
   { slug: 'misterios-domesticos', label_es: 'Misterios Domésticos', label_en: 'Domestic Mysteries', color: '#B45309' },
   { slug: 'animales-con-problemas-humanos', label_es: 'Animales con problemas humanos', label_en: 'Animals with Human Problems', color: '#BE185D' },
-  { slug: 'que-pasaria-si', label_es: '¿Qué pasaría si?', label_en: 'What If?', color: '#0E7490' }
+  { slug: 'que-pasaria-si', label_es: '¿Qué pasaría si?', label_en: 'What If?', color: '#0E7490' },
+  { slug: 'ciencia-sin-bata', label_es: 'Ciencia sin bata', label_en: 'Science Without a Lab Coat', color: '#15803D' },
+  { slug: 'historia-mal-contada', label_es: 'Historia mal contada', label_en: 'History Badly Told', color: '#9333EA' }
 ];
 var categories = DEFAULT_CATEGORIES.slice();
 
@@ -231,14 +237,14 @@ function publishCategories() {
 }
 
 function updateCategoryBadge() {
-  var el = $('category-count'); if (el) el.textContent = categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).length;
+  var el = $('category-count'); if (el) el.textContent = categories.length;
 }
 
 function paintCategoryFilter() {
   var sel = $('article-category-filter');
   if (!sel) return;
   var current = sel.value || 'all';
-  sel.innerHTML = '<option value="all">Todas las categorías nuevas</option>' + categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).map(function (c) {
+  sel.innerHTML = '<option value="all">Todas las categorías</option>' + categories.map(function (c) {
     return '<option value="' + c.slug + '">' + (c.label_es || c.slug) + '</option>';
   }).join('');
   sel.value = categories.some(function (c) { return c.slug === current; }) ? current : 'all';
@@ -256,7 +262,8 @@ async function loadCategories() {
   renderCategoryOptions($('article-category') ? $('article-category').value : 'que-pasaria-si');
   paintCategories();
   paintCategoryFilter();
-  renderCategoryBars();
+  paintList();
+  loadDashboard();
   publishCategories();
 }
 
@@ -270,7 +277,7 @@ function renderCategoryOptions(selected) {
     tmp.value = value; tmp.textContent = value;
     sel.appendChild(tmp);
   }
-  categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).forEach(function (c) {
+  categories.forEach(function (c) {
     var o = document.createElement('option');
     o.value = c.slug; o.textContent = c.label_es;
     sel.appendChild(o);
@@ -284,11 +291,27 @@ function renderCategoryOptions(selected) {
 function categoryUsage(slug) {
   return allArticles.filter(function (a) { return a.category === slug; }).length;
 }
+/* Conteo etiquetado: total de episodios de la categoría, separando los
+   programados a futuro y borradores para que no parezcan ya publicados. */
+function categoryUsageLabel(slug) {
+  var now = Date.now();
+  var total = 0, scheduled = 0, drafts = 0;
+  allArticles.forEach(function (a) {
+    if (a.category !== slug) return;
+    total++;
+    if (a.status === 'draft') drafts++;
+    else if (a.published_at && new Date(a.published_at).getTime() > now) scheduled++;
+  });
+  var label = total + (total === 1 ? ' episodio' : ' episodios');
+  if (scheduled) label += ' · ' + scheduled + (scheduled === 1 ? ' programado' : ' programados');
+  if (drafts) label += ' · ' + drafts + (drafts === 1 ? ' borrador' : ' borradores');
+  return label;
+}
 
 function paintCategories() {
   var box = $('category-list'); if (!box) return;
   box.innerHTML = '';
-  categories.filter(function (c) { return NEW_CATEGORY_SLUGS.indexOf(c.slug) !== -1; }).forEach(function (c) {
+  categories.forEach(function (c) {
     var card = document.createElement('article');
     card.className = 'admin-cat-card';
     var dot = document.createElement('span');
@@ -300,8 +323,7 @@ function paintCategories() {
     info.append(strong, sub);
     var usage = document.createElement('span');
     usage.className = 'admin-cat-usage';
-    var n = categoryUsage(c.slug);
-    usage.textContent = n + (n === 1 ? ' episodio' : ' episodios');
+    usage.textContent = categoryUsageLabel(c.slug);
     var actions = document.createElement('div');
     actions.className = 'admin-question-actions';
     actions.append(
@@ -312,7 +334,7 @@ function paintCategories() {
     box.appendChild(card);
   });
   var st = $('category-list-status');
-  if (st) st.textContent = 'Categorías del nuevo DeCuriosos · las que están en uso no se pueden eliminar';
+  if (st) st.textContent = 'Categorías de DeCuriosos · las que están en uso no se pueden eliminar';
   if (window.lucide) lucide.createIcons();
 }
 
