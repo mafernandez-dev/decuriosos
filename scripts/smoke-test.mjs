@@ -276,6 +276,19 @@ ok(leer('admin.css').includes('grid-template-columns:minmax(240px,340px) 160px a
    leer('admin.css').includes('.admin-cat-form-action{display:flex;align-items:flex-start;padding-top:24px}'),
   'formulario de categoría con Nombre moderado y Color/botón alineados');
 
+/* Seguridad: CSP en modo prueba y Permissions-Policy activa */
+const vercelTxt = leer('vercel.json');
+ok(vercelTxt.includes('Content-Security-Policy-Report-Only') &&
+   vercelTxt.includes("default-src 'self'") &&
+   vercelTxt.includes('dgiqjyjzgdwjflcbowlz.supabase.co') &&
+   !/"key":\s*"Content-Security-Policy"/.test(vercelTxt),
+  'CSP en modo prueba (report-only) sin bloquear todavía');
+ok(vercelTxt.includes('Permissions-Policy') &&
+   vercelTxt.includes('camera=()') &&
+   vercelTxt.includes('microphone=()') &&
+   vercelTxt.includes('geolocation=()'),
+  'Permissions-Policy apaga cámara, micrófono y geolocalización');
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);
