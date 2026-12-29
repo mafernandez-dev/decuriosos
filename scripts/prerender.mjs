@@ -4,7 +4,7 @@
    Genera en el build de Vercel las páginas estáticas:
      /articulos/<slug>/index.html
      /categorias/<slug>/index.html
-     /sitemap.xml · /robots.txt
+     /sitemap.xml · /robots.txt · /podcast.xml (RSS)
    Fuente de datos:
      1) Artículos publicados en Supabase (la fuente de verdad;
         se editan en el panel admin).
@@ -401,6 +401,7 @@ ${MARCADOR}
   <meta name="author" content="DeCuriosos">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="${esc(canonical)}">
+  <link rel="alternate" type="application/rss+xml" title="DeCuriosos (RSS)" href="https://www.decuriosos.com/podcast.xml">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf3e4">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#241a13">
   <meta name="color-scheme" content="light dark">
@@ -908,6 +909,77 @@ episodios.forEach((ep, i) => escribir(path.join('articulos', ep.slug, 'index.htm
 categorias.forEach(cat => escribir(path.join('categorias', cat.slug, 'index.html'), paginaCategoria(cat)));
 escribir(path.join('acerca-de', 'index.html'), paginaAcerca());
 
+
+/* ---------------- RSS podcast (Spotify / Apple) ----------------
+   Feed en /podcast.xml desde los mismos episodios publicados
+   (ya filtrados: los programados a futuro no entran hasta su
+   día y el redespliegue posterior). El tamaño del enclosure se
+   pide con HEAD a Supabase; si falla, queda 0 y se avisa. */
+async function generarFeedPodcast() {
+  const conAudio = episodios.filter(ep => ep.audio);
+  const tamanos = await Promise.all(conAudio.map(async ep => {
+    try {
+      const r = await fetch(ep.audio, { method: 'HEAD' });
+      return Number(r.headers.get('content-length')) || 0;
+    } catch { return 0; }
+  }));
+  const sinTamano = conAudio.filter((ep, i) => !tamanos[i]).map(ep => ep.slug);
+  if (sinTamano.length) console.warn('RSS: sin tamaño de audio para ' + sinTamano.join(', '));
+  const fechaRfc = valor => {
+    const texto = String(valor || '');
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(texto)
+      ? new Date(texto + 'T12:00:00-06:00') : new Date(texto);
+    return isNaN(d) ? new Date().toUTCString() : d.toUTCString();
+  };
+  const duracionFeed = duracion => {
+    const m = String(duracion || '').match(/(\d+):(\d{2})/);
+    return m ? Number(m[1]) + ':' + m[2] : '';
+  };
+  const descripcionFeed = 'Humor absurdo y curiosidad en español mexicano: misterios domésticos, animales con problemas humanos, ¿qué pasaría si?, ciencia sin bata e historia mal contada. Episodios cortitos para escuchar sin prisa. Dónde la curiosidad no tiene límites.';
+  const items = conAudio.map((ep, i) => {
+    const enlace = urlAbsoluta('/articulos/' + ep.slug + '/');
+    const descripcion = sinHtml(sinMarkdown(ep.descripcion || ep.tldr || ep.metaDescripcion || ep.titulo));
+    return [
+      '    <item>',
+      '      <title>' + esc(ep.titulo) + '</title>',
+      '      <link>' + esc(enlace) + '</link>',
+      '      <guid isPermaLink="true">' + esc(enlace) + '</guid>',
+      '      <pubDate>' + fechaRfc(ep.fechaPublicacion) + '</pubDate>',
+      '      <description>' + esc(descripcion) + '</description>',
+      '      <category>' + esc(ep.categoria || '') + '</category>',
+      '      <enclosure url="' + esc(ep.audio) + '" length="' + tamanos[i] + '" type="audio/mpeg"/>',
+      '      <itunes:author>' + MARCA + '</itunes:author>',
+      '      <itunes:summary>' + esc(descripcion) + '</itunes:summary>',
+      duracionFeed(ep.duracion) ? '      <itunes:duration>' + duracionFeed(ep.duracion) + '</itunes:duration>' : '',
+      ep.imagen ? '      <itunes:image href="' + esc(urlImagenPublica(ep.imagen)) + '"/>' : '',
+      '      <itunes:explicit>false</itunes:explicit>',
+      '    </item>'
+    ].filter(Boolean).join('\n');
+  }).join('\n');
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+    + '  <channel>\n'
+    + '    <title>' + MARCA + '</title>\n'
+    + '    <link>' + DOMINIO + '/</link>\n'
+    + '    <atom:link href="' + DOMINIO + '/podcast.xml" rel="self" type="application/rss+xml"/>\n'
+    + '    <description>' + esc(descripcionFeed) + '</description>\n'
+    + '    <language>es-MX</language>\n'
+    + '    <copyright>© ' + MARCA + '</copyright>\n'
+    + '    <lastBuildDate>' + new Date().toUTCString() + '</lastBuildDate>\n'
+    + '    <image><url>' + DOMINIO + '/img/portada-podcast.jpg</url><title>' + MARCA + '</title><link>' + DOMINIO + '/</link></image>\n'
+    + '    <itunes:author>' + MARCA + '</itunes:author>\n'
+    + '    <itunes:summary>' + esc(descripcionFeed) + '</itunes:summary>\n'
+    + '    <itunes:owner><itunes:name>' + MARCA + '</itunes:name><itunes:email>hola@decuriosos.com</itunes:email></itunes:owner>\n'
+    + '    <itunes:image href="' + DOMINIO + '/img/portada-podcast.jpg"/>\n'
+    + '    <itunes:category text="Comedy"/>\n'
+    + '    <itunes:category text="Society &amp; Culture"/>\n'
+    + '    <itunes:explicit>false</itunes:explicit>\n'
+    + '    <itunes:type>episodic</itunes:type>\n'
+    + items + '\n'
+    + '  </channel>\n</rss>\n';
+}
+escribir('podcast.xml', await generarFeedPodcast());
+
 /* ---------------- Sitemap, robots y extras ---------------- */
 const urls = [
   { loc: DOMINIO + '/' },
@@ -940,10 +1012,12 @@ if (fuente === 'Supabase' && episodiosSupabase.length) {
 
 /* Imagen OG: el JPG vive en el repo como base64 (subida binaria
    no disponible) y el build lo materializa como img/og-decuriosos.jpg. */
-const rutaOgB64 = path.join(root, 'img', 'og-decuriosos.jpg.b64');
-if (fs.existsSync(rutaOgB64)) {
-  fs.writeFileSync(path.join(root, 'img', 'og-decuriosos.jpg'),
-    Buffer.from(fs.readFileSync(rutaOgB64, 'utf8'), 'base64'));
+for (const nombre of ['og-decuriosos.jpg', 'portada-podcast.jpg']) {
+  const rutaB64 = path.join(root, 'img', nombre + '.b64');
+  if (fs.existsSync(rutaB64)) {
+    fs.writeFileSync(path.join(root, 'img', nombre),
+      Buffer.from(fs.readFileSync(rutaB64, 'utf8'), 'base64'));
+  }
 }
 
 /* Minificación en build (esbuild): script, estilos e índice se
@@ -995,4 +1069,4 @@ if (fs.existsSync(rutaSw)) {
 }
 
 console.log('✅ Prerender (' + fuente + '): ' + episodios.length + ' artículos en /articulos/, '
-  + categorias.length + ' categorías en /categorias/, sitemap.xml, robots.txt, admin noindex.');
+  + categorias.length + ' categorías en /categorias/, sitemap.xml, robots.txt, podcast.xml, admin noindex.');

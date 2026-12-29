@@ -289,6 +289,44 @@ ok(vercelTxt.includes('Permissions-Policy') &&
    vercelTxt.includes('geolocation=()'),
   'Permissions-Policy apaga cámara, micrófono y geolocalización');
 
+/* RSS podcast: XML, conteo = publicados, sin programados,
+   enclosures con tamaño/tipo y portada cuadrada de marca. */
+try {
+  const feed = leer('podcast.xml');
+  const ini4 = respaldoTxt.indexOf('{');
+  const datos4 = JSON.parse(respaldoTxt.slice(ini4, respaldoTxt.lastIndexOf('}') + 1));
+  const publicados4 = (datos4.episodios || []).filter(yaPublicado);
+  const programados4 = (datos4.episodios || []).filter(ep => !yaPublicado(ep));
+  const items = [...feed.matchAll(/<item>[\s\S]*?<\/item>/g)].map(m => m[0]);
+  ok(feed.startsWith('<?xml') && feed.includes('<rss version="2.0"') &&
+     feed.includes('xmlns:itunes=') && feed.includes('</channel>') && feed.trimEnd().endsWith('</rss>'),
+    'podcast.xml es RSS 2.0 con namespace iTunes');
+  ok(feed.includes('<title>DeCuriosos</title>') && feed.includes('<language>es-MX</language>') &&
+     feed.includes('<itunes:email>hola@decuriosos.com</itunes:email>') &&
+     feed.includes('/img/portada-podcast.jpg'),
+    'feed con título, idioma, email de contacto y portada de marca');
+  ok(items.length === publicados4.length,
+    'feed = episodios publicados exactos (' + items.length + ' items, ' + publicados4.length + ' publicados)');
+  ok(programados4.every(ep => !feed.includes(ep.slug)),
+    'feed sin episodios programados (' + programados4.map(ep => ep.slug).join(', ') + ')');
+  ok(items.every(item => /<enclosure url="https:[^"]+\.mp3" length="[1-9]\d*" type="audio\/mpeg"\/>/.test(item)),
+    'cada item trae enclosure MP3 con tamaño y tipo');
+  ok(items.every(item => item.includes('<guid isPermaLink="true">https://www.decuriosos.com/articulos/') &&
+     /<pubDate>[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4}/.test(item) &&
+     item.includes('<itunes:duration>') && item.includes('<itunes:image href="https:')),
+    'cada item trae GUID estable, fecha, duración e imagen');
+  ok(leer('index.html').includes('rel="alternate" type="application/rss+xml"') &&
+     leer('index.html').includes('https://www.decuriosos.com/podcast.xml'),
+    'portada enlaza el RSS en el head');
+  const portada = fs.existsSync(path.join(root, 'img', 'portada-podcast.jpg'))
+    ? fs.readFileSync(path.join(root, 'img', 'portada-podcast.jpg')) : Buffer.alloc(0);
+  ok(portada.length > 10000 && portada[0] === 0xff && portada[1] === 0xd8,
+    'portada podcast JPG materializada en el build (' + Math.round(portada.length / 1024) + ' KB)');
+} catch (e) {
+  ok(false, 'verificación RSS podcast (' + e.message + ')');
+}
+
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);
