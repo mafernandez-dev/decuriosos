@@ -1207,30 +1207,43 @@
   /* ------------------------------- Portada ------------------------------- */
   /* Episodio destacado del hero (config.episodioDestacado en
      episodios-respaldo.js). Si no existe, se muestra la imagen principal. */
-  /* Destacado: config.episodioDestacado manda si destacadoFijo
-     es true (especial de temporada). Si no, cuando el episodio
-     más reciente tiene menos de 7 días y es más nuevo que el
-     configurado, el hero rota solo a ese con etiqueta semanal. */
+  /* Destacado del hero con rotación semanal automática:
+     - Si hay un episodio nuevo esta semana (desde el lunes,
+       hora de Ciudad de México), ese manda toda la semana.
+     - Si no, cada lunes rota entre los 12 episodios más
+       recientes, sin tocar código ni config.
+     - config.destacadoFijo: true sigue disponible solo para
+       fijar un especial de temporada a propósito; en false
+       (el valor actual) la rotación semanal es automática. */
+  function lunesDeLaSemana(fecha) {
+    var d = new Date(fecha + "T12:00:00Z");
+    var dia = d.getUTCDay(); /* 0 domingo ... 6 sábado */
+    d.setUTCDate(d.getUTCDate() - ((dia + 6) % 7));
+    return d;
+  }
   function destacadoActual() {
-    var prog = CONFIG.destacadoProgramado;
-    if (prog && prog.slug && prog.desde && HOY_MX >= prog.desde) {
-      var epProg = episodioPorSlug(prog.slug);
-      if (epProg) return { ep: epProg, etiqueta: prog.etiqueta || "Episodio destacado" };
-    }
     var fijo = CONFIG.episodioDestacado ? episodioPorSlug(CONFIG.episodioDestacado) : null;
     if (CONFIG.destacadoFijo || !EPISODIOS.length) {
       return { ep: fijo, etiqueta: CONFIG.etiquetaDestacado || "Episodio destacado" };
     }
-    var reciente = EPISODIOS[0];
-    var fechaReciente = String(reciente.publicaEl || reciente.fechaPublicacion || "").slice(0, 10);
-    var fechaFijo = fijo ? String(fijo.publicaEl || fijo.fechaPublicacion || "").slice(0, 10) : "";
-    var hace7 = new Date(HOY_MX + "T12:00:00Z");
-    hace7.setUTCDate(hace7.getUTCDate() - 7);
-    var limite = hace7.toISOString().slice(0, 10);
-    if (fechaReciente && fechaReciente >= limite && fechaReciente > fechaFijo) {
-      return { ep: reciente, etiqueta: "Episodio destacado de la semana" };
+    var lunes = lunesDeLaSemana(HOY_MX);
+    var lunesTxt = lunes.toISOString().slice(0, 10);
+    var nuevoEstaSemana = EPISODIOS.filter(function (ep) {
+      var f = String(ep.publicaEl || ep.fechaPublicacion || "").slice(0, 10);
+      return f && f >= lunesTxt && f <= HOY_MX;
+    })[0];
+    if (nuevoEstaSemana) {
+      return { ep: nuevoEstaSemana, etiqueta: "Nuevo esta semana · Episodio destacado" };
     }
-    return { ep: fijo, etiqueta: CONFIG.etiquetaDestacado || "Episodio destacado" };
+    /* Bolsa en orden estable (id ascendente): si un episodio
+       nuevo entra a los 12, el elegido de la semana siguiente
+       no se repite por el corrimiento de la lista. */
+    var bolsa = EPISODIOS.slice(0, 12).sort(function (a, b) {
+      return (Number(a.id) || 0) - (Number(b.id) || 0);
+    });
+    var semanas = Math.floor(lunes.getTime() / (7 * 86400000));
+    var elegido = bolsa[((semanas % bolsa.length) + bolsa.length) % bolsa.length];
+    return { ep: elegido, etiqueta: "Episodio destacado de la semana" };
   }
   function heroDestacado() {
     var destacado = destacadoActual();

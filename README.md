@@ -94,10 +94,12 @@ compitan entre sí. Por eso arriba ya no hay otro «Sorpréndeme»:
 «Escuchar todo» vive como botón compacto junto al título de la
 lista de episodios.
 
-Hero: con `destacadoFijo: true` en la config del respaldo, el
-especial fijado (`episodioDestacado`) no rota. Con `false`, si el
-episodio más reciente tiene menos de 7 días, el hero rota solo a
-ese con la etiqueta «Episodio destacado de la semana».
+Hero: rotación semanal automática. Cada lunes (hora de Ciudad de
+México) el episodio destacado rota entre los 12 más recientes; si
+hay un episodio nuevo esa semana, ese manda toda la semana con la
+etiqueta «Nuevo esta semana». No hay que tocar código ni config:
+`destacadoFijo: false` en la config del respaldo lo mantiene así, y
+`true` solo se usa para fijar un especial de temporada a propósito.
 
 Portada estática: el HTML inicial de `index.html` enlaza los 12
 episodios recientes y las 5 categorías para Google; el prerender

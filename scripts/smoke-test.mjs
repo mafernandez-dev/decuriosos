@@ -207,6 +207,18 @@ try {
 }
 
 
+/* Hero: rotación semanal automática cada lunes entre los 12
+   recientes; episodio nuevo de la semana manda; sin destacado
+   fijo ni programado que se quede para siempre. */
+ok(jsTxt.includes('function lunesDeLaSemana(fecha)') &&
+   jsTxt.includes('EPISODIOS.slice(0, 12)') &&
+   jsTxt.includes('Nuevo esta semana'),
+  'hero rota cada lunes entre los 12 recientes y el nuevo de la semana manda');
+ok(!respaldoTxt.includes('"destacadoFijo": true') &&
+   !respaldoTxt.includes('destacadoProgramado'),
+  'hero sin destacado fijo ni programado permanente en la config');
+
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);
