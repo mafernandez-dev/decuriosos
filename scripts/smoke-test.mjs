@@ -272,6 +272,9 @@ ok(!adminJsTxt.includes('NEW_CATEGORY_SLUGS') &&
   'admin lista todas las categorías de Supabase sin lista fija de 3');
 ok(leer('admin.css').includes('.admin-cat-form-action .admin-button{white-space:nowrap'),
   'botón Crear categoría compacto en una línea');
+ok(leer('admin.css').includes('grid-template-columns:minmax(240px,340px) 160px auto') &&
+   leer('admin.css').includes('.admin-cat-form-action{display:flex;align-items:flex-start;padding-top:24px}'),
+  'formulario de categoría con Nombre moderado y Color/botón alineados');
 
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
