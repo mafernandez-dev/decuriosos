@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { FEED_PODCAST, episodiosDelFeed } from './feed-podcast.mjs';
 
 const root = process.cwd();
 let fallos = 0;
@@ -289,8 +290,8 @@ ok(vercelTxt.includes('Permissions-Policy') &&
    vercelTxt.includes('geolocation=()'),
   'Permissions-Policy apaga cámara, micrófono y geolocalización');
 
-/* RSS podcast: XML, conteo = publicados, sin programados,
-   enclosures con tamaño/tipo y portada cuadrada de marca. */
+/* RSS podcast escalonado: XML, conteo según liberación,
+   sin programados, enclosures y portada cuadrada de marca. */
 try {
   const feed = leer('podcast.xml');
   const ini4 = respaldoTxt.indexOf('{');
@@ -305,8 +306,36 @@ try {
      feed.includes('<itunes:email>hola@decuriosos.com</itunes:email>') &&
      feed.includes('/img/portada-podcast.jpg'),
     'feed con título, idioma, email de contacto y portada de marca');
-  ok(items.length === publicados4.length,
-    'feed = episodios publicados exactos (' + items.length + ' items, ' + publicados4.length + ' publicados)');
+  const hoyMx4 = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date());
+  const esperados4 = episodiosDelFeed(publicados4, hoyMx4);
+  ok(items.length === esperados4.length,
+    'feed escalonado = liberados a hoy (' + items.length + ' items, ' + esperados4.length + ' esperados)');
+  ok(esperados4.every(ep => feed.includes('/articulos/' + ep.slug + '/')),
+    'feed trae exactamente los episodios liberados');
+  /* Fechas simuladas de la liberación escalonada */
+  const catalogo4 = datos4.episodios || [];
+  const antes = episodiosDelFeed(catalogo4, '2026-12-29');
+  const lanzamiento = episodiosDelFeed(catalogo4, FEED_PODCAST.lanzamiento);
+  const semana1 = episodiosDelFeed(catalogo4, '2027-01-11');
+  const semana2 = episodiosDelFeed(catalogo4, '2027-01-18');
+  ok(antes.length === 0, 'feed vacío antes del lanzamiento (' + FEED_PODCAST.lanzamiento + ')');
+  ok(lanzamiento.length === 12 &&
+     FEED_PODCAST.iniciales.every(slug => lanzamiento.some(ep => ep.slug === slug)),
+    'día del lanzamiento: los 12 iniciales de redes');
+  ok(semana1.length === 15 && semana2.length === 18,
+    'después del lanzamiento: +3 por semana (' + semana1.length + ', ' + semana2.length + ')');
+  const categoriasSemana1 = new Set(semana1.slice(0, 3).map(ep => ep.categoria));
+  ok(categoriasSemana1.size === 3, 'la tanda semanal mezcla categorías');
+  ok(!semana2.some(ep => FEED_PODCAST.reservadosDiciembre.includes(ep.slug)),
+    'reno navideño guardado fuera del feed hasta diciembre');
+  const conNuevo = episodiosDelFeed(
+    [{ slug: 'episodio-nuevo-simulado', titulo: 'Nuevo', categoria: 'Ciencia sin bata',
+       fechaPublicacion: '2027-01-06', audio: 'https://ejemplo.com/nuevo.mp3' }, ...catalogo4],
+    '2027-01-06');
+  ok(conNuevo.some(ep => ep.slug === 'episodio-nuevo-simulado'),
+    'episodio nuevo tras el lanzamiento entra el mismo día');
   ok(programados4.every(ep => !feed.includes(ep.slug)),
     'feed sin episodios programados (' + programados4.map(ep => ep.slug).join(', ') + ')');
   ok(items.every(item => /<enclosure url="https:[^"]+\.mp3" length="[1-9]\d*" type="audio\/mpeg"\/>/.test(item)),

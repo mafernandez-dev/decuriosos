@@ -25,6 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { episodiosDelFeed } from './feed-podcast.mjs';
 
 const root = process.cwd();
 const DOMINIO = 'https://www.decuriosos.com';
@@ -911,12 +912,14 @@ escribir(path.join('acerca-de', 'index.html'), paginaAcerca());
 
 
 /* ---------------- RSS podcast (Spotify / Apple) ----------------
-   Feed en /podcast.xml desde los mismos episodios publicados
-   (ya filtrados: los programados a futuro no entran hasta su
-   día y el redespliegue posterior). El tamaño del enclosure se
+   Feed en /podcast.xml con liberación escalonada: la config y
+   la selección viven en scripts/feed-podcast.mjs (lanzamiento,
+   12 iniciales, 3 por semana del catálogo, reno en diciembre,
+   episodios nuevos el mismo día). Los programados a futuro ya
+   vienen filtrados de `episodios`. El tamaño del enclosure se
    pide con HEAD a Supabase; si falla, queda 0 y se avisa. */
 async function generarFeedPodcast() {
-  const conAudio = episodios.filter(ep => ep.audio);
+  const conAudio = episodiosDelFeed(episodios, HOY_MX);
   const tamanos = await Promise.all(conAudio.map(async ep => {
     try {
       const r = await fetch(ep.audio, { method: 'HEAD' });
@@ -944,7 +947,7 @@ async function generarFeedPodcast() {
       '      <title>' + esc(ep.titulo) + '</title>',
       '      <link>' + esc(enlace) + '</link>',
       '      <guid isPermaLink="true">' + esc(enlace) + '</guid>',
-      '      <pubDate>' + fechaRfc(ep.fechaPublicacion) + '</pubDate>',
+      '      <pubDate>' + fechaRfc(ep.fechaFeed || ep.fechaPublicacion) + '</pubDate>',
       '      <description>' + esc(descripcion) + '</description>',
       '      <category>' + esc(ep.categoria || '') + '</category>',
       '      <enclosure url="' + esc(ep.audio) + '" length="' + tamanos[i] + '" type="audio/mpeg"/>',
