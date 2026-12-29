@@ -22,8 +22,9 @@
    Publicación programada: fechaPublicacion futura (o
    publicaEl) oculta el episodio hasta ese día (hora de
    Ciudad de México); en Supabase usa published_at futuro.
-   destacadoFijo: true fija el especial del hero; en false,
-   el hero rota solo al episodio de la semana.
+   destacadoFijo: false = el hero rota solo cada lunes entre
+   los 12 más recientes (y si hay episodio nuevo esa semana,
+   ese manda). true solo para fijar un especial a propósito.
    ============================================================ */
 window.PODCAST_DATA = {
   "config": {
@@ -42,13 +43,8 @@ window.PODCAST_DATA = {
     "anchoImagenPrincipal": 1200,
     "altoImagenPrincipal": 750,
     "episodioDestacado": "el-reno-que-pidio-vacaciones-en-plena-nochebuena",
-    "etiquetaDestacado": "Especial navideño · Episodio destacado",
-    "destacadoFijo": true,
-    "destacadoProgramado": {
-      "slug": "que-pasaria-si-apareciera-la-uva-numero-13",
-      "etiqueta": "Especial de Año Nuevo · Episodio destacado",
-      "desde": "2026-12-30"
-    }
+    "etiquetaDestacado": "Episodio destacado de la semana",
+    "destacadoFijo": false
   },
   "categorias": [
     {
