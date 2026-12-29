@@ -122,7 +122,7 @@ const PORTADAS_CATEGORIA = {
 const categorias = CATEGORIAS_BASE.map(base => {
   const local = respaldo && (respaldo.categorias || []).find(c => c.slug === base.slug);
   const cat = { ...base, ...(local || {}) };
-  if (MINIATURAS_CATEGORIA[cat.slug]) { cat.imagen = MINIATURAS_CATEGORIA[cat.slug]; cat.ancho = 480; cat.alto = 480; }
+  if (MINIATURAS_CATEGORIA[cat.slug]) { cat.imagen = MINIATURAS_CATEGORIA[cat.slug]; cat.ancho = 384; cat.alto = 384; }
   if (PORTADAS_CATEGORIA[cat.slug]) cat.portada = PORTADAS_CATEGORIA[cat.slug];
   return cat;
 });
@@ -628,7 +628,7 @@ function paginaCategoria(cat) {
     { nombre: 'Inicio', href: '/' },
     { nombre: cat.nombre, href: '/categorias/' + cat.slug + '/' }
   ];
-  const img = { src: cat.portada || cat.imagen || '', alt: cat.alt || ('Ilustración de ' + cat.nombre), ancho: cat.portada ? 1080 : (cat.ancho || 1408), alto: cat.portada ? 608 : (cat.alto || 1760), clase: 'hero-img categoria-portada' };
+  const img = { src: cat.portada || cat.imagen || '', alt: cat.alt || ('Ilustración de ' + cat.nombre), ancho: cat.portada ? 960 : (cat.ancho || 1408), alto: cat.portada ? 540 : (cat.alto || 1760), clase: 'hero-img categoria-portada' };
   return cabeza({
     titulo: cat.nombre + ' | ' + MARCA,
     descripcion: cat.metaDescripcion || cat.descripcion,

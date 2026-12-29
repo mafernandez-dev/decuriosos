@@ -41,7 +41,7 @@
     "historia-mal-contada": "/img/portada-categoria-historia-mal-contada.svg"
   };
   CATEGORIAS.forEach(function (c) {
-    if (MINIATURAS_CATEGORIA[c.slug]) { c.imagen = MINIATURAS_CATEGORIA[c.slug]; c.ancho = 480; c.alto = 480; }
+    if (MINIATURAS_CATEGORIA[c.slug]) { c.imagen = MINIATURAS_CATEGORIA[c.slug]; c.ancho = 384; c.alto = 384; }
     if (PORTADAS_CATEGORIA[c.slug]) c.portada = PORTADAS_CATEGORIA[c.slug];
   });
   /* Rotación por fecha: el episodio más nuevo va primero y los viejos
@@ -1495,8 +1495,8 @@
           "</div>" +
           imgHtml({
             src: categoria.portada || categoria.imagen, alt: categoria.alt,
-            ancho: categoria.portada ? 1080 : categoria.ancho,
-            alto: categoria.portada ? 608 : categoria.alto,
+            ancho: categoria.portada ? 960 : categoria.ancho,
+            alto: categoria.portada ? 540 : categoria.alto,
             prioritaria: true, clase: "hero-img categoria-portada"
           }) +
         "</section>" +
@@ -2209,7 +2209,7 @@
     var cuenta = conteos();
     var filas = '<li><a class="fila-categoria" href="' + hrefRuta("/") + '" data-route="/"' +
       (estado.tipo === "inicio" ? ' aria-current="page"' : "") + ">" +
-      imgHtml({ src: MINIATURA_TODOS, alt: "", ancho: 480, alto: 480 }) +
+      imgHtml({ src: MINIATURA_TODOS, alt: "", ancho: 384, alto: 384 }) +
       '<span class="fila-texto"><strong>Todos los episodios</strong><span>La temporada completa, sin filtro</span><small>' +
       EPISODIOS.length + (EPISODIOS.length === 1 ? " episodio" : " episodios") + "</small></span>" +
       (estado.tipo === "inicio" ? '<span class="marca-activa">' + icono("check") + "</span>" : "") + "</a></li>" +

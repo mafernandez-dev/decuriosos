@@ -219,6 +219,46 @@ ok(!respaldoTxt.includes('"destacadoFijo": true') &&
   'hero sin destacado fijo ni programado permanente en la config');
 
 
+/* Endurecimiento SEO/catálogo: sitemap exacto contra publicados,
+   longitudes meta de todos, programados ocultos y audio/imagen
+   presentes. Si un metaTitle vive en Supabase y pasa de 60, este
+   test falla hasta corregirlo en el admin/SQL y redesplegar. */
+try {
+  const ini3 = respaldoTxt.indexOf('{');
+  const datos3 = JSON.parse(respaldoTxt.slice(ini3, respaldoTxt.lastIndexOf('}') + 1));
+  const todos = datos3.episodios || [];
+  const publicados = todos.filter(yaPublicado);
+  const programados = todos.filter(ep => !yaPublicado(ep));
+  const slugsSitemap2 = [...sitemap.matchAll(/\/articulos\/([a-z0-9-]+)\//g)].map(m => m[1]);
+  ok(slugsSitemap2.length === publicados.length &&
+     publicados.every(ep => slugsSitemap2.includes(ep.slug)),
+    'sitemap = episodios publicados exactos (' + slugsSitemap2.length + ' en sitemap, ' + publicados.length + ' publicados)');
+  const titulosLargos = publicados.filter(ep => (ep.metaTitle || '').length > 60)
+    .map(ep => ep.slug + ' (' + ep.metaTitle.length + ')');
+  ok(titulosLargos.length === 0,
+    'metaTitle ≤60 en todos los publicados' + (titulosLargos.length ? ': ' + titulosLargos.join(', ') : ''));
+  const descripcionesLargas = publicados.filter(ep => (ep.metaDescripcion || '').length > 155)
+    .map(ep => ep.slug + ' (' + ep.metaDescripcion.length + ')');
+  ok(descripcionesLargas.length === 0,
+    'metaDescripcion ≤155 en todos los publicados' + (descripcionesLargas.length ? ': ' + descripcionesLargas.join(', ') : ''));
+  ok(programados.every(ep => !sitemap.includes('/articulos/' + ep.slug + '/') &&
+     !fs.existsSync(path.join(root, 'datos', 'episodios', ep.slug + '.js')) &&
+     !fs.existsSync(path.join(root, 'articulos', ep.slug, 'index.html'))),
+    'programados ocultos de sitemap, datos y páginas (' + programados.map(ep => ep.slug).join(', ') + ')');
+  ok(publicados.every(ep => ep.audio && ep.imagen),
+    'audio e imagen presentes en el índice de todos los publicados');
+} catch (e) {
+  ok(false, 'verificación SEO/catálogo (' + e.message + ')');
+}
+
+/* Admin: librerías CDN con versión exacta y SRI, sin flotantes */
+const adminTxt = leer('admin.html');
+ok(!/supabase-js@2["/]/.test(adminTxt) && !adminTxt.includes('lucide@latest') &&
+   /supabase-js@\d+\.\d+\.\d+"/.test(adminTxt) && /lucide@\d+\.\d+\.\d+\//.test(adminTxt),
+  'admin carga supabase-js y lucide con versión exacta');
+ok((adminTxt.match(/integrity="sha384-/g) || []).length >= 2,
+  'admin verifica integridad SRI de sus librerías CDN');
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);
