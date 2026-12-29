@@ -262,6 +262,17 @@ ok(!/supabase-js@2["/]/.test(adminTxt) && !adminTxt.includes('lucide@latest') &&
 ok((adminTxt.match(/integrity="sha384-/g) || []).length >= 2,
   'admin verifica integridad SRI de sus librerías CDN');
 
+/* Admin categorías: sin lista fija de slugs; salen de Supabase y el
+   respaldo incluye las 5 vigentes. Botón crear en una línea. */
+const adminJsTxt = leer('admin.js');
+ok(!adminJsTxt.includes('NEW_CATEGORY_SLUGS') &&
+   adminJsTxt.includes("from('categories')") &&
+   adminJsTxt.includes("'ciencia-sin-bata'") &&
+   adminJsTxt.includes("'historia-mal-contada'"),
+  'admin lista todas las categorías de Supabase sin lista fija de 3');
+ok(leer('admin.css').includes('.admin-cat-form-action .admin-button{white-space:nowrap'),
+  'botón Crear categoría compacto en una línea');
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);
