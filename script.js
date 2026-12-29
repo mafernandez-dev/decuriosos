@@ -1670,7 +1670,9 @@
   function renderAcerca() {
     estado.tipo = "acerca";
     estado.categoriaSlug = "";
-    var destacado = destacadoActual().ep;
+    /* Acerca de anuncia siempre el episodio publicado más reciente,
+       sin depender del destacado fijo de temporada del hero. */
+    var destacado = EPISODIOS[0] || null;
     actualizarHead({
       titulo: "Acerca de DeCuriosos | Humor absurdo y curiosidad",
       descripcion: "DeCuriosos es una página web con episodios cortitos de humor absurdo para leer y escuchar: misterios domésticos, animales con problemas humanos y ¿qué pasaría si?",
@@ -1712,11 +1714,11 @@
           }).join("") + "</ul>" +
           "<h2>Cómo se hace cada episodio</h2>" +
           "<p>Cada episodio nace de una pregunta ridícula llevada muy en serio. Primero se escribe el guion en español mexicano hablado, con frases cortas y remates de comedia; después se graba con una sola voz, enérgica y fácil de escuchar, con su saludo y despedida de la casa y unos segundos de silencio al final para que el siguiente episodio no entre de golpe. La portada se ilustra a la medida y el texto completo queda en la página para quien prefiera leerlo.</p>" +
-          "<h2>El destacado de la semana</h2>" +
-          "<p>En la portada siempre hay un episodio destacado: el de temporada, el más nuevo o el que más nos hizo reír. " +
+          "<h2>El episodio más reciente</h2>" +
+          "<p>El catálogo crece episodio a episodio. " +
             (destacado
-              ? 'Esta semana es <a href="' + hrefRuta(rutaArticulo(destacado.slug)) + '" data-route="' + rutaArticulo(destacado.slug) + '">' + escapar(destacado.titulo) + "</a>."
-              : "Vuelve cada semana para descubrir el siguiente.") +
+              ? 'El más reciente es <a href="' + hrefRuta(rutaArticulo(destacado.slug)) + '" data-route="' + rutaArticulo(destacado.slug) + '">' + escapar(destacado.titulo) + "</a>."
+              : "Vuelve pronto para descubrir el siguiente.") +
           "</p>" +
           "<p>Donde la curiosidad no tiene límites.</p>" +
         "</div>" +

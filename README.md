@@ -98,3 +98,9 @@ Hero: con `destacadoFijo: true` en la config del respaldo, el
 especial fijado (`episodioDestacado`) no rota. Con `false`, si el
 episodio más reciente tiene menos de 7 días, el hero rota solo a
 ese con la etiqueta «Episodio destacado de la semana».
+
+Portada estática: el HTML inicial de `index.html` enlaza los 12
+episodios recientes y las 5 categorías para Google; el prerender
+regenera ese bloque entre marcadores en cada build. En Acerca de,
+«El episodio más reciente» se actualiza solo con el último
+publicado, sin depender del destacado fijo del hero.
