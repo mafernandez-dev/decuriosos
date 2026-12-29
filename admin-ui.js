@@ -11,7 +11,7 @@
     var isNarrow = function () { return window.matchMedia('(max-width:1023px)').matches; };
 
         /* --- Logo del sitio en el admin (misma ruta que config.js) --- */
-    var logoSrc = (window.QPS_CONFIG && window.QPS_CONFIG.brand && window.QPS_CONFIG.brand.logo) || 'img/logos/logo-decuriosos.png';
+    var logoSrc = (window.QPS_CONFIG && window.QPS_CONFIG.brand && window.QPS_CONFIG.brand.logo) || 'img/logos/chispa.svg';
     document.querySelectorAll('.admin-brand-mark').forEach(function (mark) {
       var img = document.createElement('img');
       img.className = 'admin-brand-logo';

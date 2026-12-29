@@ -7,7 +7,7 @@
 window.QPS_CONFIG = {
   brand: {
     name: 'DeCuriosos',
-    logo: 'img/logos/logo-decuriosos.png',
+    logo: 'img/logos/chispa.svg',
     domain: 'https://www.decuriosos.com',
     social: {
       instagram: '',
