@@ -100,6 +100,10 @@ hay un episodio nuevo esa semana, ese manda toda la semana con la
 etiqueta «Nuevo esta semana». No hay que tocar código ni config:
 `destacadoFijo: false` en la config del respaldo lo mantiene así, y
 `true` solo se usa para fijar un especial de temporada a propósito.
+La etiqueta de la semana de estreno puede ser especial con
+`etiquetaEspecialDestacado` (slug + etiqueta) en esa misma config,
+como «Especial de Año Nuevo · Episodio destacado» para la uva 13;
+pasada esa semana, la rotación automática sigue sola.
 
 Portada estática: el HTML inicial de `index.html` enlaza los 12
 episodios recientes y las 5 categorías para Google; el prerender
