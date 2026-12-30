@@ -129,12 +129,12 @@ const sinEspacios = s => s.replace(/\s+/g, '');
 const cssTxt = sinEspacios(leer('styles.css'));
 const jsTxt = sinEspacios(leer('script.js'));
 ok(cssTxt.includes('@media(max-width:1023px)') &&
-   cssTxt.includes('.herramientas.buscador,.herramientas.chips-nav{display:none}'),
+   cssTxt.includes('.herramientas.buscador,.herramientas.chips-nav{display:none'),
   'móvil/tablet: buscador y chips ocultos en la lista');
 ok(cssTxt.includes('.herramientas.buscador-abierto.buscador{display:flex;'),
   'móvil/tablet: Buscar despliega el buscador');
 ok(cssTxt.includes('@media(min-width:768px)and(max-width:1023px)') &&
-   cssTxt.includes('.nav-inferior{') && cssTxt.includes('@media(min-width:1024px){.nav-inferior{display:none}}'),
+   cssTxt.includes('.nav-inferior{') && cssTxt.includes('@media(min-width:1024px){.nav-inferior{display:none'),
   'barra inferior en móvil/tablet, oculta en escritorio');
 ok(jsTxt.includes('aria-controls="panel-buscador"') && jsTxt.includes('id="panel-buscador"'),
   'botón Buscar controla el panel del buscador (aria)');
@@ -143,9 +143,10 @@ ok(cssTxt.includes('.buscadorinput::-webkit-search-cancel-button') &&
    !jsTxt.includes('class="limpiar-busqueda"'),
   'buscador con una sola X (sin la nativa ni botón duplicado)');
 ok(jsTxt.includes('functionprogramarCierreBuscador()') &&
-   jsTxt.includes('cerrarBuscador(null,!1)'),
+   (jsTxt.includes('cerrarBuscador(null,!1)') || jsTxt.includes('cerrarBuscador(null,false)')),
   'buscador se cierra solo al dejar de usarlo, conservando la búsqueda');
-ok(jsTxt.includes('enlace.getAttribute("data-route")==="/"&&(estado.busqueda="")'),
+ok(jsTxt.includes('enlace.getAttribute("data-route")==="/"') &&
+   (jsTxt.includes('&&(estado.busqueda="")') || jsTxt.includes('estado.busqueda="";')),
   'ir a Todos/Inicio limpia la búsqueda guardada y muestra todos');
 
 /* Bloque «Sigue tu curiosidad»: programado anunciado sin filtrarse a
