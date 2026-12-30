@@ -25,6 +25,8 @@
    destacadoFijo: false = el hero rota solo cada lunes entre
    los 12 más recientes (y si hay episodio nuevo esa semana,
    ese manda). true solo para fijar un especial a propósito.
+   etiquetaEspecialDestacado (slug + etiqueta) cambia solo la
+   etiqueta de ese episodio en su semana de estreno.
    ============================================================ */
 window.PODCAST_DATA = {
   "config": {
@@ -44,7 +46,11 @@ window.PODCAST_DATA = {
     "altoImagenPrincipal": 750,
     "episodioDestacado": "el-reno-que-pidio-vacaciones-en-plena-nochebuena",
     "etiquetaDestacado": "Episodio destacado de la semana",
-    "destacadoFijo": false
+    "destacadoFijo": false,
+    "etiquetaEspecialDestacado": {
+      "slug": "que-pasaria-si-apareciera-la-uva-numero-13",
+      "etiqueta": "Especial de Año Nuevo · Episodio destacado"
+    }
   },
   "categorias": [
     {

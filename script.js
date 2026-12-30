@@ -1214,7 +1214,11 @@
        recientes, sin tocar código ni config.
      - config.destacadoFijo: true sigue disponible solo para
        fijar un especial de temporada a propósito; en false
-       (el valor actual) la rotación semanal es automática. */
+       (el valor actual) la rotación semanal es automática.
+     - config.etiquetaEspecialDestacado (slug + etiqueta) cambia
+       solo la etiqueta del episodio nuevo en su semana de
+       estreno, p. ej. un especial de temporada; pasada esa
+       semana la rotación automática sigue sin tocar nada. */
   function lunesDeLaSemana(fecha) {
     var d = new Date(fecha + "T12:00:00Z");
     var dia = d.getUTCDay(); /* 0 domingo ... 6 sábado */
@@ -1233,7 +1237,11 @@
       return f && f >= lunesTxt && f <= HOY_MX;
     })[0];
     if (nuevoEstaSemana) {
-      return { ep: nuevoEstaSemana, etiqueta: "Nuevo esta semana · Episodio destacado" };
+      var especial = CONFIG.etiquetaEspecialDestacado;
+      var etiqueta = especial && especial.slug === nuevoEstaSemana.slug && especial.etiqueta
+        ? especial.etiqueta
+        : "Nuevo esta semana · Episodio destacado";
+      return { ep: nuevoEstaSemana, etiqueta: etiqueta };
     }
     /* Bolsa en orden estable (id ascendente): si un episodio
        nuevo entra a los 12, el elegido de la semana siguiente

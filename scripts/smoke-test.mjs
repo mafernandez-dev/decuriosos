@@ -221,6 +221,11 @@ ok(jsTxt.includes('functionlunesDeLaSemana(fecha)') &&
 ok(!respaldoTxt.includes('"destacadoFijo": true') &&
    !respaldoTxt.includes('destacadoProgramado'),
   'hero sin destacado fijo ni programado permanente en la config');
+ok(jsTxt.includes('etiquetaEspecialDestacado') &&
+   respaldoTxt.includes('"etiquetaEspecialDestacado"') &&
+   respaldoTxt.includes('que-pasaria-si-apareciera-la-uva-numero-13') &&
+   respaldoTxt.includes('Especial de Año Nuevo · Episodio destacado'),
+  'hero muestra «Especial de Año Nuevo» en la semana de estreno de la uva 13');
 
 
 /* Endurecimiento SEO/catálogo: sitemap exacto contra publicados,
