@@ -1451,6 +1451,7 @@
               "<li>" + icono("categorias", "icono-pequeno") + '<span data-conteo="' + CATEGORIAS.length + '">' + CATEGORIAS.length + "</span> categorías</li>" +
             "</ul>" +
           "</div>" +
+          '<figure class="hero-ilustracion"><img src="/img/hero-chispa.webp" srcset="/img/hero-chispa-720.webp 720w, /img/hero-chispa.webp 1200w" sizes="(min-width: 768px) 44vw, 92vw" alt="Chispa riendo en una sala acogedora, rodeada de un calcetín, un tupper sin tapa, un control remoto y un burro con corbata" width="1200" height="675" fetchpriority="high" decoding="async"></figure>' +
           heroDestacado() +
         "</section>" +
         herramientas("") +

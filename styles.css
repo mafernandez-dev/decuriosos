@@ -1631,3 +1631,34 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 @media (prefers-reduced-motion: reduce) {
   .curiosidad-chispa-grande { animation: none; }
 }
+
+/* ---------- Hero con ilustración a la derecha (preview) ----------
+   Escritorio/tablet: texto a la izquierda, ilustración a la derecha
+   y el episodio destacado debajo como tarjeta ancha, para que la
+   imagen nueva no lo tape ni lo empuje fuera del hero. En móvil se
+   apila: texto, ilustración y destacado. */
+.hero-ilustracion { position: relative; z-index: 1; margin: 0; min-width: 0; }
+.hero-ilustracion img {
+  width: 100%; height: auto; aspect-ratio: 16 / 9; display: block;
+  object-fit: cover; object-position: center;
+  border-radius: 28px; background: var(--surface-2);
+  box-shadow: 10px 12px 0 color-mix(in srgb, var(--mustard) 45%, transparent),
+    0 22px 44px rgba(122, 74, 40, .18), 0 6px 16px rgba(122, 74, 40, .12);
+  transform: rotate(.6deg);
+}
+@media (min-width: 768px) {
+  .hero {
+    grid-template-columns: 1.05fr .95fr;
+    grid-template-areas: "texto ilustracion" "destacado destacado";
+    row-gap: 2rem;
+  }
+  .hero-texto { grid-area: texto; }
+  .hero-ilustracion { grid-area: ilustracion; align-self: center; }
+  .hero-destacado {
+    grid-area: destacado;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.75rem; align-items: center;
+  }
+  .hero-destacado .hero-img { aspect-ratio: 16 / 10; }
+  .hero-destacado-texto { margin-top: 0; }
+}

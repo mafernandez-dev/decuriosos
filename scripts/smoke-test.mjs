@@ -222,6 +222,15 @@ ok(jsTxt.includes('functionlunesDeLaSemana(fecha)') &&
 ok(!respaldoTxt.includes('"destacadoFijo": true') &&
    !respaldoTxt.includes('destacadoProgramado'),
   'hero sin destacado fijo ni programado permanente en la config');
+/* Hero con ilustración a la derecha: imagen optimizada con
+   srcset y alt, y el destacado sigue presente debajo. */
+ok(jsTxt.includes('hero-ilustracion') &&
+   jsTxt.includes('/img/hero-chispa.webp') &&
+   jsTxt.includes('hero-chispa-720.webp') &&
+   leer('styles.css').includes('.hero-ilustracion') &&
+   leer('scripts/prerender.mjs').includes('hero-chispa.webp'),
+  'hero con ilustración de Chispa a la derecha y destacado debajo');
+
 ok(jsTxt.includes('etiquetaEspecialDestacado') &&
    respaldoTxt.includes('"etiquetaEspecialDestacado"') &&
    respaldoTxt.includes('que-pasaria-si-apareciera-la-uva-numero-13') &&

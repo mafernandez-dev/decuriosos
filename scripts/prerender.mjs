@@ -1015,7 +1015,7 @@ if (fuente === 'Supabase' && episodiosSupabase.length) {
 
 /* Imagen OG: el JPG vive en el repo como base64 (subida binaria
    no disponible) y el build lo materializa como img/og-decuriosos.jpg. */
-for (const nombre of ['og-decuriosos.jpg', 'portada-podcast.jpg']) {
+for (const nombre of ['og-decuriosos.jpg', 'portada-podcast.jpg', 'hero-chispa.webp', 'hero-chispa-720.webp']) {
   const rutaB64 = path.join(root, 'img', nombre + '.b64');
   if (fs.existsSync(rutaB64)) {
     fs.writeFileSync(path.join(root, 'img', nombre),
