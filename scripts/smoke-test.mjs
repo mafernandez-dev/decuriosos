@@ -104,6 +104,9 @@ try {
      deArchivosRaros[0].slug === 'el-enmascarado-que-secuestro-la-television' &&
      String(deArchivosRaros[0].publicaEl || deArchivosRaros[0].fechaPublicacion).slice(0, 10) === '2027-01-11',
     'solo el piloto de Archivos raros va en el índice, programado 2027-01-11');
+  ok(deArchivosRaros[0] && deArchivosRaros[0].imagen === '/img/portada-piloto-archivos-raros.webp' &&
+     fs.existsSync(path.join(root, 'img', 'portada-piloto-archivos-raros.webp.b64')),
+    'Próximo episodio usa la portada real del piloto (no el fallback de palomas)');
   ok(!leer('script.js').includes('categoriaVisible(catProgramada)'),
     'Próximo episodio anuncia el piloto aunque su categoría aún no sea visible');
   if (archivosRaros && !categoriaVisible(archivosRaros)) {
