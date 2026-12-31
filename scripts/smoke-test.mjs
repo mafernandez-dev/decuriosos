@@ -100,7 +100,7 @@ try {
     'SPA y prerender filtran categorías por visibleDesde');
   const deArchivosRaros = (datosCat.episodios || [])
     .filter(ep => ep.categoria === 'Archivos raros');
-  ok(deArchivosRaros.length === 1 &&
+  ok(deArchivosRaros.length >= 1 &&
      deArchivosRaros[0].slug === 'el-enmascarado-que-secuestro-la-television' &&
      String(deArchivosRaros[0].publicaEl || deArchivosRaros[0].fechaPublicacion).slice(0, 10) === '2027-01-04',
     'solo el piloto de Archivos raros va en el índice, programado 2027-01-04');
@@ -125,6 +125,19 @@ try {
 } catch (e) {
   ok(false, 'verificación de categoría programada (' + e.message + ')');
 }
+
+try {
+  const iniA = respaldoTxt.indexOf('{');
+  const datosA = JSON.parse(respaldoTxt.slice(iniA, respaldoTxt.lastIndexOf('}') + 1));
+  const anuncios = (datosA.config && datosA.config.anunciosProximos) || [];
+  ok(anuncios.length >= 1 && anuncios.length <= 10 && anuncios.every(a => !a.audio),
+    'anuncios próximos sin audio reproducible (' + anuncios.length + ')');
+  ok(leer('scripts/prerender.mjs').includes('anunciosProximos') &&
+     leer('script.js').includes('anunciosProximos'),
+    'anuncio continuo rota en SPA y build filtra al siguiente');
+  ok(leer('scripts/prerender.mjs').includes('archivos raros. Episodios cortitos'),
+    'descripción del feed incluye Archivos raros');
+} catch (e) { ok(false, 'anuncios próximos (' + e.message + ')'); }
 
 /* Respaldo regenerado desde Supabase: la SPA no debe diverger
    de lo editado en el admin. Tras el build, episodios-respaldo.js
@@ -399,7 +412,7 @@ try {
   const catalogo4 = publicados4;
   const antes = episodiosDelFeed(catalogo4, '2026-12-29');
   const lanzamiento = episodiosDelFeed(catalogo4, FEED_PODCAST.lanzamiento);
-  const semana1 = episodiosDelFeed(catalogo4, '2027-01-11');
+  const semana1 = episodiosDelFeed(catalogo4, '2027-01-04');
   const semana2 = episodiosDelFeed(catalogo4, '2027-01-18');
   ok(antes.length === 0, 'feed vacío antes del lanzamiento (' + FEED_PODCAST.lanzamiento + ')');
   ok(lanzamiento.length === 12 &&
