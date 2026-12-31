@@ -1632,33 +1632,44 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
   .curiosidad-chispa-grande { animation: none; }
 }
 
-/* ---------- Hero con ilustración a la derecha (preview) ----------
-   Escritorio/tablet: texto a la izquierda, ilustración a la derecha
-   y el episodio destacado debajo como tarjeta ancha, para que la
-   imagen nueva no lo tape ni lo empuje fuera del hero. En móvil se
-   apila: texto, ilustración y destacado. */
-.hero-ilustracion { position: relative; z-index: 1; margin: 0; min-width: 0; }
-.hero-ilustracion img {
-  width: 100%; height: auto; aspect-ratio: 16 / 9; display: block;
-  object-fit: cover; object-position: center;
-  border-radius: 28px; background: var(--surface-2);
-  box-shadow: 10px 12px 0 color-mix(in srgb, var(--mustard) 45%, transparent),
-    0 22px 44px rgba(122, 74, 40, .18), 0 6px 16px rgba(122, 74, 40, .12);
-  transform: rotate(.6deg);
+/* ---------- Hero con fondo difuminado tenue (preview) ----------
+   La ilustración de Chispa va de fondo, ya difuminada en el
+   propio archivo (sin filter: blur, que castiga el scroll) y
+   bajo un velo crema/marrón según el tema: fuerte a la
+   izquierda para leer el texto, más ligero a la derecha para
+   que la escena se asome tras el episodio destacado, que
+   vuelve a su sitio de siempre. */
+.hero {
+  margin-top: 1rem;
+  padding: 1.5rem 1.25rem 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background-image:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg) 88%, transparent),
+      color-mix(in srgb, var(--bg) 74%, transparent) 55%,
+      color-mix(in srgb, var(--bg) 66%, transparent)),
+    url("/img/hero-chispa-720.webp");
+  background-size: cover;
+  background-position: center 38%;
+}
+.hero::before, .hero::after { display: none; }
+.hero-destacado-texto {
+  margin-top: .9rem; padding: .9rem 1rem;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
 }
 @media (min-width: 768px) {
   .hero {
-    grid-template-columns: 1.05fr .95fr;
-    grid-template-areas: "texto ilustracion" "destacado destacado";
-    row-gap: 2rem;
+    padding: 2.5rem;
+    background-image:
+      linear-gradient(100deg,
+        color-mix(in srgb, var(--bg) 90%, transparent),
+        color-mix(in srgb, var(--bg) 80%, transparent) 45%,
+        color-mix(in srgb, var(--bg) 48%, transparent) 75%,
+        color-mix(in srgb, var(--bg) 32%, transparent)),
+      url("/img/hero-chispa.webp");
   }
-  .hero-texto { grid-area: texto; }
-  .hero-ilustracion { grid-area: ilustracion; align-self: center; }
-  .hero-destacado {
-    grid-area: destacado;
-    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 1.75rem; align-items: center;
-  }
-  .hero-destacado .hero-img { aspect-ratio: 16 / 10; }
-  .hero-destacado-texto { margin-top: 0; }
 }

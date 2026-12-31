@@ -222,14 +222,14 @@ ok(jsTxt.includes('functionlunesDeLaSemana(fecha)') &&
 ok(!respaldoTxt.includes('"destacadoFijo": true') &&
    !respaldoTxt.includes('destacadoProgramado'),
   'hero sin destacado fijo ni programado permanente en la config');
-/* Hero con ilustración a la derecha: imagen optimizada con
-   srcset y alt, y el destacado sigue presente debajo. */
-ok(jsTxt.includes('hero-ilustracion') &&
-   jsTxt.includes('/img/hero-chispa.webp') &&
-   jsTxt.includes('hero-chispa-720.webp') &&
-   leer('styles.css').includes('.hero-ilustracion') &&
+/* Hero con fondo difuminado tenue: la ilustración va de fondo
+   en CSS (ya difuminada en el archivo, sin filter: blur) bajo
+   velo crema/marrón, y el destacado sigue en su sitio. */
+ok(!jsTxt.includes('hero-ilustracion') &&
+   leer('styles.css').includes('url("/img/hero-chispa.webp")') &&
+   leer('styles.css').includes('url("/img/hero-chispa-720.webp")') &&
    leer('scripts/prerender.mjs').includes('hero-chispa.webp'),
-  'hero con ilustración de Chispa a la derecha y destacado debajo');
+  'hero con fondo difuminado tenue y velo legible');
 
 ok(jsTxt.includes('etiquetaEspecialDestacado') &&
    respaldoTxt.includes('"etiquetaEspecialDestacado"') &&
