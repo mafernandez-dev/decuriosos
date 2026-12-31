@@ -1514,7 +1514,7 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 }
 .curiosidad-texto { margin: .6rem 0 0; color: var(--dim); line-height: 1.6; font-weight: 600; }
 
-/* Próximo: portada completa sin zoom arriba y texto legible debajo,
+/* Próximo: portada con zoom (cover) llenando todo el ancho arriba y texto legible debajo,
    sobre panel oscuro cálido (nunca sobre los colores claros de la portada). */
 .curiosidad-programado {
   display: flex; flex-direction: column; color: #fff7ea;
@@ -1523,7 +1523,7 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
 }
 .curiosidad-programado-imagen {
   display: block; width: 100%; height: clamp(10.5rem, 30vw, 14.5rem);
-  object-fit: contain; background: #2b1c11;
+  object-fit: cover; object-position: center; background: #2b1c11;
 }
 .curiosidad-programado-velo { display: none; }
 .curiosidad-programado-contenido {
