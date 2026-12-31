@@ -20,6 +20,15 @@
 (function () {
   "use strict";
 
+  /* La SPA controla el scroll: sin esto el navegador restaura la
+     posición de la visita anterior al entrar/recargar y la portada
+     abre abajo, en el footer, en vez de en el header/hero. El
+     <head> ya lo pone en manual antes del primer pintado; aquí se
+     repite por si llega un HTML cacheado anterior. */
+  if ("scrollRestoration" in window.history) {
+    window.history.scrollRestoration = "manual";
+  }
+
   var DATA = window.PODCAST_DATA || {};
   var CONFIG = DATA.config || {};
   var CATEGORIAS = Array.isArray(DATA.categorias) ? DATA.categorias : [];
@@ -2495,10 +2504,16 @@
     retirarCarga();
     actualizarReproductor();
     /* La fila de categorías es de una sola línea con desplazamiento:
-       la pill activa debe quedar a la vista sin mover la página. */
+       la pill activa debe quedar a la vista moviendo SOLO la fila.
+       scrollIntoView también desplaza la página (y en móvil la fila
+       va oculta tras la barra inferior), así que se centra a mano. */
     var chipActivo = document.querySelector('.chips .chip[aria-current="page"]');
-    if (chipActivo && chipActivo.scrollIntoView) {
-      chipActivo.scrollIntoView({ block: "nearest", inline: "center", behavior: "auto" });
+    var filaChips = chipActivo ? chipActivo.closest(".chips") : null;
+    if (chipActivo && filaChips && filaChips.offsetParent !== null) {
+      var rectChip = chipActivo.getBoundingClientRect();
+      var rectFila = filaChips.getBoundingClientRect();
+      filaChips.scrollLeft += rectChip.left - rectFila.left -
+        (filaChips.clientWidth - rectChip.width) / 2;
     }
 
     if (esNavegacion) {
@@ -2506,6 +2521,19 @@
       var foco = app.querySelector("[data-foco]");
       if (foco) foco.focus({ preventScroll: true });
       anunciar(document.title);
+    } else {
+      /* Carga inicial: abrir arriba (header/hero), salvo que la URL
+         traiga un ancla interna real (#seccion) que exista en la
+         vista; las rutas #/... de modo local no son anclas. */
+      var hashInicial = window.location.hash || "";
+      var anclaInicial = null;
+      if (hashInicial.length > 1 && hashInicial.indexOf("#/") !== 0) {
+        try {
+          anclaInicial = document.getElementById(
+            decodeURIComponent(hashInicial.slice(1)));
+        } catch (e) { anclaInicial = null; }
+      }
+      if (!anclaInicial) window.scrollTo({ top: 0, behavior: "auto" });
     }
   }
 

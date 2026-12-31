@@ -396,7 +396,7 @@ ${MARCADOR}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="${base}">
-  <script>try{var t=JSON.parse(window.localStorage.getItem('dc-tema')||'"auto"');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script>if('scrollRestoration' in window.history)window.history.scrollRestoration='manual';try{var t=JSON.parse(window.localStorage.getItem('dc-tema')||'"auto"');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>${esc(t)}</title>
   <meta name="description" content="${esc(d)}">
   <meta name="author" content="DeCuriosos">

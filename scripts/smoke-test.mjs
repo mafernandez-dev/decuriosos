@@ -228,6 +228,20 @@ ok(jsTxt.includes('etiquetaEspecialDestacado') &&
    respaldoTxt.includes('Especial de Año Nuevo · Episodio destacado'),
   'hero muestra «Especial de Año Nuevo» en la semana de estreno de la uva 13');
 
+/* Entrada siempre arriba: sin restauración automática de scroll
+   (portada y páginas prerenderizadas) y carga inicial en el
+   header/hero salvo ancla interna real; la pill activa se centra
+   moviendo solo su fila, nunca la página. */
+ok(leer('index.html').includes('scrollRestoration') &&
+   jsTxt.includes('scrollRestoration="manual"') &&
+   jsTxt.includes('anclaInicial') &&
+   !jsTxt.includes('chipActivo.scrollIntoView'),
+  'la página abre arriba, sin restauración de scroll ni salto por la pill activa');
+if (articulos.length) {
+  ok(leer(path.join('articulos', articulos[0], 'index.html')).includes('scrollRestoration'),
+    'artículo prerenderizado también abre arriba');
+}
+
 
 /* Endurecimiento SEO/catálogo: sitemap exacto contra publicados,
    longitudes meta de todos, programados ocultos y audio/imagen
