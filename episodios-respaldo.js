@@ -18,7 +18,7 @@ window.PODCAST_DATA = {
     "urlSitio": "https://www.decuriosos.com",
     "usarUrlsLimpias": true,
     "mantenimiento": false,
-    "metaTitle": "DeCuriosos | Humor absurdo y curiosidad",
+    "metaTitle": "DeCuriosos | Humor absurdo, sin prisa",
     "metaDescripcion": "DeCuriosos: humor absurdo y curiosidad en español mexicano. Misterios domésticos, animales con problemas humanos y ¿qué pasaría si?",
     "palabrasClave": "episodios de humor, humor absurdo, humor cotidiano, misterios domésticos, animales con problemas humanos, qué pasaría si, ciencia sin bata, historia mal contada",
     "imagenPrincipal": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/las-palomas-son-inspectoras-de-la-ciudad.webp",

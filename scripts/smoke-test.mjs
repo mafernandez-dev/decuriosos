@@ -455,6 +455,11 @@ try {
 }
 
 
+ok(!/lofi/i.test(leer('index.html') + leer('404.html') + leer('manifest.webmanifest')),
+  'sin LoFi en título/meta/OG/manifest públicos');
+ok(leer('index.html').includes('<title>DeCuriosos | Humor absurdo, sin prisa</title>'),
+  'título portada Humor absurdo, sin prisa');
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);
