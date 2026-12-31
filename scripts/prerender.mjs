@@ -40,8 +40,10 @@ const CATEGORIAS_BASE = [
   { slug: 'historia-mal-contada', nombre: 'Historia mal contada', descripcion: 'Hechos reales contados como chisme', metaDescripcion: 'Historia mal contada: hechos reales contados como chisme, de la oreja de Jenkins a los mamuts con pirámides, para leer y escuchar en DeCuriosos.' },
   /* Estreno programado: invisible (sin página, sitemap, portada
      estática ni Acerca de) hasta visibleDesde; ese día el build
-     la genera sola junto al piloto. Sus episodios viven solo en
-     Supabase con published_at futuro, nunca en el repo. */
+     la genera sola junto al piloto. Sus episodios viven en
+     Supabase con published_at futuro; en el repo solo va el
+     metadato de anuncio del piloto en episodios-respaldo.js,
+     para que «Próximo episodio» lo anuncie sin filtrar el resto. */
   { slug: 'archivos-raros', nombre: 'Archivos raros', descripcion: 'Casos reales tan raros que parecen inventados', metaDescripcion: 'Archivos raros: casos reales tan raros que parecen inventados, contados con humor absurdo para leer y escuchar en DeCuriosos.', visibleDesde: '2027-01-11' }
 ];
 

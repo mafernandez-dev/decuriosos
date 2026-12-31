@@ -92,14 +92,15 @@
   var SLUGS_NUEVOS = {};
   EPISODIOS.slice(0, 3).forEach(function (ep) { SLUGS_NUEVOS[ep.slug] = true; });
   /* Para el bloque «Sigue tu curiosidad» solo se anuncia el próximo
-     episodio programado (título, categoría y fecha). Sigue fuera de
-     EPISODIOS, así que no se puede abrir, buscar ni reproducir antes
-     de su día y tampoco entra al sitemap ni al JSON-LD. */
+     episodio programado (título, categoría y fecha), aunque su
+     categoría aún no sea visible: así el piloto de «Archivos raros»
+     se anuncia antes del estreno sin que la categoría tenga chip,
+     hoja ni ruta. Sigue fuera de EPISODIOS, así que no se puede
+     abrir, buscar ni reproducir antes de su día y tampoco entra al
+     sitemap ni al JSON-LD. El resto de la serie no va en el índice,
+     así que no se filtra ningún otro título. */
   var EPISODIOS_PROGRAMADOS = (Array.isArray(DATA.episodios) ? DATA.episodios : []).filter(function (ep) {
-    var catProgramada = (Array.isArray(DATA.categorias) ? DATA.categorias : [])
-      .find(function (c) { return c.nombre === ep.categoria; });
-    return ep && ep.slug && ep.titulo && !yaPublicado(ep) &&
-      (!catProgramada || categoriaVisible(catProgramada));
+    return ep && ep.slug && ep.titulo && !yaPublicado(ep);
   }).sort(function (a, b) {
     var fa = String(a.publicaEl || a.fechaPublicacion || "");
     var fb = String(b.publicaEl || b.fechaPublicacion || "");

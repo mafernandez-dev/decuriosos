@@ -69,15 +69,22 @@ ok(yaPublicado({ slug: 'fixture-hoy', fechaPublicacion: hoyMx }), 'episodio de h
 ok(leer('script.js').includes('yaPublicado(ep)'), 'SPA filtra episodios futuros');
 ok(leer('scripts/prerender.mjs').includes("published_at', 'lte.'"), 'prerender pide solo publicados a Supabase');
 const respaldoTxt = leer('episodios-respaldo.js');
-const futuros = [...respaldoTxt.matchAll(/"slug":\s*"([^"]+)"[\s\S]*?"fechaPublicacion":\s*"(\d{4}-\d{2}-\d{2})"/g)]
-  .filter(m => m[2] > hoyMx).map(m => m[1]);
+const futuros = (() => {
+  try {
+    const iniF = respaldoTxt.indexOf('{');
+    const datosF = JSON.parse(respaldoTxt.slice(iniF, respaldoTxt.lastIndexOf('}') + 1));
+    return (datosF.episodios || []).filter(ep => !yaPublicado(ep)).map(ep => ep.slug);
+  } catch { return []; }
+})();
 ok(futuros.every(slug => !sitemap.includes('/articulos/' + slug + '/')),
   'sitemap sin episodios futuros (' + futuros.length + ' programados)');
 
 /* Categoría con estreno programado («Archivos raros», visibleDesde
    2027-01-11): antes de su día no deja chip, página, sitemap,
    portada estática ni Acerca de; el día del piloto el build la
-   genera sola. Sus episodios no viven en el repo. */
+   genera sola. Solo el metadato de anuncio del piloto vive en el
+   repo, para que «Próximo episodio» lo anuncie; el resto de la
+   serie vive en Supabase y no se filtra. */
 try {
   const iniCat = respaldoTxt.indexOf('{');
   const datosCat = JSON.parse(respaldoTxt.slice(iniCat, respaldoTxt.lastIndexOf('}') + 1));
@@ -91,7 +98,18 @@ try {
   ok(leer('script.js').includes('categoriaVisible') &&
      leer('scripts/prerender.mjs').includes('categoriaVisible'),
     'SPA y prerender filtran categorías por visibleDesde');
+  const deArchivosRaros = (datosCat.episodios || [])
+    .filter(ep => ep.categoria === 'Archivos raros');
+  ok(deArchivosRaros.length === 1 &&
+     deArchivosRaros[0].slug === 'el-enmascarado-que-secuestro-la-television' &&
+     String(deArchivosRaros[0].publicaEl || deArchivosRaros[0].fechaPublicacion).slice(0, 10) === '2027-01-11',
+    'solo el piloto de Archivos raros va en el índice, programado 2027-01-11');
+  ok(!leer('script.js').includes('categoriaVisible(catProgramada)'),
+    'Próximo episodio anuncia el piloto aunque su categoría aún no sea visible');
   if (archivosRaros && !categoriaVisible(archivosRaros)) {
+    ok(!sitemap.includes('/articulos/el-enmascarado-que-secuestro-la-television/') &&
+       !leer('index.html').includes('el-enmascarado-que-secuestro-la-television'),
+      'piloto anunciado sin página ni enlace estático antes del 2027-01-11');
     ok(!sitemap.includes('/categorias/archivos-raros/') &&
        !leer('index.html').includes('categorias/archivos-raros/') &&
        !leer(path.join('acerca-de', 'index.html')).includes('/categorias/archivos-raros/') &&
@@ -366,7 +384,10 @@ try {
   ok(esperados4.every(ep => feed.includes('/articulos/' + ep.slug + '/')),
     'feed trae exactamente los episodios liberados');
   /* Fechas simuladas de la liberación escalonada */
-  const catalogo4 = datos4.episodios || [];
+  /* La liberación escalonada se simula sobre el catálogo ya
+     publicado: el piloto programado entra al feed el día de su
+     estreno como episodio nuevo, no en la tanda semanal. */
+  const catalogo4 = publicados4;
   const antes = episodiosDelFeed(catalogo4, '2026-12-29');
   const lanzamiento = episodiosDelFeed(catalogo4, FEED_PODCAST.lanzamiento);
   const semana1 = episodiosDelFeed(catalogo4, '2027-01-11');
@@ -387,6 +408,11 @@ try {
     '2027-01-06');
   ok(conNuevo.some(ep => ep.slug === 'episodio-nuevo-simulado'),
     'episodio nuevo tras el lanzamiento entra el mismo día');
+  ok(programados4.every(ep => !episodiosDelFeed([...programados4, ...catalogo4], hoyMx4)
+       .some(x => x.slug === ep.slug)) &&
+     programados4.every(ep => episodiosDelFeed([ep, ...catalogo4],
+       String(ep.publicaEl || ep.fechaPublicacion).slice(0, 10)).some(x => x.slug === ep.slug)),
+    'programado fuera del feed hasta su día y dentro el día del estreno');
   ok(programados4.every(ep => !feed.includes(ep.slug)),
     'feed sin episodios programados (' + programados4.map(ep => ep.slug).join(', ') + ')');
   ok(items.every(item => /<enclosure url="https:[^"]+\.mp3" length="[1-9]\d*" type="audio\/mpeg"\/>/.test(item)),
