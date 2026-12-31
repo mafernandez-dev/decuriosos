@@ -44,7 +44,7 @@ const CATEGORIAS_BASE = [
      Supabase con published_at futuro; en el repo solo va el
      metadato de anuncio del piloto en episodios-respaldo.js,
      para que «Próximo episodio» lo anuncie sin filtrar el resto. */
-  { slug: 'archivos-raros', nombre: 'Archivos raros', descripcion: 'Casos reales tan raros que parecen inventados', metaDescripcion: 'Archivos raros: casos reales tan raros que parecen inventados, contados con humor absurdo para leer y escuchar en DeCuriosos.', visibleDesde: '2027-01-11' }
+  { slug: 'archivos-raros', nombre: 'Archivos raros', descripcion: 'Casos reales tan raros que parecen inventados', metaDescripcion: 'Archivos raros: casos reales tan raros que parecen inventados, contados con humor absurdo para leer y escuchar en DeCuriosos.', visibleDesde: '2027-01-04' }
 ];
 
 /* ---------------- Utilidades ---------------- */
