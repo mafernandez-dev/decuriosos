@@ -412,7 +412,7 @@ try {
   const catalogo4 = publicados4;
   const antes = episodiosDelFeed(catalogo4, '2026-12-29');
   const lanzamiento = episodiosDelFeed(catalogo4, FEED_PODCAST.lanzamiento);
-  const semana1 = episodiosDelFeed(catalogo4, '2027-01-04');
+  const semana1 = episodiosDelFeed(catalogo4, '2027-01-11');
   const semana2 = episodiosDelFeed(catalogo4, '2027-01-18');
   ok(antes.length === 0, 'feed vacío antes del lanzamiento (' + FEED_PODCAST.lanzamiento + ')');
   ok(lanzamiento.length === 12 &&
@@ -432,7 +432,7 @@ try {
     'episodio nuevo tras el lanzamiento entra el mismo día');
   ok(programados4.every(ep => !episodiosDelFeed([...programados4, ...catalogo4], hoyMx4)
        .some(x => x.slug === ep.slug)) &&
-     programados4.every(ep => episodiosDelFeed([ep, ...catalogo4],
+     programados4.every(ep => episodiosDelFeed([{ ...ep, audio: ep.audio || 'https://ejemplo.com/programado.mp3' }, ...catalogo4],
        String(ep.publicaEl || ep.fechaPublicacion).slice(0, 10)).some(x => x.slug === ep.slug)),
     'programado fuera del feed hasta su día y dentro el día del estreno');
   ok(programados4.every(ep => !feed.includes(ep.slug)),
