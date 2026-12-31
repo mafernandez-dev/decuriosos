@@ -223,10 +223,12 @@ ok(cssTxt.includes('.curiosidad-rejilla') && cssTxt.includes('@media(min-width:1
 ok(jsTxt.includes('curiosidad-programado-imagen') && jsTxt.includes('curiosidad-cuenta-grande') &&
    cssTxt.includes('.curiosidad-programado-imagen'),
   'próximo episodio como destacado con imagen y cuenta regresiva grande');
-ok(cssTxt.includes('.curiosidad-programado-imagen{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain') &&
+ok(cssTxt.includes('.curiosidad-programado-imagen{display:block;width:100%;height:clamp(10.5rem,30vw,14.5rem);object-fit:contain') &&
    cssTxt.includes('text-shadow:01px3pxrgba(0,0,0,.55)') &&
-   cssTxt.includes('.curiosidad-programadoh3{max-width:22em;margin-top:0;font-size:clamp(1.25rem,3.2vw,1.6rem)'),
-  'próximo episodio: portada completa sin zoom y texto pequeño legible con sombra');
+   cssTxt.includes('.curiosidad-programadoh3{max-width:24em;margin-top:0;font-size:clamp(1.15rem,2.6vw,1.4rem)') &&
+   cssTxt.includes('.curiosidad-cuenta-grande{display:flex;align-items:center;flex-wrap:nowrap') &&
+   cssTxt.includes('.curiosidad-cuenta-grandespan{white-space:nowrap'),
+  'próximo episodio: tarjeta compacta, portada completa sin zoom y cuenta en una línea');
 ok(jsTxt.includes('curiosidad-confeti') && jsTxt.includes('curiosidad-sorpresa-texto') &&
    cssTxt.includes('.curiosidad-sorpresa'),
   'Deja que Chispa elija como bloque juguetón distinto');
