@@ -825,8 +825,16 @@ function generarRespaldo() {
     const fecha = String(ep.publicaEl || ep.fechaPublicacion || '').slice(0, 10);
     return ep.slug && !slugsPublicados.has(ep.slug) && fecha && fecha > HOY_MX;
   });
+  const configRespaldo = { ...((respaldo && respaldo.config) || {}) };
+  if (Array.isArray(configRespaldo.anunciosProximos)) {
+    configRespaldo.anunciosProximos = configRespaldo.anunciosProximos
+      .filter(a => a && String(a.publicaEl || a.fechaPublicacion || '').slice(0, 10) > HOY_MX)
+      .sort((a, b) => String(a.publicaEl).localeCompare(String(b.publicaEl)))
+      .slice(0, 1)
+      .map(({ audio, ...anuncio }) => anuncio);
+  }
   const datos = {
-    config: (respaldo && respaldo.config) || {},
+    config: configRespaldo,
     categorias: (respaldo && respaldo.categorias) || [],
     episodios: [...programados, ...publicados].map(sinContenido).sort(compararEpisodios)
   };
@@ -951,7 +959,7 @@ async function generarFeedPodcast() {
     const m = String(duracion || '').match(/(\d+):(\d{2})/);
     return m ? Number(m[1]) + ':' + m[2] : '';
   };
-  const descripcionFeed = 'Humor absurdo y curiosidad en español mexicano: misterios domésticos, animales con problemas humanos, ¿qué pasaría si?, ciencia sin bata e historia mal contada. Episodios cortitos para escuchar sin prisa. Dónde la curiosidad no tiene límites.';
+  const descripcionFeed = 'Humor absurdo y curiosidad en español mexicano: misterios domésticos, animales con problemas humanos, ¿qué pasaría si?, ciencia sin bata, historia mal contada y archivos raros. Episodios cortitos para escuchar sin prisa. Dónde la curiosidad no tiene límites.';
   const items = conAudio.map((ep, i) => {
     const enlace = urlAbsoluta('/articulos/' + ep.slug + '/');
     const descripcion = sinHtml(sinMarkdown(ep.descripcion || ep.tldr || ep.metaDescripcion || ep.titulo));

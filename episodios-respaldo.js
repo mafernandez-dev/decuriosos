@@ -31,7 +31,119 @@ window.PODCAST_DATA = {
     "etiquetaEspecialDestacado": {
       "slug": "que-pasaria-si-apareciera-la-uva-numero-13",
       "etiqueta": "Especial de Año Nuevo · Episodio destacado"
-    }
+    },
+    "anunciosProximos": [
+      {
+        "slug": "el-enmascarado-que-secuestro-la-television",
+        "titulo": "La noche en que un enmascarado secuestró dos canales de televisión… y nadie supo quién fue",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-01-04",
+        "fechaPublicacion": "2027-01-04",
+        "imagen": "/img/portada-piloto-archivos-raros.webp",
+        "altImagen": "Ilustración del episodio La noche en que un enmascarado secuestró dos canales de televisión… y nadie supo quién fue",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      },
+      {
+        "slug": "la-senal-wow-que-nunca-volvio",
+        "titulo": "La señal Wow!: el mensaje de 72 segundos que nunca volvió",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-01-11",
+        "fechaPublicacion": "2027-01-11",
+        "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/la-senal-wow-que-nunca-volvio.webp",
+        "altImagen": "Ilustración del episodio La señal Wow!: el mensaje de 72 segundos que nunca volvió",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      },
+      {
+        "slug": "el-astronauta-que-aparecio-en-la-foto-familiar",
+        "titulo": "El astronauta que apareció en la foto familiar… y nadie lo vio",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-01-18",
+        "fechaPublicacion": "2027-01-18",
+        "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/el-astronauta-que-aparecio-en-la-foto-familiar.webp",
+        "altImagen": "Ilustración del episodio El astronauta que apareció en la foto familiar… y nadie lo vio",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      },
+      {
+        "slug": "uvb-76-la-radio-que-zumba-desde-la-guerra-fria",
+        "titulo": "UVB-76: la radio que zumba desde la Guerra Fría y nadie explica",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-01-25",
+        "fechaPublicacion": "2027-01-25",
+        "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/uvb-76-la-radio-que-zumba-desde-la-guerra-fria.webp",
+        "altImagen": "Ilustración del episodio UVB-76: la radio que zumba desde la Guerra Fría y nadie explica",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      },
+      {
+        "slug": "el-zumbido-de-taos-que-nadie-pudo-grabar",
+        "titulo": "El zumbido de Taos que nadie pudo grabar",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-02-01",
+        "fechaPublicacion": "2027-02-01",
+        "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/el-zumbido-de-taos-que-nadie-pudo-grabar.webp",
+        "altImagen": "Ilustración del episodio El zumbido de Taos que nadie pudo grabar",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      },
+      {
+        "slug": "la-escalera-sin-clavos-y-el-carpintero-que-desaparecio",
+        "titulo": "La escalera sin clavos y el carpintero que desapareció",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-02-08",
+        "fechaPublicacion": "2027-02-08",
+        "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/la-escalera-sin-clavos-y-el-carpintero-que-desaparecio.webp",
+        "altImagen": "Ilustración del episodio La escalera sin clavos y el carpintero que desapareció",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      },
+      {
+        "slug": "atencion-la-voz-que-leia-numeros-para-espias",
+        "titulo": "¡Atención!: la voz que leía números para espías",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-02-15",
+        "fechaPublicacion": "2027-02-15",
+        "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/atencion-la-voz-que-leia-numeros-para-espias.webp",
+        "altImagen": "Ilustración del episodio ¡Atención!: la voz que leía números para espías",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      },
+      {
+        "slug": "el-faro-que-se-quedo-sin-fareros",
+        "titulo": "El faro que se quedó sin fareros",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-02-22",
+        "fechaPublicacion": "2027-02-22",
+        "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/el-faro-que-se-quedo-sin-fareros.webp",
+        "altImagen": "Ilustración del episodio El faro que se quedó sin fareros",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      },
+      {
+        "slug": "la-computadora-griega-que-aparecio-en-un-naufragio",
+        "titulo": "La computadora griega que apareció en un naufragio",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-03-01",
+        "fechaPublicacion": "2027-03-01",
+        "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/la-computadora-griega-que-aparecio-en-un-naufragio.webp",
+        "altImagen": "Ilustración del episodio La computadora griega que apareció en un naufragio",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      },
+      {
+        "slug": "lincoln-kennedy-y-la-lista-que-enganaba",
+        "titulo": "Lincoln, Kennedy y la lista que engañaba",
+        "categoria": "Archivos raros",
+        "publicaEl": "2027-03-08",
+        "fechaPublicacion": "2027-03-08",
+        "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/episodios/lincoln-kennedy-y-la-lista-que-enganaba.webp",
+        "altImagen": "Ilustración del episodio Lincoln, Kennedy y la lista que engañaba",
+        "anchoImagen": 1200,
+        "altoImagen": 750
+      }
+    ]
   },
   "categorias": [
     {
@@ -110,7 +222,6 @@ window.PODCAST_DATA = {
       "palabraClave": "max headroom",
       "fechaPublicacion": "2027-01-04",
       "publicaEl": "2027-01-04",
-      "audio": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/audio/es/el-enmascarado-que-secuestro-la-television.mp3",
       "imagen": "/img/portada-piloto-archivos-raros.webp",
       "altImagen": "Ilustración del episodio La noche en que un enmascarado secuestró dos canales de televisión",
       "anchoImagen": 1200,

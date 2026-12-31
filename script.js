@@ -97,11 +97,14 @@
      se anuncia antes del estreno sin que la categoría tenga chip,
      hoja ni ruta. Sigue fuera de EPISODIOS, así que no se puede
      abrir, buscar ni reproducir antes de su día y tampoco entra al
-     sitemap ni al JSON-LD. El resto de la serie no va en el índice,
-     así que no se filtra ningún otro título. */
-  var EPISODIOS_PROGRAMADOS = (Array.isArray(DATA.episodios) ? DATA.episodios : []).filter(function (ep) {
-    return ep && ep.slug && ep.titulo && !yaPublicado(ep);
-  }).sort(function (a, b) {
+     sitemap ni al JSON-LD. Los anuncios rotan cada lunes sin audio: no se
+     puede reproducir ni abrir antes de su día. */
+  var EPISODIOS_PROGRAMADOS = (Array.isArray(DATA.episodios) ? DATA.episodios : [])
+    .concat(Array.isArray(DATA.config && DATA.config.anunciosProximos) ? DATA.config.anunciosProximos : [])
+    .filter(function (ep, i, arr) {
+      return ep && ep.slug && ep.titulo && !yaPublicado(ep) &&
+        arr.findIndex(function (x) { return x && x.slug === ep.slug; }) === i;
+    }).sort(function (a, b) {
     var fa = String(a.publicaEl || a.fechaPublicacion || "");
     var fb = String(b.publicaEl || b.fechaPublicacion || "");
     return fa < fb ? -1 : fa > fb ? 1 : 0;
