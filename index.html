@@ -24,6 +24,13 @@
   <base id="base-del-sitio" href="./">
   <script>
     (function () {
+      /* Sin restauración automática de scroll: al entrar o recargar
+         (incluida la recarga por versión nueva del service worker)
+         la página abre arriba, en el header/hero, no donde quedó
+         la visita anterior. script.js decide el ancla si la hay. */
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+      }
       var path = window.location.pathname || "";
       var marker = path.match(/\/(articulos|categorias)\/[^/]+\/?$/);
       if (marker) {
