@@ -74,6 +74,37 @@ const futuros = [...respaldoTxt.matchAll(/"slug":\s*"([^"]+)"[\s\S]*?"fechaPubli
 ok(futuros.every(slug => !sitemap.includes('/articulos/' + slug + '/')),
   'sitemap sin episodios futuros (' + futuros.length + ' programados)');
 
+/* Categoría con estreno programado («Archivos raros», visibleDesde
+   2027-01-11): antes de su día no deja chip, página, sitemap,
+   portada estática ni Acerca de; el día del piloto el build la
+   genera sola. Sus episodios no viven en el repo. */
+try {
+  const iniCat = respaldoTxt.indexOf('{');
+  const datosCat = JSON.parse(respaldoTxt.slice(iniCat, respaldoTxt.lastIndexOf('}') + 1));
+  const archivosRaros = (datosCat.categorias || []).find(c => c.slug === 'archivos-raros');
+  ok(!!archivosRaros && archivosRaros.visibleDesde === '2027-01-11',
+    'Archivos raros programada con visibleDesde 2027-01-11');
+  const categoriaVisible = c => !c.visibleDesde || String(c.visibleDesde).slice(0, 10) <= hoyMx;
+  ok(categoriaVisible({ slug: 'fixture', visibleDesde: hoyMx }) &&
+     !categoriaVisible({ slug: 'fixture', visibleDesde: '2999-01-01' }),
+    'categoría visible solo desde su fecha');
+  ok(leer('script.js').includes('categoriaVisible') &&
+     leer('scripts/prerender.mjs').includes('categoriaVisible'),
+    'SPA y prerender filtran categorías por visibleDesde');
+  if (archivosRaros && !categoriaVisible(archivosRaros)) {
+    ok(!sitemap.includes('/categorias/archivos-raros/') &&
+       !leer('index.html').includes('categorias/archivos-raros/') &&
+       !leer(path.join('acerca-de', 'index.html')).includes('/categorias/archivos-raros/') &&
+       !fs.existsSync(path.join(root, 'categorias', 'archivos-raros', 'index.html')),
+      'Archivos raros invisible antes del 2027-01-11 (sin página, sitemap ni enlaces)');
+  } else if (archivosRaros) {
+    ok(sitemap.includes('/categorias/archivos-raros/'),
+      'Archivos raros visible desde el 2027-01-11 (página y sitemap)');
+  }
+} catch (e) {
+  ok(false, 'verificación de categoría programada (' + e.message + ')');
+}
+
 /* Respaldo regenerado desde Supabase: la SPA no debe diverger
    de lo editado en el admin. Tras el build, episodios-respaldo.js
    debe parsear, cubrir al menos los artículos del sitemap y la

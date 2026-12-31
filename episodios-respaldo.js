@@ -102,6 +102,17 @@ window.PODCAST_DATA = {
       "alt": "Ilustración de un curioso entre personajes y escenas de la historia",
       "ancho": 480,
       "alto": 480
+    },
+    {
+      "nombre": "Archivos raros",
+      "slug": "archivos-raros",
+      "descripcion": "Casos reales tan raros que parecen inventados",
+      "metaDescripcion": "Archivos raros: casos reales tan raros que parecen inventados, contados con humor absurdo para leer y escuchar en DeCuriosos.",
+      "visibleDesde": "2027-01-11",
+      "imagen": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/categorias/categoria-archivos-raros.webp",
+      "alt": "Ilustración de la categoría Archivos raros de DeCuriosos",
+      "ancho": 1200,
+      "alto": 750
     }
   ],
   "episodios": [

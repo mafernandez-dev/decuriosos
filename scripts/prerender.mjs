@@ -37,7 +37,12 @@ const CATEGORIAS_BASE = [
   { slug: 'animales-con-problemas-humanos', nombre: 'Animales con problemas humanos', descripcion: 'Trabajo, estrés y jefes peludos', metaDescripcion: 'Animales con problemas humanos: gatos jefes, palomas inspectoras y humor absurdo sobre trabajo, estrés y vida cotidiana.' },
   { slug: 'que-pasaria-si', nombre: '¿Qué pasaría si?', descripcion: 'Ideas imposibles llevadas al extremo', metaDescripcion: '¿Qué pasaría si los lunes fueran opcionales o pudiéramos hibernar? Ideas imposibles con humor absurdo para leer y escuchar.' },
   { slug: 'ciencia-sin-bata', nombre: 'Ciencia sin bata', descripcion: 'Datos reales llevados al absurdo', metaDescripcion: 'Ciencia sin bata: datos reales llevados al absurdo, del cuerpo-estufa a Venus, para leer y escuchar en DeCuriosos.' },
-  { slug: 'historia-mal-contada', nombre: 'Historia mal contada', descripcion: 'Hechos reales contados como chisme', metaDescripcion: 'Historia mal contada: hechos reales contados como chisme, de la oreja de Jenkins a los mamuts con pirámides, para leer y escuchar en DeCuriosos.' }
+  { slug: 'historia-mal-contada', nombre: 'Historia mal contada', descripcion: 'Hechos reales contados como chisme', metaDescripcion: 'Historia mal contada: hechos reales contados como chisme, de la oreja de Jenkins a los mamuts con pirámides, para leer y escuchar en DeCuriosos.' },
+  /* Estreno programado: invisible (sin página, sitemap, portada
+     estática ni Acerca de) hasta visibleDesde; ese día el build
+     la genera sola junto al piloto. Sus episodios viven solo en
+     Supabase con published_at futuro, nunca en el repo. */
+  { slug: 'archivos-raros', nombre: 'Archivos raros', descripcion: 'Casos reales tan raros que parecen inventados', metaDescripcion: 'Archivos raros: casos reales tan raros que parecen inventados, contados con humor absurdo para leer y escuchar en DeCuriosos.', visibleDesde: '2027-01-11' }
 ];
 
 /* ---------------- Utilidades ---------------- */
@@ -111,14 +116,23 @@ const MINIATURAS_CATEGORIA = {
   'animales-con-problemas-humanos': '/img/categoria-animales.svg',
   'que-pasaria-si': '/img/categoria-que-pasaria-si.svg',
   'ciencia-sin-bata': '/img/categoria-ciencia-sin-bata.svg',
-  'historia-mal-contada': '/img/categoria-historia-mal-contada.svg'
+  'historia-mal-contada': '/img/categoria-historia-mal-contada.svg',
+  'archivos-raros': 'https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/categorias/categoria-archivos-raros-thumb.webp'
 };
 const PORTADAS_CATEGORIA = {
   'misterios-domesticos': '/img/portada-categoria-misterios-domesticos.svg',
   'animales-con-problemas-humanos': '/img/portada-categoria-animales.svg',
   'que-pasaria-si': '/img/portada-categoria-que-pasaria-si.svg',
   'ciencia-sin-bata': '/img/portada-categoria-ciencia-sin-bata.svg',
-  'historia-mal-contada': '/img/portada-categoria-historia-mal-contada.svg'
+  'historia-mal-contada': '/img/portada-categoria-historia-mal-contada.svg',
+  'archivos-raros': 'https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/categorias/categoria-archivos-raros.webp'
+};
+const HOY_MX = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
+}).format(new Date());
+const categoriaVisible = c => {
+  const desde = String((c && c.visibleDesde) || '').slice(0, 10);
+  return !desde || desde <= HOY_MX;
 };
 const categorias = CATEGORIAS_BASE.map(base => {
   const local = respaldo && (respaldo.categorias || []).find(c => c.slug === base.slug);
@@ -126,7 +140,7 @@ const categorias = CATEGORIAS_BASE.map(base => {
   if (MINIATURAS_CATEGORIA[cat.slug]) { cat.imagen = MINIATURAS_CATEGORIA[cat.slug]; cat.ancho = 384; cat.alto = 384; }
   if (PORTADAS_CATEGORIA[cat.slug]) cat.portada = PORTADAS_CATEGORIA[cat.slug];
   return cat;
-});
+}).filter(categoriaVisible);
 const categoriaPorSlug = slug => categorias.find(c => c.slug === slug);
 const categoriaPorNombre = nombre => categorias.find(c => c.nombre === nombre) || categorias[0];
 
@@ -215,9 +229,6 @@ const compararEpisodios = (a, b) => {
 /* Publicación programada: fuera los de fecha futura (día en
    America/Mexico_City). Entran solos en el redespliegue
    semanal posterior a su fecha. */
-const HOY_MX = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
-}).format(new Date());
 episodios = episodios.filter(ep => {
   const fecha = String(ep.publicaEl || ep.fechaPublicacion || '').slice(0, 10);
   return !fecha || fecha <= HOY_MX;
