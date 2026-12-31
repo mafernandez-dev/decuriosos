@@ -31,14 +31,25 @@
 
   var DATA = window.PODCAST_DATA || {};
   var CONFIG = DATA.config || {};
-  var CATEGORIAS = Array.isArray(DATA.categorias) ? DATA.categorias : [];
+  /* Categoría con estreno programado (visibleDesde): invisible
+     —sin chip, hoja ni ruta— hasta su día en America/Mexico_City.
+     Así «Archivos raros» no se anuncia antes del piloto. */
+  var HOY_MX = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date());
+  function categoriaVisible(c) {
+    var desde = String((c && c.visibleDesde) || "").slice(0, 10);
+    return !desde || desde <= HOY_MX;
+  }
+  var CATEGORIAS = (Array.isArray(DATA.categorias) ? DATA.categorias : []).filter(categoriaVisible);
   /* Miniaturas de categoría (ilustraciones de Miguel, 2026-12-25) */
   var MINIATURAS_CATEGORIA = {
     "misterios-domesticos": "/img/categoria-misterios-domesticos.svg",
     "animales-con-problemas-humanos": "/img/categoria-animales.svg",
     "que-pasaria-si": "/img/categoria-que-pasaria-si.svg",
     "ciencia-sin-bata": "/img/categoria-ciencia-sin-bata.svg",
-    "historia-mal-contada": "/img/categoria-historia-mal-contada.svg"
+    "historia-mal-contada": "/img/categoria-historia-mal-contada.svg",
+    "archivos-raros": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/categorias/categoria-archivos-raros-thumb.webp"
   };
   var MINIATURA_TODOS = "/img/categoria-todos.svg";
   /* Portadas panorámicas completas para el encabezado de categoría */
@@ -47,7 +58,8 @@
     "animales-con-problemas-humanos": "/img/portada-categoria-animales.svg",
     "que-pasaria-si": "/img/portada-categoria-que-pasaria-si.svg",
     "ciencia-sin-bata": "/img/portada-categoria-ciencia-sin-bata.svg",
-    "historia-mal-contada": "/img/portada-categoria-historia-mal-contada.svg"
+    "historia-mal-contada": "/img/portada-categoria-historia-mal-contada.svg",
+    "archivos-raros": "https://dgiqjyjzgdwjflcbowlz.supabase.co/storage/v1/object/public/article-covers/categorias/categoria-archivos-raros.webp"
   };
   CATEGORIAS.forEach(function (c) {
     if (MINIATURAS_CATEGORIA[c.slug]) { c.imagen = MINIATURAS_CATEGORIA[c.slug]; c.ancho = 384; c.alto = 384; }
@@ -68,9 +80,6 @@
      todo —tarjetas, buscador, favoritos, cola, Sorpréndeme,
      conteos y ruta directa (404)— hasta que llega su día en
      America/Mexico_City. Ese día aparece solo, con «Nuevo». */
-  var HOY_MX = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit"
-  }).format(new Date());
   function yaPublicado(ep) {
     var fecha = String((ep && (ep.publicaEl || ep.fechaPublicacion)) || "").slice(0, 10);
     return !fecha || fecha <= HOY_MX;
@@ -83,9 +92,13 @@
   var SLUGS_NUEVOS = {};
   EPISODIOS.slice(0, 3).forEach(function (ep) { SLUGS_NUEVOS[ep.slug] = true; });
   /* Para el bloque «Sigue tu curiosidad» solo se anuncia el próximo
-     episodio programado (título, categoría y fecha). Sigue fuera de
-     EPISODIOS, así que no se puede abrir, buscar ni reproducir antes
-     de su día y tampoco entra al sitemap ni al JSON-LD. */
+     episodio programado (título, categoría y fecha), aunque su
+     categoría aún no sea visible: así el piloto de «Archivos raros»
+     se anuncia antes del estreno sin que la categoría tenga chip,
+     hoja ni ruta. Sigue fuera de EPISODIOS, así que no se puede
+     abrir, buscar ni reproducir antes de su día y tampoco entra al
+     sitemap ni al JSON-LD. El resto de la serie no va en el índice,
+     así que no se filtra ningún otro título. */
   var EPISODIOS_PROGRAMADOS = (Array.isArray(DATA.episodios) ? DATA.episodios : []).filter(function (ep) {
     return ep && ep.slug && ep.titulo && !yaPublicado(ep);
   }).sort(function (a, b) {
