@@ -80,7 +80,7 @@ ok(futuros.every(slug => !sitemap.includes('/articulos/' + slug + '/')),
   'sitemap sin episodios futuros (' + futuros.length + ' programados)');
 
 /* Categoría con estreno programado («Archivos raros», visibleDesde
-   2027-01-11): antes de su día no deja chip, página, sitemap,
+   2027-01-04): antes de su día no deja chip, página, sitemap,
    portada estática ni Acerca de; el día del piloto el build la
    genera sola. Solo el metadato de anuncio del piloto vive en el
    repo, para que «Próximo episodio» lo anuncie; el resto de la
@@ -89,8 +89,8 @@ try {
   const iniCat = respaldoTxt.indexOf('{');
   const datosCat = JSON.parse(respaldoTxt.slice(iniCat, respaldoTxt.lastIndexOf('}') + 1));
   const archivosRaros = (datosCat.categorias || []).find(c => c.slug === 'archivos-raros');
-  ok(!!archivosRaros && archivosRaros.visibleDesde === '2027-01-11',
-    'Archivos raros programada con visibleDesde 2027-01-11');
+  ok(!!archivosRaros && archivosRaros.visibleDesde === '2027-01-04',
+    'Archivos raros programada con visibleDesde 2027-01-04');
   const categoriaVisible = c => !c.visibleDesde || String(c.visibleDesde).slice(0, 10) <= hoyMx;
   ok(categoriaVisible({ slug: 'fixture', visibleDesde: hoyMx }) &&
      !categoriaVisible({ slug: 'fixture', visibleDesde: '2999-01-01' }),
@@ -102,8 +102,8 @@ try {
     .filter(ep => ep.categoria === 'Archivos raros');
   ok(deArchivosRaros.length === 1 &&
      deArchivosRaros[0].slug === 'el-enmascarado-que-secuestro-la-television' &&
-     String(deArchivosRaros[0].publicaEl || deArchivosRaros[0].fechaPublicacion).slice(0, 10) === '2027-01-11',
-    'solo el piloto de Archivos raros va en el índice, programado 2027-01-11');
+     String(deArchivosRaros[0].publicaEl || deArchivosRaros[0].fechaPublicacion).slice(0, 10) === '2027-01-04',
+    'solo el piloto de Archivos raros va en el índice, programado 2027-01-04');
   ok(deArchivosRaros[0] && deArchivosRaros[0].imagen === '/img/portada-piloto-archivos-raros.webp' &&
      fs.existsSync(path.join(root, 'img', 'portada-piloto-archivos-raros.webp.b64')),
     'Próximo episodio usa la portada real del piloto (no el fallback de palomas)');
@@ -112,15 +112,15 @@ try {
   if (archivosRaros && !categoriaVisible(archivosRaros)) {
     ok(!sitemap.includes('/articulos/el-enmascarado-que-secuestro-la-television/') &&
        !leer('index.html').includes('el-enmascarado-que-secuestro-la-television'),
-      'piloto anunciado sin página ni enlace estático antes del 2027-01-11');
+      'piloto anunciado sin página ni enlace estático antes del 2027-01-04');
     ok(!sitemap.includes('/categorias/archivos-raros/') &&
        !leer('index.html').includes('categorias/archivos-raros/') &&
        !leer(path.join('acerca-de', 'index.html')).includes('/categorias/archivos-raros/') &&
        !fs.existsSync(path.join(root, 'categorias', 'archivos-raros', 'index.html')),
-      'Archivos raros invisible antes del 2027-01-11 (sin página, sitemap ni enlaces)');
+      'Archivos raros invisible antes del 2027-01-04 (sin página, sitemap ni enlaces)');
   } else if (archivosRaros) {
     ok(sitemap.includes('/categorias/archivos-raros/'),
-      'Archivos raros visible desde el 2027-01-11 (página y sitemap)');
+      'Archivos raros visible desde el 2027-01-04 (página y sitemap)');
   }
 } catch (e) {
   ok(false, 'verificación de categoría programada (' + e.message + ')');
