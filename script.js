@@ -431,6 +431,55 @@
       '. Toca para cambiar entre automático, claro y oscuro">' + icono(oscuro ? "sol" : "luna") + "</button>";
   }
 
+
+  /* Lector Kidory (solo se ve en teléfonos): preferencias locales. */
+  var LECTOR = leerLocal("dc-lector-kidory", {}) || {};
+  LECTOR = {
+    modo: LECTOR.modo === "audio" ? "audio" : "texto",
+    brillo: Math.min(115, Math.max(70, Number(LECTOR.brillo) || 100)),
+    tono: ["claro","medio","oscuro"].indexOf(LECTOR.tono) >= 0 ? LECTOR.tono : "oscuro",
+    tamano: Math.min(26, Math.max(16, Number(LECTOR.tamano) || 20)),
+    alineacion: ["left","center","justify"].indexOf(LECTOR.alineacion) >= 0 ? LECTOR.alineacion : "left",
+    panel: false
+  };
+  function guardarLector(){ guardarLocal("dc-lector-kidory", {modo:LECTOR.modo,brillo:LECTOR.brillo,tono:LECTOR.tono,tamano:LECTOR.tamano,alineacion:LECTOR.alineacion}); }
+  function aplicarLector(){
+    var art=document.querySelector(".articulo"); if(!art) return;
+    art.dataset.lectorModo=LECTOR.modo; art.dataset.lectorTono=LECTOR.tono;
+    art.style.setProperty("--kidory-brillo", LECTOR.brillo+"%");
+    art.style.setProperty("--kidory-tamano", LECTOR.tamano+"px");
+    art.style.setProperty("--kidory-alineacion", LECTOR.alineacion);
+    document.querySelectorAll("[data-lector-modo]").forEach(function(b){var a=b.getAttribute("data-lector-modo")===LECTOR.modo;b.classList.toggle("activo",a);b.setAttribute("aria-pressed",String(a));});
+    document.querySelectorAll("[data-lector-tono]").forEach(function(b){var a=b.getAttribute("data-lector-tono")===LECTOR.tono;b.classList.toggle("activo",a);b.setAttribute("aria-pressed",String(a));});
+    document.querySelectorAll("[data-lector-alineacion]").forEach(function(b){var a=b.getAttribute("data-lector-alineacion")===LECTOR.alineacion;b.classList.toggle("activo",a);b.setAttribute("aria-pressed",String(a));});
+    var r=document.getElementById("kidory-brillo"); if(r) r.value=LECTOR.brillo;
+    var t=document.getElementById("kidory-tamano"); if(t) t.textContent=LECTOR.tamano;
+    var panel=document.getElementById("kidory-panel"); if(panel) panel.hidden=!LECTOR.panel;
+    var btn=document.querySelector('[data-action="lector-panel"]'); if(btn) btn.setAttribute("aria-expanded",String(LECTOR.panel));
+  }
+  function lectorHtml(){
+    return '<div class="kidory-lector" aria-label="Modo de lectura">' +
+      '<div class="kidory-toggle" role="group" aria-label="Audio o texto">' +
+        '<button type="button" data-lector-modo="audio" aria-pressed="false">Audio</button>' +
+        '<button type="button" data-lector-modo="texto" aria-pressed="true">Texto</button>' +
+      '</div>' +
+      '<button class="kidory-sol" type="button" data-action="lector-panel" aria-expanded="false" aria-controls="kidory-panel" aria-label="Ajustes de lectura: brillo, tono, tamaño y alineación">' + icono("sol") + '</button>' +
+      '<section id="kidory-panel" class="kidory-panel" aria-label="Ajustes de lectura" hidden>' +
+        '<div class="kidory-brillo-fila"><span aria-hidden="true">☀</span><label class="sr-only" for="kidory-brillo">Brillo del lector</label><input id="kidory-brillo" type="range" min="70" max="115" step="1" value="100"><span aria-hidden="true">☀</span></div>' +
+        '<div class="kidory-tonos" role="group" aria-label="Tono del fondo">' +
+          '<button type="button" class="tono-claro" data-lector-tono="claro" aria-label="Tono café claro" aria-pressed="false"></button>' +
+          '<button type="button" class="tono-medio" data-lector-tono="medio" aria-label="Tono café medio" aria-pressed="false"></button>' +
+          '<button type="button" class="tono-oscuro" data-lector-tono="oscuro" aria-label="Tono chocolate" aria-pressed="false"></button>' +
+        '</div>' +
+        '<div class="kidory-tamano-fila"><button type="button" data-action="lector-menos" aria-label="Letra más pequeña">−</button><strong id="kidory-tamano">20</strong><button type="button" data-action="lector-mas" aria-label="Letra más grande">+</button></div>' +
+        '<div class="kidory-alineacion" role="group" aria-label="Alineación del texto">' +
+          '<button type="button" data-lector-alineacion="left" aria-label="Alinear a la izquierda" aria-pressed="false">☰</button>' +
+          '<button type="button" data-lector-alineacion="center" aria-label="Centrar" aria-pressed="false">☰</button>' +
+          '<button type="button" data-lector-alineacion="justify" aria-label="Justificar" aria-pressed="false">☰</button>' +
+        '</div>' +
+      '</section></div>';
+  }
+
   /* ------------------------------ Rutas ------------------------------ */
   function rutaArticulo(slug) { return "/articulos/" + slug + "/"; }
   function rutaCategoria(slug) { return "/categorias/" + slug + "/"; }
@@ -1590,10 +1639,11 @@
         '<span class="espaciador-barra" aria-hidden="true"></span>' +
       "</div></header>" +
       '<main id="contenido" class="pagina contenedor articulo-ancho" tabindex="-1">' +
-        '<article class="articulo"><h1 tabindex="-1" data-foco>' + escapar(ep.titulo) + "</h1>" +
+        '<article class="articulo">' + lectorHtml() + '<h1 tabindex="-1" data-foco>' + escapar(ep.titulo) + "</h1>" +
         '<p role="status">Cargando el episodio…</p>' + reproductorHtml(ep) +
         "</article>" + pie() +
       "</main>";
+    aplicarLector();
     cargarContenido(ep).then(function (ok) {
       if (estado.ruta !== rutaArticulo(slug)) return;
       if (ok) { renderArticuloListo(ep); return; }
@@ -1710,6 +1760,7 @@
         pie() +
       "</main></div>";
     document.body.classList.add("sin-nav-inferior");
+    aplicarLector();
   }
 
   /* ------------------------------ Acerca de ------------------------------ */
@@ -2750,10 +2801,25 @@
       listaC.scrollBy({ left: Number(flecha.getAttribute("data-carrusel")) * pasoC, behavior: movimientoReducido ? "auto" : "smooth" });
       return;
     }
+    var lectorBtn = evento.target.closest("[data-lector-modo],[data-lector-tono],[data-lector-alineacion]");
+    if (lectorBtn) {
+      vibrar();
+      if (lectorBtn.hasAttribute("data-lector-modo")) {
+        LECTOR.modo = lectorBtn.getAttribute("data-lector-modo");
+        guardarLector(); aplicarLector();
+        var destinoLector = LECTOR.modo === "audio" ? document.querySelector(".reproductor") : document.querySelector(".bloque-episodio, .cuerpo-articulo");
+        if (destinoLector) destinoLector.scrollIntoView({behavior: movimientoReducido ? "auto" : "smooth", block:"start"});
+      } else if (lectorBtn.hasAttribute("data-lector-tono")) { LECTOR.tono=lectorBtn.getAttribute("data-lector-tono"); guardarLector(); aplicarLector(); }
+      else { LECTOR.alineacion=lectorBtn.getAttribute("data-lector-alineacion"); guardarLector(); aplicarLector(); }
+      return;
+    }
     var accion = evento.target.closest("[data-action]");
     if (accion) {
       var nombre = accion.getAttribute("data-action");
-      if (nombre === "reintentar-contenido") renderArticulo(accion.getAttribute("data-slug"));
+      if (nombre === "lector-panel") { LECTOR.panel=!LECTOR.panel; aplicarLector(); }
+      else if (nombre === "lector-menos") { LECTOR.tamano=Math.max(16,LECTOR.tamano-1); guardarLector(); aplicarLector(); }
+      else if (nombre === "lector-mas") { LECTOR.tamano=Math.min(26,LECTOR.tamano+1); guardarLector(); aplicarLector(); }
+      else if (nombre === "reintentar-contenido") renderArticulo(accion.getAttribute("data-slug"));
       else if (nombre === "categorias") abrirHoja();
       else if (nombre === "cerrar-hoja") cerrarHoja();
       else if (nombre === "buscar") enfocarBuscador(accion);
@@ -2865,6 +2931,9 @@
   });
 
   document.addEventListener("input", function (evento) {
+    if (evento.target && evento.target.id === "kidory-brillo") {
+      LECTOR.brillo = Number(evento.target.value); guardarLector(); aplicarLector();
+    }
     if (evento.target && evento.target.id === "progreso-episodio") {
       var segundos = Number(evento.target.value);
       if (episodioActual()) {

@@ -1648,37 +1648,98 @@ body.con-reproductor .aviso-version { bottom: calc(9.5rem + var(--safe-bottom, 0
   .curiosidad-chispa-grande { animation: none; }
 }
 
-/* Kidory móvil: episodio y lector solo en teléfonos. */
-@media (max-width: 639px) {
-  .barra-articulo { background: #6b4a3a; border-bottom: 0; color: #fff7ea; }
-  .barra-articulo .volver, .barra-articulo-categoria { color: #fff7ea; }
-  .articulo {
-    margin: .75rem -.25rem 0; padding: 1rem 1rem 1.5rem;
-    border-radius: 28px; background: #7a5544; color: #fff7ea;
-    box-shadow: 0 18px 40px rgba(62,47,37,.25);
-  }
-  .articulo-categoria, .articulo-categoria .duracion { color: #ffd9a8; }
-  .articulo h1 { font-size: 2rem; }
-  .articulo .img-principal { margin-top: 1.1rem; border-radius: 24px; overflow: hidden; }
-  .articulo .img-principal img { border-radius: 24px; }
-  .articulo .tldr, .articulo .veredicto, .articulo .fuentes,
-  .articulo .bloque-episodio, .articulo .reproductor,
-  .articulo .faq-item, .articulo .anterior-siguiente a {
-    border-color: rgba(255,247,234,.18); background: rgba(255,247,234,.1);
-    color: #fff7ea; box-shadow: none;
-  }
-  .articulo .tldr h2, .articulo .veredicto h2, .articulo .fuentes h2,
-  .articulo .cuerpo-articulo h3, .articulo .fuentes a,
-  .articulo .reproductor-estado, .articulo .faq-flecha { color: #ffd9a8; }
-  .articulo .fuente-nota, .articulo .reproductor-titulo,
-  .articulo .indice li.nivel-3 a { color: #f3ddc8; }
-  .articulo .indice li a { color: #fff7ea; }
-  .articulo .indice li a::before { background: rgba(255,247,234,.16); color: #ffd9a8; }
-  .articulo .cuerpo-articulo p, .articulo .cuerpo-articulo li {
-    font-size: 1.13rem; line-height: 1.9;
-  }
-  .articulo .cuerpo-articulo blockquote { background: rgba(255,247,234,.12); }
-  .articulo .boton-salto { color: #f3ddc8; }
-  .articulo .boton-velocidad { background: rgba(255,247,234,.16); color: #ffd9a8; }
-  .articulo .tiempos { color: #f3ddc8; }
+/* Kidory móvil: inicio, episodio y lector solo en teléfonos (≤639px).
+   Colores DeCuriosos: crema #fff7ea, chocolate #3e2f25/#5a3d2c,
+   café #7a5544/#a97c63, mostaza #e3b34c, salmón #e8a07d. */
+.kidory-lector{display:none}
+@media (max-width:639px){
+  body{background:#f3ddba}
+  .contenedor{padding-inline:.85rem}
+  /* INICIO Kidory */
+  .barra-app{background:#fff7ea;border-bottom:0}
+  .hero{margin:.6rem -.15rem 0;padding:1.1rem 1rem 1.25rem;border-radius:32px;background:#fff7ea;box-shadow:0 16px 36px rgba(62,47,37,.16);overflow:hidden}
+  .hero::before{background:radial-gradient(circle at 88% 0,#e3b34c 0 18%,transparent 19%),radial-gradient(circle at 100% 18%,#7a9a5b 0 22%,transparent 23%);opacity:.55}
+  .hero::after{display:none}
+  .hero .etiqueta{background:#f6e8d2;color:#7a3f22}
+  .hero-titulo{font-size:2.7rem;color:#3e2f25}
+  .hero-descripcion{font-size:1rem;line-height:1.55;color:#6f5847}
+  .datos-temporada{gap:.45rem}.datos-temporada li{background:#f6e8d2;border:0;color:#5a3d2c}
+  .hero-destacado{margin-top:1.15rem}
+  .hero-destacado-imagen .hero-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:26px;transform:none;box-shadow:0 14px 30px rgba(62,47,37,.22)}
+  .hero-destacado-etiqueta{background:#e3b34c;color:#3e2f25}
+  .hero-destacado-titulo{font-size:1.55rem;color:#3e2f25}
+  .hero-destacado-gancho{color:#6f5847}
+  .herramientas{margin-top:1.2rem}
+  /* Recomendaciones 2 columnas como Kidory */
+  .solo-movil .carrusel{margin-inline:0}
+  .solo-movil .parrilla{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem .9rem;overflow:visible;padding:.25rem 0 1rem;scroll-snap-type:none}
+  .solo-movil .parrilla>li{flex:none;min-width:0}
+  .solo-movil .carrusel-controles{display:none}
+  .tarjeta{padding:0;background:transparent;box-shadow:none;border-radius:24px}
+  .tarjeta-media{border-radius:24px;box-shadow:0 10px 24px rgba(62,47,37,.18)}
+  .tarjeta-media img{width:100%;aspect-ratio:1/1;object-fit:cover}
+  .tarjeta-texto{padding:.55rem .15rem 0}
+  .tarjeta-categoria{font-size:.68rem;color:#9c4a24;letter-spacing:.05em;text-transform:uppercase}
+  .tarjeta h3{font-size:1.02rem;line-height:1.3;color:#3e2f25}
+  .tarjeta-descripcion{display:none}
+  .insignia-audio{display:none}
+  .insignia-duracion{left:.5rem;bottom:.5rem;background:rgba(62,47,37,.82);color:#fff7ea}
+  .boton-play-tarjeta{width:2.9rem;height:2.9rem;background:#3e2f25;color:#fff7ea}
+  .curiosidad-tarjeta{border-radius:28px}
+  .nav-inferior{background:#fff7ea;border:0;box-shadow:0 14px 34px rgba(62,47,37,.22)}
+  /* EPISODIO + LECTOR Kidory */
+  .barra-articulo{background:#5a3d2c;border-bottom:0;color:#fff7ea}
+  .barra-articulo .volver,.barra-articulo-categoria{color:#fff7ea}
+  .articulo{--kidory-bg:#5a3d2c;--kidory-panel:#4a3123;--kidory-brillo:100%;--kidory-tamano:20px;--kidory-alineacion:left;display:flex;flex-direction:column;margin:.65rem -.35rem 0;padding:.9rem .95rem 1.6rem;border-radius:32px;background:var(--kidory-bg);color:#fff7ea;box-shadow:0 18px 40px rgba(62,47,37,.28);filter:brightness(var(--kidory-brillo))}
+  .articulo[data-lector-tono="claro"]{--kidory-bg:#a97c63;--kidory-panel:#96684f}
+  .articulo[data-lector-tono="medio"]{--kidory-bg:#7a5544;--kidory-panel:#684636}
+  .articulo[data-lector-tono="oscuro"]{--kidory-bg:#5a3d2c;--kidory-panel:#4a3123}
+  .kidory-lector{order:0;display:flex;align-items:center;gap:.6rem;position:relative;margin-bottom:.9rem}
+  .kidory-toggle{display:flex;margin-inline:auto;padding:.28rem;border-radius:999px;background:rgba(62,47,37,.45)}
+  .kidory-toggle button{border:0;border-radius:999px;padding:.55rem 1.35rem;background:transparent;color:#f3ddc8;font-weight:900}
+  .kidory-toggle button.activo{background:#3e2f25;color:#fff7ea}
+  .kidory-sol{display:grid;place-items:center;width:2.75rem;height:2.75rem;border:0;border-radius:999px;background:transparent;color:#fff7ea}
+  .kidory-panel{position:absolute;z-index:30;top:3.4rem;left:0;right:0;padding:1.1rem;border-radius:28px;background:#fff7ea;color:#3e2f25;box-shadow:0 20px 44px rgba(0,0,0,.35)}
+  .kidory-panel[hidden]{display:none}
+  .kidory-brillo-fila{display:flex;align-items:center;gap:.8rem}
+  .kidory-brillo-fila input{flex:1;accent-color:#5a3d2c}
+  .kidory-tonos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;margin-top:1rem}
+  .kidory-tonos button{height:3.2rem;border:3px solid transparent;border-radius:16px}
+  .kidory-tonos .tono-claro{background:#a97c63}.kidory-tonos .tono-medio{background:#7a5544}.kidory-tonos .tono-oscuro{background:#4a3123}
+  .kidory-tonos button.activo{border-color:#e3b34c}
+  .kidory-tamano-fila{display:flex;align-items:center;justify-content:space-between;margin-top:1rem}
+  .kidory-tamano-fila button{width:3.4rem;height:3.4rem;border:0;border-radius:16px;background:#f6e8d2;color:#3e2f25;font-size:1.5rem;font-weight:900}
+  .kidory-tamano-fila strong{font-size:1.6rem}
+  .kidory-alineacion{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #e2cda9}
+  .kidory-alineacion button{height:3rem;border:0;border-radius:14px;background:transparent;color:#6f5847;font-size:1.25rem}
+  .kidory-alineacion button.activo{background:#f6e8d2;color:#3e2f25}
+  .kidory-alineacion button:nth-child(2){text-align:center}.kidory-alineacion button:nth-child(3){text-align:right}
+  /* Portada grande primero: el episodio se ve al entrar */
+  .articulo .img-principal{order:1;margin:0;border-radius:26px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.28)}
+  .articulo .img-principal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:26px}
+  .articulo-categoria{order:2;margin-top:1.15rem;text-align:center;color:#ffd9a8}
+  .articulo-categoria a{color:#ffd9a8}.articulo-categoria .duracion{color:#f3ddc8}
+  .articulo h1{order:3;text-align:center;font-size:2.05rem;color:#fff7ea}
+  .articulo .reproductor{order:4}
+  .articulo .tldr{order:5}
+  .articulo .articulo-acciones{order:6}
+  .articulo .bloque-episodio{order:7}
+  .articulo .cuerpo-articulo{order:8}
+  .articulo .transcripcion{order:9}
+  .articulo .veredicto{order:10}
+  .articulo .fuentes{order:11}
+  .articulo .tldr,.articulo .veredicto,.articulo .fuentes,.articulo .bloque-episodio,.articulo .reproductor,.articulo .faq-item,.articulo .transcripcion{border:0;background:var(--kidory-panel);color:#fff7ea;box-shadow:none;border-radius:24px}
+  .articulo .tldr h2,.articulo .veredicto h2,.articulo .fuentes h2,.articulo .bloque-zona h2,.articulo .cuerpo-articulo h3,.articulo .fuentes a,.articulo .reproductor-estado,.articulo .faq-flecha{color:#ffd9a8}
+  .articulo .fuente-nota,.articulo .reproductor-titulo,.articulo .indice li.nivel-3 a,.articulo .transcripcion-cuerpo p{color:#f3ddc8}
+  .articulo .indice li a{color:#fff7ea;font-size:1.05rem}
+  .articulo .indice li a::before{background:transparent;color:#ffd9a8}
+  .articulo .cuerpo-articulo p,.articulo .cuerpo-articulo li{font-size:var(--kidory-tamano);line-height:1.75;text-align:var(--kidory-alineacion)}
+  .articulo .cuerpo-articulo h2{color:#fff7ea}
+  .articulo .cuerpo-articulo blockquote{background:var(--kidory-panel)}
+  .articulo .boton-accion{background:rgba(255,247,234,.14);color:#fff7ea;border:0}
+  .articulo .boton-play-grande{background:#e3b34c;color:#3e2f25}
+  .articulo .boton-salto{color:#f3ddc8}
+  .articulo .boton-velocidad,.articulo .boton-dormir{background:rgba(255,247,234,.16);color:#ffd9a8}
+  .articulo .tiempos{color:#f3ddc8}
+  .relacionados>h2{color:#3e2f25}
 }
