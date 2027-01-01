@@ -460,6 +460,8 @@ ok(!/lofi/i.test(leer('index.html') + leer('404.html') + leer('manifest.webmanif
 ok(leer('index.html').includes('<title>DeCuriosos | Humor absurdo, sin prisa</title>'),
   'título portada Humor absurdo, sin prisa');
 
+ok(/Kidory móvil[\s\S]*@media \(max-width: 639px\)/.test(leer('styles.css')), 'Kidory episodio/lector solo teléfonos');
+
 if (fallos) {
   console.error('\n' + fallos + ' smoke test(s) fallaron');
   process.exit(1);
