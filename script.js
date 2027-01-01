@@ -437,14 +437,14 @@
   LECTOR = {
     modo: LECTOR.modo === "audio" ? "audio" : "texto",
     brillo: Math.min(115, Math.max(70, Number(LECTOR.brillo) || 100)),
-    tono: ["claro","medio","oscuro"].indexOf(LECTOR.tono) >= 0 ? LECTOR.tono : "oscuro",
+    tono: ["claro","medio","oscuro"].indexOf(LECTOR.tono) >= 0 ? LECTOR.tono : "medio",
     tamano: Math.min(26, Math.max(16, Number(LECTOR.tamano) || 20)),
     alineacion: ["left","center","justify"].indexOf(LECTOR.alineacion) >= 0 ? LECTOR.alineacion : "left",
-    panel: false
+    panel: true
   };
   function guardarLector(){ guardarLocal("dc-lector-kidory", {modo:LECTOR.modo,brillo:LECTOR.brillo,tono:LECTOR.tono,tamano:LECTOR.tamano,alineacion:LECTOR.alineacion}); }
   function aplicarLector(){
-    var art=document.querySelector(".articulo"); if(!art) return;
+    var art=document.querySelector(".kidory-seccion"); if(!art) return;
     art.dataset.lectorModo=LECTOR.modo; art.dataset.lectorTono=LECTOR.tono;
     art.style.setProperty("--kidory-brillo", LECTOR.brillo+"%");
     art.style.setProperty("--kidory-tamano", LECTOR.tamano+"px");
@@ -457,15 +457,21 @@
     var panel=document.getElementById("kidory-panel"); if(panel) panel.hidden=!LECTOR.panel;
     var btn=document.querySelector('[data-action="lector-panel"]'); if(btn) btn.setAttribute("aria-expanded",String(LECTOR.panel));
   }
-  function lectorHtml(){
+  function lectorCabeceraHtml(ep){
     return '<div class="kidory-lector" aria-label="Modo de lectura">' +
+      '<button class="kidory-volver" type="button" data-action="lector-volver" aria-label="Volver a la sección del episodio">' + icono("volver") + '</button>' +
       '<div class="kidory-toggle" role="group" aria-label="Audio o texto">' +
         '<button type="button" data-lector-modo="audio" aria-pressed="false">Audio</button>' +
         '<button type="button" data-lector-modo="texto" aria-pressed="true">Texto</button>' +
       '</div>' +
-      '<button class="kidory-sol" type="button" data-action="lector-panel" aria-expanded="false" aria-controls="kidory-panel" aria-label="Ajustes de lectura: brillo, tono, tamaño y alineación">' + icono("sol") + '</button>' +
-      '<section id="kidory-panel" class="kidory-panel" aria-label="Ajustes de lectura" hidden>' +
-        '<div class="kidory-brillo-fila"><span aria-hidden="true">☀</span><label class="sr-only" for="kidory-brillo">Brillo del lector</label><input id="kidory-brillo" type="range" min="70" max="115" step="1" value="100"><span aria-hidden="true">☀</span></div>' +
+      '<button class="kidory-sol" type="button" data-action="lector-panel" aria-expanded="true" aria-controls="kidory-panel" aria-label="Ajustes de lectura: brillo, tono, tamaño y alineación">' + icono("sol") + '</button>' +
+    '</div>' +
+    '<p class="kidory-categoria">' + escapar(ep.categoria) + '</p>' +
+    '<h2 class="kidory-titulo">' + escapar(ep.titulo) + '</h2>';
+  }
+  function lectorPanelHtml(){
+    return '<section id="kidory-panel" class="kidory-panel" aria-label="Ajustes de lectura">' +
+        '<div class="kidory-brillo-fila"><span class="kidory-sol-mini" aria-hidden="true">☀</span><label class="sr-only" for="kidory-brillo">Brillo del lector</label><input id="kidory-brillo" type="range" min="65" max="115" step="1" value="100"><span class="kidory-sol-grande" aria-hidden="true">☀</span></div>' +
         '<div class="kidory-tonos" role="group" aria-label="Tono del fondo">' +
           '<button type="button" class="tono-claro" data-lector-tono="claro" aria-label="Tono café claro" aria-pressed="false"></button>' +
           '<button type="button" class="tono-medio" data-lector-tono="medio" aria-label="Tono café medio" aria-pressed="false"></button>' +
@@ -473,11 +479,23 @@
         '</div>' +
         '<div class="kidory-tamano-fila"><button type="button" data-action="lector-menos" aria-label="Letra más pequeña">−</button><strong id="kidory-tamano">20</strong><button type="button" data-action="lector-mas" aria-label="Letra más grande">+</button></div>' +
         '<div class="kidory-alineacion" role="group" aria-label="Alineación del texto">' +
-          '<button type="button" data-lector-alineacion="left" aria-label="Alinear a la izquierda" aria-pressed="false">☰</button>' +
-          '<button type="button" data-lector-alineacion="center" aria-label="Centrar" aria-pressed="false">☰</button>' +
-          '<button type="button" data-lector-alineacion="justify" aria-label="Justificar" aria-pressed="false">☰</button>' +
+          '<button type="button" data-lector-alineacion="left" aria-label="Alinear a la izquierda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>' +
+          '<button type="button" data-lector-alineacion="center" aria-label="Centrar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M5.5 18h13"/></svg></button>' +
+          '<button type="button" data-lector-alineacion="justify" aria-label="Justificar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>' +
         '</div>' +
-      '</section></div>';
+      '</section>';
+  }
+  function lectorAudioHtml(ep){
+    var img = imagenEpisodio(ep);
+    var sonando = estado.reproductor.slug === ep.slug && estado.reproductor.sonando;
+    return '<div class="kidory-audio">' +
+      imgHtml({ src: img.src, alt: "", ancho: img.ancho, alto: img.alto, clase: "kidory-audio-portada" }) +
+      '<div class="kidory-barras" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+      '<button class="kidory-play" type="button" data-play="' + escapar(ep.slug) + '" aria-pressed="' + sonando + '" aria-label="' + (sonando ? "Pausar " : "Reproducir ") + escapar(ep.titulo) + '">' + icono(sonando ? "pausa" : "play") + '</button>' +
+      '<p class="kidory-duracion">' + escapar(ep.duracion || "") + '</p>' +
+      '<div class="kidory-velocidades" role="group" aria-label="Velocidad de reproducción">' +
+        [1,1.25,1.5].map(function(v){ return '<button type="button" data-lector-velocidad="' + v + '" aria-pressed="' + (estado.reproductor.velocidad===v) + '">' + v + '×</button>'; }).join("") +
+      '</div></div>';
   }
 
   /* ------------------------------ Rutas ------------------------------ */
@@ -1639,7 +1657,7 @@
         '<span class="espaciador-barra" aria-hidden="true"></span>' +
       "</div></header>" +
       '<main id="contenido" class="pagina contenedor articulo-ancho" tabindex="-1">' +
-        '<article class="articulo">' + lectorHtml() + '<h1 tabindex="-1" data-foco>' + escapar(ep.titulo) + "</h1>" +
+        '<article class="articulo"><h1 tabindex="-1" data-foco>' + escapar(ep.titulo) + "</h1>" +
         '<p role="status">Cargando el episodio…</p>' + reproductorHtml(ep) +
         "</article>" + pie() +
       "</main>";
@@ -1734,7 +1752,9 @@
             '<button class="boton-accion boton-favorito-articulo' + (esFavorito(ep.slug) ? " activo" : "") + '" type="button" data-favorito="' + escapar(ep.slug) + '" aria-pressed="' + esFavorito(ep.slug) + '" aria-label="' + (esFavorito(ep.slug) ? "Quitar de favoritos: " : "Agregar a favoritos: ") + escapar(ep.titulo) + '">' + icono(esFavorito(ep.slug) ? "corazon-lleno" : "corazon", "icono-pequeno") + (esFavorito(ep.slug) ? "En favoritos" : "Favorito") + "</button>" +
             '<button class="boton-accion" type="button" data-compartir="' + escapar(ep.slug) + '" aria-label="Compartir: ' + escapar(ep.titulo) + '">' + icono("compartir", "icono-pequeno") + "Compartir</button>" +
           "</div>" +
+          '<section class="kidory-seccion" aria-label="Lector del episodio">' + lectorCabeceraHtml(ep) + lectorAudioHtml(ep) +
           (indiceHtml ? '<section class="bloque-episodio" aria-label="Contenido del episodio">' + indiceHtml + "</section>" : "") +
+          lectorPanelHtml() +
           '<div class="cuerpo-articulo">' + parseado.html + "</div>" +
           (parseado.textoPlano
             ? '<details class="transcripcion"><summary>Leer la transcripción</summary><div class="transcripcion-cuerpo">' +
@@ -1747,6 +1767,7 @@
             : "") +
           (ep.veredicto ? '<section class="veredicto" aria-labelledby="veredicto-titulo"><h2 id="veredicto-titulo">Veredicto absurdo</h2><blockquote><p>' + escapar(ep.veredicto) + "</p></blockquote></section>" : "") +
           fuentesHtml +
+          "</section>" +
         "</article>" +
         ((anterior || siguiente)
           ? '<nav class="anterior-siguiente" aria-label="Episodio anterior y siguiente">' +
@@ -2801,22 +2822,27 @@
       listaC.scrollBy({ left: Number(flecha.getAttribute("data-carrusel")) * pasoC, behavior: movimientoReducido ? "auto" : "smooth" });
       return;
     }
-    var lectorBtn = evento.target.closest("[data-lector-modo],[data-lector-tono],[data-lector-alineacion]");
+    var lectorBtn = evento.target.closest("[data-lector-modo],[data-lector-tono],[data-lector-alineacion],[data-lector-velocidad]");
     if (lectorBtn) {
       vibrar();
       if (lectorBtn.hasAttribute("data-lector-modo")) {
         LECTOR.modo = lectorBtn.getAttribute("data-lector-modo");
         guardarLector(); aplicarLector();
-        var destinoLector = LECTOR.modo === "audio" ? document.querySelector(".reproductor") : document.querySelector(".bloque-episodio, .cuerpo-articulo");
-        if (destinoLector) destinoLector.scrollIntoView({behavior: movimientoReducido ? "auto" : "smooth", block:"start"});
       } else if (lectorBtn.hasAttribute("data-lector-tono")) { LECTOR.tono=lectorBtn.getAttribute("data-lector-tono"); guardarLector(); aplicarLector(); }
+      else if (lectorBtn.hasAttribute("data-lector-velocidad")) {
+        estado.reproductor.velocidad = Number(lectorBtn.getAttribute("data-lector-velocidad"));
+        audio.playbackRate = estado.reproductor.velocidad;
+        document.querySelectorAll("[data-lector-velocidad]").forEach(function(b){ b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-lector-velocidad"))===estado.reproductor.velocidad)); });
+        var bv=document.querySelector(".boton-velocidad"); if(bv) bv.textContent = estado.reproductor.velocidad + "×";
+      }
       else { LECTOR.alineacion=lectorBtn.getAttribute("data-lector-alineacion"); guardarLector(); aplicarLector(); }
       return;
     }
     var accion = evento.target.closest("[data-action]");
     if (accion) {
       var nombre = accion.getAttribute("data-action");
-      if (nombre === "lector-panel") { LECTOR.panel=!LECTOR.panel; aplicarLector(); }
+      if (nombre === "lector-volver") { var epSec=document.querySelector(".articulo"); if(epSec) epSec.scrollIntoView({behavior: movimientoReducido ? "auto" : "smooth", block:"start"}); }
+      else if (nombre === "lector-panel") { LECTOR.panel=!LECTOR.panel; aplicarLector(); }
       else if (nombre === "lector-menos") { LECTOR.tamano=Math.max(16,LECTOR.tamano-1); guardarLector(); aplicarLector(); }
       else if (nombre === "lector-mas") { LECTOR.tamano=Math.min(26,LECTOR.tamano+1); guardarLector(); aplicarLector(); }
       else if (nombre === "reintentar-contenido") renderArticulo(accion.getAttribute("data-slug"));
